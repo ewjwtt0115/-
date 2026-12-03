@@ -1082,11 +1082,11 @@
     }
     .pokedex-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
-      grid-gap: 10px;
-      gap: 10px;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      grid-gap: 12px;
+      gap: 12px;
       margin-top: 10px;
-      max-height: 460px;
+      max-height: 520px;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       touch-action: pan-y;
@@ -1114,12 +1114,16 @@
       background: #e2e8f0;
     }
     .pokedex-cell .poke-sprite {
-      width: 112px;
-      height: 112px;
-      border-radius: 14px;
+      width: 164px;
+      height: 164px;
+      border-radius: 16px;
+    }
+    .pokedex-cell span {
+      font-size: 15px !important;
+      font-weight: 900 !important;
     }
     .poke-pick-item .poke-sprite {
-      zoom: 1.9;
+      zoom: 2.2;
     }
     .pokedex-cell.locked .poke-sprite {
       filter: brightness(0) contrast(0.85);
@@ -4797,7 +4801,7 @@
                 '<div style="margin-top:8px;padding-top:8px;border-top:1.5px dashed #dee2e6;font-size:12px;color:var(--ink-soft);line-height:1.45;">마을에서 같이 지내며 배틀에 출전할 수 있는 소중한 친구예요!</div>' +
               '</div>' +
               '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.08) 70%);border-radius:12px;padding:12px;">' +
-                '<div class="bat-poke-free" style="zoom:2.3;">' + pokeHtml(num, 'poke-avatar lg') + '</div>' +
+                '<div class="bat-poke-free" style="zoom:2.8;">' + pokeHtml(num, 'poke-avatar lg') + '</div>' +
                 '<div style="margin-top:10px;padding:4px 12px;border-radius:999px;background:rgba(0,0,0,0.35);color:#fff;font-size:12.5px;font-weight:800;">' + typeKo + ' 타입</div>' +
               '</div>' +
               '<div style="background:#2b303a;color:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:10px;">' +
