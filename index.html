@@ -1417,13 +1417,13 @@
     }
 
     /* === 아이별 탭 전용: 줄/초록띠/시계/온도 제거 + 풀 그라데이션 + 큰 프로필 카드 === */
-    body.tab-kids, body.tab-stickers, body.tab-village, body.tab-todos, body.tab-tidy, body.tab-travel, body.tab-chat, body.tab-morning {
+    body.tab-kids, body.tab-stickers, body.tab-village, body.tab-todos, body.tab-tidy, body.tab-travel, body.tab-chat, body.tab-morning, body.tab-bedtime {
       min-height: 100vh;
       background: #e0f2fe;
       background: -webkit-linear-gradient(top, #7dd3fc 0%, #bae6fd 35%, #e0f2fe 70%, #f0f9ff 100%);
       background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 35%, #e0f2fe 70%, #f0f9ff 100%);
     }
-    body.tab-kids .hero-header, body.tab-stickers .hero-header, body.tab-village .hero-header, body.tab-todos .hero-header, body.tab-tidy .hero-header, body.tab-travel .hero-header, body.tab-chat .hero-header, body.tab-morning .hero-header {
+    body.tab-kids .hero-header, body.tab-stickers .hero-header, body.tab-village .hero-header, body.tab-todos .hero-header, body.tab-tidy .hero-header, body.tab-travel .hero-header, body.tab-chat .hero-header, body.tab-morning .hero-header, body.tab-bedtime .hero-header {
       background: transparent !important;
       border-bottom: none !important;
       padding-bottom: 4px !important;
@@ -1432,10 +1432,10 @@
     body.tab-stickers .pixel-grass, body.tab-stickers .header-grid,
     body.tab-todos .pixel-grass, body.tab-todos .header-grid,
     body.tab-tidy .pixel-grass, body.tab-tidy .header-grid,
-    body.tab-travel .pixel-grass, body.tab-village .pixel-grass, body.tab-chat .pixel-grass, body.tab-morning .pixel-grass, body.tab-travel .header-grid, body.tab-village .header-grid, body.tab-chat .header-grid, body.tab-morning .header-grid {
+    body.tab-travel .pixel-grass, body.tab-village .pixel-grass, body.tab-chat .pixel-grass, body.tab-morning .pixel-grass, body.tab-bedtime .pixel-grass, body.tab-travel .header-grid, body.tab-village .header-grid, body.tab-chat .header-grid, body.tab-morning .header-grid, body.tab-bedtime .header-grid {
       display: none !important;
     }
-    body.tab-kids .main-wrap, body.tab-stickers .main-wrap, body.tab-village .main-wrap, body.tab-todos .main-wrap, body.tab-tidy .main-wrap, body.tab-travel .main-wrap, body.tab-chat .main-wrap, body.tab-morning .main-wrap {
+    body.tab-kids .main-wrap, body.tab-stickers .main-wrap, body.tab-village .main-wrap, body.tab-todos .main-wrap, body.tab-tidy .main-wrap, body.tab-travel .main-wrap, body.tab-chat .main-wrap, body.tab-morning .main-wrap, body.tab-bedtime .main-wrap {
       margin-top: 8px;
     }
     body.tab-kids #kidsDetailGrid .card {
@@ -1506,19 +1506,19 @@
       background: -webkit-linear-gradient(top, #0f172a 0%, #1e293b 65%, #334155 100%);
       background: linear-gradient(180deg, #0f172a 0%, #1e293b 65%, #334155 100%);
     }
-    body.tab-kids.sky-dawn, body.tab-stickers.sky-dawn, body.tab-village.sky-dawn, body.tab-todos.sky-dawn, body.tab-tidy.sky-dawn, body.tab-travel.sky-dawn, body.tab-chat.sky-dawn, body.tab-morning.sky-dawn {
+    body.tab-kids.sky-dawn, body.tab-stickers.sky-dawn, body.tab-village.sky-dawn, body.tab-todos.sky-dawn, body.tab-tidy.sky-dawn, body.tab-travel.sky-dawn, body.tab-chat.sky-dawn, body.tab-morning.sky-dawn, body.tab-bedtime.sky-dawn {
       min-height: 100vh;
       background: #fef08a;
       background: -webkit-linear-gradient(top, #fb7185 0%, #fdba74 38%, #fef3c7 75%, #fffbeb 100%);
       background: linear-gradient(180deg, #fb7185 0%, #fdba74 38%, #fef3c7 75%, #fffbeb 100%);
     }
-    body.tab-kids.sky-sunset, body.tab-stickers.sky-sunset, body.tab-village.sky-sunset, body.tab-todos.sky-sunset, body.tab-tidy.sky-sunset, body.tab-travel.sky-sunset, body.tab-chat.sky-sunset, body.tab-morning.sky-sunset {
+    body.tab-kids.sky-sunset, body.tab-stickers.sky-sunset, body.tab-village.sky-sunset, body.tab-todos.sky-sunset, body.tab-tidy.sky-sunset, body.tab-travel.sky-sunset, body.tab-chat.sky-sunset, body.tab-morning.sky-sunset, body.tab-bedtime.sky-sunset {
       min-height: 100vh;
       background: #fed7aa;
       background: -webkit-linear-gradient(top, #6d28d9 0%, #f43f5e 38%, #fb923c 72%, #ffedd5 100%);
       background: linear-gradient(180deg, #6d28d9 0%, #f43f5e 38%, #fb923c 72%, #ffedd5 100%);
     }
-    body.tab-kids.sky-night, body.tab-stickers.sky-night, body.tab-village.sky-night, body.tab-todos.sky-night, body.tab-tidy.sky-night, body.tab-travel.sky-night, body.tab-chat.sky-night, body.tab-morning.sky-night {
+    body.tab-kids.sky-night, body.tab-stickers.sky-night, body.tab-village.sky-night, body.tab-todos.sky-night, body.tab-tidy.sky-night, body.tab-travel.sky-night, body.tab-chat.sky-night, body.tab-morning.sky-night, body.tab-bedtime.sky-night {
       min-height: 100vh;
       background: #1e293b;
       background: -webkit-linear-gradient(top, #0f172a 0%, #1e293b 48%, #334155 82%, #475569 100%);
@@ -1575,7 +1575,7 @@
     body.tab-stickers #subtabSkyBg,
     body.tab-todos #subtabSkyBg,
     body.tab-tidy #subtabSkyBg,
-    body.tab-travel #subtabSkyBg, body.tab-village #subtabSkyBg, body.tab-chat #subtabSkyBg, body.tab-morning #subtabSkyBg {
+    body.tab-travel #subtabSkyBg, body.tab-village #subtabSkyBg, body.tab-chat #subtabSkyBg, body.tab-morning #subtabSkyBg, body.tab-bedtime #subtabSkyBg {
       display: block;
       background: #e0f2fe;
       background: -webkit-linear-gradient(top, #7dd3fc 0%, #bae6fd 35%, #e0f2fe 70%, #f0f9ff 100%);
@@ -1605,7 +1605,7 @@
     body.tab-stickers .hero-header,
     body.tab-todos .hero-header,
     body.tab-tidy .hero-header,
-    body.tab-travel .hero-header, body.tab-village .hero-header, body.tab-chat .hero-header, body.tab-morning .hero-header,
+    body.tab-travel .hero-header, body.tab-village .hero-header, body.tab-chat .hero-header, body.tab-morning .hero-header, body.tab-bedtime .hero-header,
     body.sky-dawn.tab-kids .hero-header,
     body.sky-dawn.tab-stickers .hero-header,
     body.sky-dawn.tab-todos .hero-header,
@@ -1865,8 +1865,8 @@
       border-radius: 16px !important;
     }
 
-    /* === 등원 탭 590px 꽉 채우기 + 크게크게 === */
-    body.tab-morning #tab-morning .card {
+    /* === 등원 & 잘 준비 탭 590px 꽉 채우기 + 크게크게 === */
+    body.tab-morning #tab-morning .card, body.tab-bedtime #tab-bedtime .card {
       max-width: none !important;
       width: 100%;
       min-height: 590px;
@@ -1876,18 +1876,18 @@
       flex-direction: column;
       justify-content: space-between;
     }
-    body.tab-morning #tab-morning .card-title {
+    body.tab-morning #tab-morning .card-title, body.tab-bedtime #tab-bedtime .card-title {
       font-size: 26px !important;
     }
-    body.tab-morning #tab-morning .track-bar {
+    body.tab-morning #tab-morning .track-bar, body.tab-bedtime #tab-bedtime .track-bar {
       height: 28px !important;
       border-radius: 14px !important;
     }
-    body.tab-morning #tab-morning .track-chick .poke-sprite {
+    body.tab-morning #tab-morning .track-chick .poke-sprite, body.tab-bedtime #tab-bedtime .track-chick .poke-sprite {
       width: 48px !important;
       height: 48px !important;
     }
-    body.tab-morning #tab-morning .mission-grid {
+    body.tab-morning #tab-morning .mission-grid, body.tab-bedtime #tab-bedtime .mission-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       grid-gap: 14px;
@@ -1895,13 +1895,13 @@
       flex: 1;
       margin-top: 10px;
     }
-    body.tab-morning #tab-morning .mission-btn {
-      font-size: 22px !important;
-      padding: 22px 18px !important;
+    body.tab-morning #tab-morning .mission-btn, body.tab-bedtime #tab-bedtime .mission-btn {
+      font-size: 24px !important;
+      padding: 24px 18px !important;
       border-radius: 18px !important;
     }
-    body.tab-morning #tab-morning .mission-icon {
-      font-size: 28px !important;
+    body.tab-morning #tab-morning .mission-icon, body.tab-bedtime #tab-bedtime .mission-icon {
+      font-size: 30px !important;
     }
 
     body.tab-chat #tab-chat .card {
@@ -2191,6 +2191,7 @@
         <button class="tab-pill" data-tab="stickers">⭐ 스티커</button>
         <button class="tab-pill" data-tab="village">🏡 마을</button>
         <button class="tab-pill" data-tab="morning">🐣 등원</button>
+        <button class="tab-pill" data-tab="bedtime">🌙 잘 준비</button>
         <button class="tab-pill" data-tab="todos">✅ 할 일</button>
         <button class="tab-pill" data-tab="tidy">⏰ 정리</button>
         <button class="tab-pill" data-tab="travel">✈️ 여행</button>
@@ -2410,6 +2411,40 @@
           </div>
         </div>
         <div class="mission-grid" id="morningMissionGrid"></div>
+      </div>
+    </section>
+
+    <!-- 8-2. 잘 준비 탭 -->
+    <section id="tab-bedtime" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">🌙 잘 준비 대작전!</div>
+            <div style="font-size:15px;color:var(--ink-soft);font-weight:700;margin-top:2px;" id="bedtimeSubMsg">자기 전에 양치하고 책 읽어요</div>
+          </div>
+          <div style="display:flex;align-items:center;">
+            <button class="mini-btn" id="btnBedtimeDone" style="font-size:16px;padding:10px 16px;background:#e5dbff;">😴 잘 준비 끝!</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin:6px 0;">
+          <div class="chip-row" id="bedtimeKidTabs" style="margin:0;"></div>
+          <div style="display:flex;align-items:center;background:#fff8dc;border:2px solid var(--ink);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:800;">
+            <span style="margin-right:6px;">🌙 목표 시간</span>
+            <input type="time" id="bedtimeEndInput" value="21:30" style="border:1.5px solid var(--ink);border-radius:8px;padding:2px 6px;font-size:14px;font-weight:800;background:#fff;color:var(--ink);" />
+          </div>
+        </div>
+        <div class="track-wrap" style="margin:6px 0 12px;">
+          <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:800;margin-bottom:6px;">
+            <span id="bedtimeProgressTitle">같이 하자! 준비율 0%</span>
+            <span id="bedtimeTimeLeft">목표 21:30</span>
+          </div>
+          <div class="track-bar">
+            <div class="track-fill" id="bedtimeTrackFill" style="width:0%;background:linear-gradient(90deg,#9775fa,#748ffc);"></div>
+            <div class="track-chick" id="bedtimeChick" style="left:4%">🐣</div>
+            <div class="track-school">🛏️</div>
+          </div>
+        </div>
+        <div class="mission-grid" id="bedtimeMissionGrid"></div>
       </div>
     </section>
 
@@ -4033,6 +4068,130 @@
         btnHold.addEventListener(ev, cancelHold);
       });
 
+      // === 잘 준비 탭 ===
+      var BEDTIME_MISSIONS = [
+        { id: 'brush', icon: '💧', label: '양치하기' },
+        { id: 'book', icon: '📖', label: '책 읽기' }
+      ];
+      var activeBedtimeKid = null;
+
+      function renderBedtime() {
+        var kids = getConfig().kids;
+        if (!activeBedtimeKid || !kids.some(function (k) { return k.id === activeBedtimeKid; })) {
+          activeBedtimeKid = kids[0].id;
+        }
+        var endStr = lsGet('fam_bedtime_end', '21:30');
+        var bInp = document.getElementById('bedtimeEndInput');
+        if (bInp && document.activeElement !== bInp) bInp.value = endStr;
+
+        var logicalToday = getLogicalDateKey();
+        var doneToday = lsGet('fam_bedtime_done_date', '') === logicalToday;
+        var bBtn = document.getElementById('btnBedtimeDone');
+        if (bBtn) {
+          bBtn.textContent = doneToday ? '✅ 잘 준비 완료!' : '😴 잘 준비 끝!';
+          bBtn.style.background = doneToday ? '#d0bfff' : '#e5dbff';
+        }
+        var bLeft = document.getElementById('bedtimeTimeLeft');
+        var bSub = document.getElementById('bedtimeSubMsg');
+        if (doneToday) {
+          if (bLeft) bLeft.textContent = '오늘 준비 끝! 🌙';
+          if (bSub) bSub.textContent = '잘 자요! 내일 새벽 4시에 다시 시작해요';
+        } else {
+          var now = new Date();
+          var parts = endStr.split(':');
+          var targetM = (parseInt(parts[0] || '21', 10) * 60) + parseInt(parts[1] || '30', 10);
+          var curM = now.getHours() * 60 + now.getMinutes();
+          var rem = targetM - curM;
+          if (bLeft) {
+            bLeft.textContent = rem > 0 ? ('남은 시간 ' + Math.floor(rem / 60) + '시간 ' + (rem % 60) + '분') : ('목표 ' + endStr);
+          }
+          if (bSub) bSub.textContent = '목표 취침 시간 ' + endStr + ' · 양치하고 책 읽어요';
+        }
+
+        var kidTabs = document.getElementById('bedtimeKidTabs');
+        if (kidTabs) {
+          kidTabs.innerHTML = kids.map(function (k) {
+            return '<button class="tab-pill ' + (k.id === activeBedtimeKid ? 'active' : '') + '" data-bkid="' + k.id + '">' + (k.emoji || '🐣') + ' ' + k.name + '</button>';
+          }).join('');
+          kidTabs.querySelectorAll('[data-bkid]').forEach(function (b) {
+            onTap(b, function () {
+              activeBedtimeKid = b.getAttribute('data-bkid');
+              renderBedtime();
+            });
+          });
+        }
+
+        var doneCount = 0;
+        var grid = document.getElementById('bedtimeMissionGrid');
+        if (grid) {
+          grid.innerHTML = BEDTIME_MISSIONS.map(function (m) {
+            var isDone = lsGet('fam_bedtime_' + activeBedtimeKid + '_' + m.id, '') === logicalToday;
+            if (isDone) doneCount++;
+            return '<button class="mission-btn ' + (isDone ? 'done' : '') + '" data-bmid="' + m.id + '">' +
+              '<span class="mission-icon">' + m.icon + '</span>' +
+              '<span style="flex:1;text-align:left;">' + m.label + '</span>' +
+              '<span>' + (isDone ? '✅' : '⬜') + '</span>' +
+            '</button>';
+          }).join('');
+          grid.querySelectorAll('[data-bmid]').forEach(function (btn) {
+            onTap(btn, function () {
+              var mid = btn.getAttribute('data-bmid');
+              var key = 'fam_bedtime_' + activeBedtimeKid + '_' + mid;
+              var wasDone = lsGet(key, '') === logicalToday;
+              lsSet(key, wasDone ? '' : logicalToday);
+              if (!wasDone) {
+                var mObj = BEDTIME_MISSIONS.find(function (x) { return x.id === mid; });
+                var kid = kids.find(function (k) { return k.id === activeBedtimeKid; });
+                speakPraise((kid ? kid.name : '') + ' ' + (mObj ? mObj.label : '') + ' 완료! 참 잘했어요!');
+              }
+              renderBedtime();
+            });
+          });
+        }
+
+        var pct = Math.round((doneCount / BEDTIME_MISSIONS.length) * 100);
+        var pTitle = document.getElementById('bedtimeProgressTitle');
+        var pFill = document.getElementById('bedtimeTrackFill');
+        var pChick = document.getElementById('bedtimeChick');
+        if (pTitle) pTitle.textContent = pct === 100 ? '잘 준비 100%! 푹 자요 🌙' : ('같이 하자! 준비율 ' + pct + '%');
+        if (pFill) pFill.style.width = pct + '%';
+        if (pChick) {
+          var akIdx = Math.max(0, kids.findIndex(function (k) { return k.id === activeBedtimeKid; }));
+          pChick.innerHTML = pokeHtml(getKidPartner(activeBedtimeKid, akIdx));
+          pChick.style.left = Math.max(4, Math.min(88, pct)) + '%';
+        }
+      }
+
+      var bEndInp = document.getElementById('bedtimeEndInput');
+      if (bEndInp) {
+        bEndInp.addEventListener('change', function () {
+          if (bEndInp.value) {
+            lsSet('fam_bedtime_end', bEndInp.value);
+            renderBedtime();
+          }
+        });
+      }
+      var bDoneEl = document.getElementById('btnBedtimeDone');
+      if (bDoneEl) {
+        onTap(bDoneEl, function () {
+          var logicalToday = getLogicalDateKey();
+          var cur = lsGet('fam_bedtime_done_date', '') === logicalToday;
+          if (cur) {
+            lsSet('fam_bedtime_done_date', '');
+          } else {
+            lsSet('fam_bedtime_done_date', logicalToday);
+            var allKids = getConfig().kids;
+            for (var ki = 0; ki < allKids.length; ki++) {
+              for (var mi = 0; mi < BEDTIME_MISSIONS.length; mi++) {
+                lsSet('fam_bedtime_' + allKids[ki].id + '_' + BEDTIME_MISSIONS[mi].id, '');
+              }
+            }
+            speakPraise('오늘 잘 준비 끝! 내일 또 만나요, 잘 자요!');
+          }
+          renderBedtime();
+        });
+      }
+
       if (document.getElementById('btnPreviewMorning')) onTap(document.getElementById('btnPreviewMorning'), () => {
         previewMorning = !previewMorning;
         renderMorningOverlay();
@@ -4177,6 +4336,7 @@
 
         renderTidy();
         renderMorningOverlay();
+        renderBedtime();
         renderNightOverlay();
       }
 
@@ -4744,9 +4904,9 @@
                   '<div style="font-size:10.5px;color:#adb5bd;margin-top:3px;">' + bWhoName + ' · ' + (TYPE_KO[bMeta.type] || bMeta.type) + '</div>' +
                 '</div>' +
               '</div>' +
-              '<div style="display:flex;justify-content:space-between;align-items:flex-end;padding:54px 74px 18px;position:relative;">' +
-                '<div class="bat-poke-free ' + (lastFx && lastFx.target === 'A' ? 'bat-shake' : '') + '" style="text-align:center;-webkit-transform:scale(2.5);transform:scale(2.5);-webkit-transform-origin:bottom center;transform-origin:bottom center;">' + pokeHtml(aNum, 'poke-avatar lg') + '</div>' +
-                '<div class="bat-poke-free ' + (lastFx && lastFx.target === 'B' ? 'bat-shake' : '') + '" style="text-align:center;-webkit-transform:scale(2.5);transform:scale(2.5);-webkit-transform-origin:bottom center;transform-origin:bottom center;">' + pokeHtml(bNum, 'poke-avatar lg') + '</div>' +
+              '<div style="display:flex;justify-content:space-between;align-items:flex-end;padding:18px 46px 12px;position:relative;">' +
+                '<div class="bat-poke-free ' + (lastFx && lastFx.target === 'A' ? 'bat-shake' : '') + '" style="text-align:center;zoom:2.2;">' + pokeHtml(aNum, 'poke-avatar lg') + '</div>' +
+                '<div class="bat-poke-free ' + (lastFx && lastFx.target === 'B' ? 'bat-shake' : '') + '" style="text-align:center;zoom:2.2;">' + pokeHtml(bNum, 'poke-avatar lg') + '</div>' +
                 (lastFx ? '<div class="bat-fx-burst" style="' + (lastFx.target === 'B' ? 'right:14%;top:0%;' : 'left:14%;top:0%;') + '">' + lastFx.icon + '</div>' : '') +
                 (lastFx ? '<div style="position:absolute;left:50%;top:10%;transform:translateX(-50%);background:#ffd43b;color:#1c2331;border:2.5px solid var(--ink);border-radius:999px;padding:5px 16px;font-size:16px;font-weight:900;z-index:11;">' + lastFx.dmgText + '</div>' : '') +
                 (turnNotice ? '<div id="batTurnPopup" style="position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:#1c2331;color:#ffd43b;border:3px solid #ffd43b;border-radius:16px;padding:10px 22px;font-size:18px;font-weight:900;z-index:20;box-shadow:0 8px 20px rgba(0,0,0,0.45);white-space:nowrap;">' + turnNotice + '</div>' : '') +
@@ -5079,6 +5239,8 @@
           renderFamilyChat();
         } else if (currentTab === 'morning') {
           renderMorningOverlay();
+        } else if (currentTab === 'bedtime') {
+          renderBedtime();
         }
       }
 
@@ -5149,6 +5311,7 @@
             } else if (applyRemoteSnapshot(data)) {
               renderAll();
               renderMorningOverlay();
+              renderBedtime();
               renderTidy();
             }
           })
@@ -5166,7 +5329,7 @@
                 if (!msg) return;
                 if (msg.path === '/') {
                   if (applyRemoteSnapshot(msg.data)) {
-                    renderAll(); renderMorningOverlay(); renderTidy();
+                    renderAll(); renderMorningOverlay(); renderBedtime(); renderTidy();
                   }
                 } else if (msg.path && msg.path.length > 1) {
                   const orig = fbOrigKey(msg.path.slice(1));
@@ -5179,7 +5342,7 @@
                       localStorage.setItem(orig, sv);
                     }
                     isApplyingRemote = false;
-                    renderAll(); renderMorningOverlay(); renderTidy();
+                    renderAll(); renderMorningOverlay(); renderBedtime(); renderTidy();
                   }
                 }
               } catch (_) {}
@@ -5199,7 +5362,7 @@
                     }
                   }
                   isApplyingRemote = false;
-                  renderAll(); renderMorningOverlay(); renderTidy();
+                  renderAll(); renderMorningOverlay(); renderBedtime(); renderTidy();
                 }
               } catch (_) {}
             });
