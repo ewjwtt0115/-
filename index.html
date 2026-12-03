@@ -2188,6 +2188,7 @@
             <div style="font-size:15px;color:var(--ink-soft);font-weight:700;margin-top:2px;" id="morningSubMsg">평일 08:00 ~ 08:50 미션 시간이에요</div>
           </div>
           <div style="display:flex;align-items:center;">
+            <button class="mini-btn" id="btnMorningDeparted" style="font-size:16px;padding:10px 16px;margin-right:8px;background:#d3f9d8;">🎒 등원!</button>
             <button class="mini-btn" id="btnRelaxMode" style="font-size:16px;padding:10px 16px;">🌱 늦어도 괜찮아 모드</button>
             <button class="hold-unlock-btn" id="btnHoldUnlock" style="display:none;">
               <span class="hold-fill" id="holdFill"></span>
@@ -3663,12 +3664,21 @@
         overlay.classList.toggle('active', shouldShow);
         if (currentTab !== 'morning' && !shouldShow) return;
 
+        const logicalToday = getLogicalDateKey();
+        const departedToday = lsGet('fam_morning_departed_date', '') === logicalToday;
+        const depBtn = document.getElementById('btnMorningDeparted');
+        if (depBtn) {
+          depBtn.textContent = departedToday ? '✅ 등원 완료!' : '🎒 등원!';
+          depBtn.style.background = departedToday ? '#ffe066' : '#d3f9d8';
+        }
         const relax = lsGet('fam_morning_relax', '0') === '1';
         overlay.classList.toggle('relax', relax);
         document.getElementById('btnRelaxMode').textContent = relax ? '🌱 늦어도 괜찮아 ON' : '🌱 늦어도 괜찮아 모드';
-        document.getElementById('morningSubMsg').textContent = relax
-          ? '천천히 해도 괜찮아! 하나씩 같이 해보자 🌱'
-          : '평일 ' + win.endStr + ' 출발 목표! 등원 준비 시간이에요';
+        document.getElementById('morningSubMsg').textContent = departedToday
+          ? '오늘 등원 출발 완료! 잘 다녀와요 👋'
+          : (relax
+            ? '천천히 해도 괜찮아! 하나씩 같이 해보자 🌱'
+            : '평일 ' + win.endStr + ' 출발 목표! 등원 준비 시간이에요');
 
         const kids = getConfig().kids;
         if (!activeMorningKid || !kids.some(k => k.id === activeMorningKid)) {
@@ -3686,7 +3696,6 @@
           });
         });
 
-        const logicalToday = getLogicalDateKey();
         let doneCount = 0;
         const grid = document.getElementById('morningMissionGrid');
         grid.innerHTML = MISSIONS.map(m => {
@@ -3712,10 +3721,12 @@
 
         const targetEnd = new Date(now);
         targetEnd.setHours(win.endH, win.endM, 0, 0);
-        const remSec = Math.max(0, Math.floor((targetEnd - now) / 1000));
+        const remSec = departedToday ? 0 : Math.max(0, Math.floor((targetEnd - now) / 1000));
         const mm = String(Math.floor(remSec / 60)).padStart(2, '0');
         const ss = String(remSec % 60).padStart(2, '0');
-        document.getElementById('morningTimeLeft').textContent = relax ? '여유롭게 출발해요' : `남은 시간 ${mm}:${ss}`;
+        document.getElementById('morningTimeLeft').textContent = departedToday
+          ? '남은 시간 00:00 (출발!)'
+          : (relax ? '여유롭게 출발해요' : `남은 시간 ${mm}:${ss}`);
 
         grid.querySelectorAll('[data-mission]').forEach(card => {
           onTap(card, () => {
@@ -3732,6 +3743,16 @@
           });
         });
       }
+
+      onTap(document.getElementById('btnMorningDeparted'), () => {
+        const logicalToday = getLogicalDateKey();
+        const wasDeparted = lsGet('fam_morning_departed_date', '') === logicalToday;
+        lsSet('fam_morning_departed_date', wasDeparted ? '' : logicalToday);
+        if (!wasDeparted) {
+          speakPraise('와! 오늘도 등원 준비 끝! 잘 다녀와요!');
+        }
+        renderMorningOverlay();
+      });
 
       onTap(document.getElementById('btnRelaxMode'), () => {
         const cur = lsGet('fam_morning_relax', '0') === '1';
