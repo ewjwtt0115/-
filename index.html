@@ -4398,6 +4398,12 @@
         psychic: '에스퍼', bug: '벌레', rock: '바위', ghost: '고스트', dragon: '드래곤',
         dark: '악', steel: '강철', fairy: '페어리'
       };
+      var TYPE_COLOR = {
+        normal: '#a8a77a', fire: '#ee8130', water: '#6390f0', grass: '#7ac74c', electric: '#f7d02c',
+        ice: '#96d9d6', fighting: '#c22e28', poison: '#a33ea1', ground: '#c29b61', flying: '#a98ff3',
+        psychic: '#f95587', bug: '#a6b91a', rock: '#b6a136', ghost: '#735797', dragon: '#6f35fc',
+        dark: '#705746', steel: '#b7b7ce', fairy: '#d685ad'
+      };
       var TYPE_SKILLS = {
         fire: [['🔥 불꽃세례', 24], ['🌋 화염방사', 34], ['💥 몸통박치기', 18]],
         water: [['💧 물대포', 24], ['🌊 파도타기', 34], ['💥 몸통박치기', 18]],
@@ -4498,19 +4504,20 @@
         var st = getPokeStats(num);
         var rarLabel = mt.rarity === 2 ? 'ULTRA RARE' : (mt.rarity === 1 ? 'RARE' : 'COMMON');
         var typeKo = TYPE_KO[mt.type] || mt.type;
+        var typeCol = TYPE_COLOR[mt.type] || '#e8594f';
         var skills = TYPE_SKILLS[mt.type] || TYPE_SKILLS.normal;
         var bd = document.getElementById('modalBackdrop');
         var mc = document.getElementById('modalCard');
         mc.style.maxWidth = '740px';
         mc.innerHTML =
-          '<div style="background:#e8594f;border:3px solid var(--ink);border-radius:16px;padding:12px;color:#1c2331;">' +
+          '<div style="background:' + typeCol + ';border:3px solid var(--ink);border-radius:16px;padding:12px;color:#1c2331;">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;background:#2b303a;color:#fff;padding:8px 14px;border-radius:10px;margin-bottom:10px;border:2px solid var(--ink);">' +
               '<div style="font-size:18px;font-weight:900;"><span style="color:#ffd43b;margin-right:8px;">No.' + String(num).padStart(3, '0') + '</span>' + mt.name + '</div>' +
               '<span class="rar-badge r' + mt.rarity + '">' + rarLabel + '</span>' +
             '</div>' +
             '<div style="display:grid;grid-template-columns:1.1fr 1fr 1.2fr;grid-column-gap:10px;column-gap:10px;align-items:stretch;">' +
               '<div style="background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:10px;font-size:13px;font-weight:700;">' +
-                '<div style="border-bottom:1.5px solid #e9ecef;padding:4px 0;display:flex;justify-content:space-between;"><span style="color:var(--ink-soft);">타입</span><span class="rar-badge r1">' + typeKo + '</span></div>' +
+                '<div style="border-bottom:1.5px solid #e9ecef;padding:4px 0;display:flex;justify-content:space-between;"><span style="color:var(--ink-soft);">타입</span><span class="rar-badge" style="background:' + typeCol + ';color:#1c2331;">' + typeKo + '</span></div>' +
                 '<div style="border-bottom:1.5px solid #e9ecef;padding:4px 0;display:flex;justify-content:space-between;"><span style="color:var(--ink-soft);">등급</span><b>' + rarLabel + '</b></div>' +
                 '<div style="padding:4px 0;display:flex;justify-content:space-between;"><span style="color:var(--ink-soft);">부화 알</span><b>' + (mt.rarity === 2 ? '전설(10장)' : (mt.rarity === 1 ? '희귀(5장)' : '일반(3장)')) + '</b></div>' +
                 '<div style="margin-top:8px;padding-top:8px;border-top:1.5px dashed #dee2e6;font-size:12px;color:var(--ink-soft);line-height:1.45;">마을에서 같이 지내며 배틀에 출전할 수 있는 소중한 친구예요!</div>' +
