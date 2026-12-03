@@ -4925,7 +4925,16 @@
 
         var mapEl = document.getElementById('villageMapBox');
         if (mapEl) {
-          var showList = dex.slice(-12);
+          var lDate = getLogicalDateKey();
+          var seedVal = 0;
+          for (var si0 = 0; si0 < lDate.length; si0++) seedVal = (seedVal * 31 + lDate.charCodeAt(si0)) % 999983;
+          var showList = dex.slice();
+          for (var sh = showList.length - 1; sh > 0; sh--) {
+            seedVal = (seedVal * 1664525 + 1013904223) % 4294967296;
+            var sw = seedVal % (sh + 1);
+            var tmp = showList[sh]; showList[sh] = showList[sw]; showList[sw] = tmp;
+          }
+          showList = showList.slice(0, 12);
           var bulbs = [
             [29.8, 36, '#ffd43b', 0], [28.6, 44, '#ff6b6b', 0.3], [31.5, 45, '#74c0fc', 0.6],
             [27.5, 51, '#69db7c', 0.2], [30.2, 52, '#ffd43b', 0.8], [32.6, 51, '#ff6b6b', 0.4],
@@ -4977,16 +4986,16 @@
                   var dy = ty - y;
                   var dist = Math.sqrt(dx * dx + dy * dy);
                   if (dist < 1.2) {
-                    if (Math.random() < 0.55) {
-                      el.setAttribute('data-vwait', String(nowTs + 900 + Math.floor(Math.random() * 2000)));
+                    if (Math.random() < 0.65) {
+                      el.setAttribute('data-vwait', String(nowTs + 1500 + Math.floor(Math.random() * 2800)));
                     }
                     var ntx = 6 + Math.random() * 78;
                     var nty = 24 + Math.random() * 52;
                     el.setAttribute('data-tx', ntx.toFixed(2));
                     el.setAttribute('data-ty', nty.toFixed(2));
-                    el.setAttribute('data-vspd', (3.5 + Math.random() * 4.5).toFixed(2));
+                    el.setAttribute('data-vspd', (1.4 + Math.random() * 1.8).toFixed(2));
                   } else {
-                    var spd = parseFloat(el.getAttribute('data-vspd') || '5');
+                    var spd = parseFloat(el.getAttribute('data-vspd') || '2.0');
                     var step = Math.min(dist, spd * dt);
                     x += (dx / dist) * step;
                     y += (dy / dist) * step;
@@ -4996,7 +5005,7 @@
                     el.setAttribute('data-vflip', String(flip));
                     el.style.left = x.toFixed(2) + '%';
                     el.style.top = y.toFixed(2) + '%';
-                    var bounce = -Math.abs(Math.sin(nowTs * 0.011 + mi * 1.7)) * 6;
+                    var bounce = -Math.abs(Math.sin(nowTs * 0.006 + mi * 1.7)) * 3.5;
                     if (spr) spr.style.transform = 'translateY(' + bounce.toFixed(1) + 'px) scaleX(' + flip + ')';
                   }
                 }
