@@ -487,11 +487,17 @@
         gap: 2px;
       }
       .cal-cell {
-        min-height: 22px;
-        padding: 1px 2px;
+        min-height: 24px;
+        height: 25px;
+        padding: 0 4px;
         font-size: 11px;
-        gap: 0;
+        flex-direction: row;
+        justify-content: center;
+        align-items: center;
         border-radius: 6px;
+      }
+      .cal-cell .cal-dots {
+        margin-left: 3px;
       }
       .cal-selected-box {
         margin-top: 4px;
@@ -506,8 +512,15 @@
         font-size: 12px;
       }
       #calSelectedBox .check-list {
-        max-height: 44px;
+        max-height: 36px;
         overflow-y: auto;
+      }
+      #calSelectedBox input,
+      #calSelectedBox select,
+      #calSelectedBox button.primary-btn {
+        height: 28px;
+        padding: 2px 8px;
+        font-size: 12px;
       }
       #calSelectedBox .add-row {
         margin-top: 4px;
