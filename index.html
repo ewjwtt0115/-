@@ -2195,7 +2195,15 @@
             </button>
           </div>
         </div>
-        <div class="chip-row" id="morningKidTabs" style="justify-content:center;margin:8px 0;"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin:6px 0;">
+          <div class="chip-row" id="morningKidTabs" style="margin:0;"></div>
+          <div style="display:flex;align-items:center;background:#fff8dc;border:2px solid var(--ink);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:800;">
+            <span style="margin-right:6px;">⏰ 등원</span>
+            <input type="time" id="morningStartInput" value="08:00" style="border:1.5px solid var(--ink);border-radius:8px;padding:2px 6px;font-size:14px;font-weight:800;background:#fff;color:var(--ink);" />
+            <span style="margin:0 5px;">~</span>
+            <input type="time" id="morningEndInput" value="08:50" style="border:1.5px solid var(--ink);border-radius:8px;padding:2px 6px;font-size:14px;font-weight:800;background:#fff;color:var(--ink);" />
+          </div>
+        </div>
         <div class="track-wrap" style="margin:6px 0 12px;">
           <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:800;margin-bottom:6px;">
             <span id="morningProgressTitle">같이 하자! 준비율 0%</span>
@@ -3617,15 +3625,41 @@
       let holdTimer = null;
       let holdInterval = null;
 
+      function getMorningWindow() {
+        var s = lsGet('fam_morning_start', '08:00') || '08:00';
+        var e = lsGet('fam_morning_end', '08:50') || '08:50';
+        var sp = s.split(':');
+        var ep = e.split(':');
+        var sh = parseInt(sp[0], 10); if (isNaN(sh)) sh = 8;
+        var sm = parseInt(sp[1], 10); if (isNaN(sm)) sm = 0;
+        var eh = parseInt(ep[0], 10); if (isNaN(eh)) eh = 8;
+        var em = parseInt(ep[1], 10); if (isNaN(em)) em = 50;
+        return {
+          startStr: String(sh).padStart(2, '0') + ':' + String(sm).padStart(2, '0'),
+          endStr: String(eh).padStart(2, '0') + ':' + String(em).padStart(2, '0'),
+          startMins: sh * 60 + sm,
+          endMins: eh * 60 + em,
+          endH: eh,
+          endM: em
+        };
+      }
+
       function isWeekdayMorningTime(now) {
         const day = now.getDay();
         if (day === 0 || day === 6) return false;
         const mins = now.getHours() * 60 + now.getMinutes();
-        return mins >= 8 * 60 && mins < 8 * 60 + 50;
+        const win = getMorningWindow();
+        return mins >= win.startMins && mins < win.endMins;
       }
 
       function renderMorningOverlay() {
         const now = new Date();
+        const win = getMorningWindow();
+        const sInp = document.getElementById('morningStartInput');
+        const eInp = document.getElementById('morningEndInput');
+        if (sInp && document.activeElement !== sInp) sInp.value = win.startStr;
+        if (eInp && document.activeElement !== eInp) eInp.value = win.endStr;
+
         const unlockUntil = parseInt(lsGet('fam_morning_unlock_until', '0'), 10);
         const isUnlocked = Date.now() < unlockUntil;
         const shouldShow = previewMorning || (isWeekdayMorningTime(now) && !isUnlocked);
@@ -3638,7 +3672,7 @@
         document.getElementById('btnRelaxMode').textContent = relax ? '🌱 늦어도 괜찮아 ON' : '🌱 늦어도 괜찮아 모드';
         document.getElementById('morningSubMsg').textContent = relax
           ? '천천히 해도 괜찮아! 하나씩 같이 해보자 🌱'
-          : '평일 08:00 ~ 08:50 등원 준비 시간이에요';
+          : '평일 ' + win.startStr + ' ~ ' + win.endStr + ' 등원 준비 시간이에요';
 
         const kids = getConfig().kids;
         if (!activeMorningKid || !kids.some(k => k.id === activeMorningKid)) {
@@ -3681,7 +3715,7 @@
         chickEl.innerHTML = pokeHtml(mPartner);
 
         const targetEnd = new Date(now);
-        targetEnd.setHours(8, 50, 0, 0);
+        targetEnd.setHours(win.endH, win.endM, 0, 0);
         const remSec = Math.max(0, Math.floor((targetEnd - now) / 1000));
         const mm = String(Math.floor(remSec / 60)).padStart(2, '0');
         const ss = String(remSec % 60).padStart(2, '0');
@@ -3708,6 +3742,25 @@
         lsSet('fam_morning_relax', cur ? '0' : '1');
         renderMorningOverlay();
       });
+
+      var mStartEl = document.getElementById('morningStartInput');
+      var mEndEl = document.getElementById('morningEndInput');
+      if (mStartEl) {
+        mStartEl.addEventListener('change', function () {
+          if (mStartEl.value) {
+            lsSet('fam_morning_start', mStartEl.value);
+            renderMorningOverlay();
+          }
+        });
+      }
+      if (mEndEl) {
+        mEndEl.addEventListener('change', function () {
+          if (mEndEl.value) {
+            lsSet('fam_morning_end', mEndEl.value);
+            renderMorningOverlay();
+          }
+        });
+      }
 
       // 3초 길게 눌러 10분 어른 해제
       const btnHold = document.getElementById('btnHoldUnlock');
