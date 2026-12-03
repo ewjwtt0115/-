@@ -1707,15 +1707,24 @@
     body.tab-todos #fullTodoList,
     body.tab-travel #fullTravelList {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      grid-gap: 10px;
-      gap: 10px;
+      grid-template-columns: calc(50% - 6px) calc(50% - 6px);
+      justify-content: space-between;
+      grid-column-gap: 12px;
+      grid-row-gap: 12px;
+      column-gap: 12px;
+      row-gap: 12px;
       flex: 1;
       align-content: start;
       margin: 12px 0;
     }
     body.tab-todos #fullTodoList .check-item,
     body.tab-travel #fullTravelList .check-item {
+      width: 100%;
+      min-height: 60px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       font-size: 17px !important;
       padding: 13px 16px !important;
       border-radius: 14px !important;
