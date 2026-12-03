@@ -5175,9 +5175,13 @@
           mapEl.innerHTML = bulbHtml + showList.map(function (num, si) {
             var col = si % 4;
             var row = Math.floor(si / 4);
-            var lx = 8 + col * 21 + ((si * 7) % 8);
-            var ty = 24 + row * 20 + ((si * 5) % 8);
-            return '<div class="v-mon" data-vmon="' + num + '" data-vx="' + lx + '" data-vy="' + ty + '" style="left:' + lx + '%;top:' + ty + '%;">' +
+            var minX = 6 + col * 22;
+            var maxX = minX + 14;
+            var minY = 20 + row * 20;
+            var maxY = minY + 13;
+            var lx = minX + ((si * 7) % 10);
+            var ty = minY + ((si * 5) % 9);
+            return '<div class="v-mon" data-vmon="' + num + '" data-minx="' + minX + '" data-maxx="' + maxX + '" data-miny="' + minY + '" data-maxy="' + maxY + '" data-vx="' + lx + '" data-vy="' + ty + '" style="left:' + lx + '%;top:' + ty + '%;">' +
               pokeHtml(num) +
               '<span class="v-mon-name">' + getPokeMeta(num).name + '</span>' +
             '</div>';
@@ -5213,28 +5217,19 @@
                   var dx = tx - x;
                   var dy = ty - y;
                   var dist = Math.sqrt(dx * dx + dy * dy);
-                  if (dist < 1.2) {
+                  if (dist < 1.0) {
                     if (Math.random() < 0.65) {
                       el.setAttribute('data-vwait', String(nowTs + 1500 + Math.floor(Math.random() * 2800)));
                     }
-                    var ntx = 6 + Math.random() * 78;
-                    var nty = 24 + Math.random() * 52;
-                    for (var tryI = 0; tryI < 12; tryI++) {
-                      var candX = 6 + Math.random() * 78;
-                      var candY = 24 + Math.random() * 52;
-                      var tooClose = false;
-                      for (var oi = 0; oi < mons.length; oi++) {
-                        if (oi === mi) continue;
-                        var ox = parseFloat(mons[oi].getAttribute('data-vx') || '0');
-                        var oy = parseFloat(mons[oi].getAttribute('data-vy') || '0');
-                        var d2 = (candX - ox) * (candX - ox) + (candY - oy) * (candY - oy);
-                        if (d2 < 144) { tooClose = true; break; }
-                      }
-                      if (!tooClose) { ntx = candX; nty = candY; break; }
-                    }
+                    var minX = parseFloat(el.getAttribute('data-minx') || '8');
+                    var maxX = parseFloat(el.getAttribute('data-maxx') || '80');
+                    var minY = parseFloat(el.getAttribute('data-miny') || '22');
+                    var maxY = parseFloat(el.getAttribute('data-maxy') || '74');
+                    var ntx = minX + Math.random() * (maxX - minX);
+                    var nty = minY + Math.random() * (maxY - minY);
                     el.setAttribute('data-tx', ntx.toFixed(2));
                     el.setAttribute('data-ty', nty.toFixed(2));
-                    el.setAttribute('data-vspd', (1.4 + Math.random() * 1.8).toFixed(2));
+                    el.setAttribute('data-vspd', (1.2 + Math.random() * 1.4).toFixed(2));
                   } else {
                     var spd = parseFloat(el.getAttribute('data-vspd') || '2.0');
                     var step = Math.min(dist, spd * dt);
