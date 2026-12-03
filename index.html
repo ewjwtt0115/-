@@ -1203,12 +1203,12 @@
         margin-top: 6px;
       }
       .tab-bar {
-        gap: 5px;
+        gap: 4px;
       }
       .tab-pill {
-        font-size: 11.5px;
-        padding: 4px 8px;
-        margin-right: 5px;
+        font-size: 11px;
+        padding: 4px 7px;
+        margin-right: 4px;
         white-space: nowrap;
       }
       .header-grid {
@@ -1417,13 +1417,13 @@
     }
 
     /* === 아이별 탭 전용: 줄/초록띠/시계/온도 제거 + 풀 그라데이션 + 큰 프로필 카드 === */
-    body.tab-kids, body.tab-stickers, body.tab-todos, body.tab-tidy, body.tab-travel, body.tab-chat, body.tab-morning {
+    body.tab-kids, body.tab-stickers, body.tab-village, body.tab-todos, body.tab-tidy, body.tab-travel, body.tab-chat, body.tab-morning {
       min-height: 100vh;
       background: #e0f2fe;
       background: -webkit-linear-gradient(top, #7dd3fc 0%, #bae6fd 35%, #e0f2fe 70%, #f0f9ff 100%);
       background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 35%, #e0f2fe 70%, #f0f9ff 100%);
     }
-    body.tab-kids .hero-header, body.tab-stickers .hero-header, body.tab-todos .hero-header, body.tab-tidy .hero-header, body.tab-travel .hero-header, body.tab-chat .hero-header, body.tab-morning .hero-header {
+    body.tab-kids .hero-header, body.tab-stickers .hero-header, body.tab-village .hero-header, body.tab-todos .hero-header, body.tab-tidy .hero-header, body.tab-travel .hero-header, body.tab-chat .hero-header, body.tab-morning .hero-header {
       background: transparent !important;
       border-bottom: none !important;
       padding-bottom: 4px !important;
@@ -1432,10 +1432,10 @@
     body.tab-stickers .pixel-grass, body.tab-stickers .header-grid,
     body.tab-todos .pixel-grass, body.tab-todos .header-grid,
     body.tab-tidy .pixel-grass, body.tab-tidy .header-grid,
-    body.tab-travel .pixel-grass, body.tab-chat .pixel-grass, body.tab-morning .pixel-grass, body.tab-travel .header-grid, body.tab-chat .header-grid, body.tab-morning .header-grid {
+    body.tab-travel .pixel-grass, body.tab-village .pixel-grass, body.tab-chat .pixel-grass, body.tab-morning .pixel-grass, body.tab-travel .header-grid, body.tab-village .header-grid, body.tab-chat .header-grid, body.tab-morning .header-grid {
       display: none !important;
     }
-    body.tab-kids .main-wrap, body.tab-stickers .main-wrap, body.tab-todos .main-wrap, body.tab-tidy .main-wrap, body.tab-travel .main-wrap, body.tab-chat .main-wrap, body.tab-morning .main-wrap {
+    body.tab-kids .main-wrap, body.tab-stickers .main-wrap, body.tab-village .main-wrap, body.tab-todos .main-wrap, body.tab-tidy .main-wrap, body.tab-travel .main-wrap, body.tab-chat .main-wrap, body.tab-morning .main-wrap {
       margin-top: 8px;
     }
     body.tab-kids #kidsDetailGrid .card {
@@ -1506,19 +1506,19 @@
       background: -webkit-linear-gradient(top, #0f172a 0%, #1e293b 65%, #334155 100%);
       background: linear-gradient(180deg, #0f172a 0%, #1e293b 65%, #334155 100%);
     }
-    body.tab-kids.sky-dawn, body.tab-stickers.sky-dawn, body.tab-todos.sky-dawn, body.tab-tidy.sky-dawn, body.tab-travel.sky-dawn, body.tab-chat.sky-dawn, body.tab-morning.sky-dawn {
+    body.tab-kids.sky-dawn, body.tab-stickers.sky-dawn, body.tab-village.sky-dawn, body.tab-todos.sky-dawn, body.tab-tidy.sky-dawn, body.tab-travel.sky-dawn, body.tab-chat.sky-dawn, body.tab-morning.sky-dawn {
       min-height: 100vh;
       background: #fef08a;
       background: -webkit-linear-gradient(top, #fb7185 0%, #fdba74 38%, #fef3c7 75%, #fffbeb 100%);
       background: linear-gradient(180deg, #fb7185 0%, #fdba74 38%, #fef3c7 75%, #fffbeb 100%);
     }
-    body.tab-kids.sky-sunset, body.tab-stickers.sky-sunset, body.tab-todos.sky-sunset, body.tab-tidy.sky-sunset, body.tab-travel.sky-sunset, body.tab-chat.sky-sunset, body.tab-morning.sky-sunset {
+    body.tab-kids.sky-sunset, body.tab-stickers.sky-sunset, body.tab-village.sky-sunset, body.tab-todos.sky-sunset, body.tab-tidy.sky-sunset, body.tab-travel.sky-sunset, body.tab-chat.sky-sunset, body.tab-morning.sky-sunset {
       min-height: 100vh;
       background: #fed7aa;
       background: -webkit-linear-gradient(top, #6d28d9 0%, #f43f5e 38%, #fb923c 72%, #ffedd5 100%);
       background: linear-gradient(180deg, #6d28d9 0%, #f43f5e 38%, #fb923c 72%, #ffedd5 100%);
     }
-    body.tab-kids.sky-night, body.tab-stickers.sky-night, body.tab-todos.sky-night, body.tab-tidy.sky-night, body.tab-travel.sky-night, body.tab-chat.sky-night, body.tab-morning.sky-night {
+    body.tab-kids.sky-night, body.tab-stickers.sky-night, body.tab-village.sky-night, body.tab-todos.sky-night, body.tab-tidy.sky-night, body.tab-travel.sky-night, body.tab-chat.sky-night, body.tab-morning.sky-night {
       min-height: 100vh;
       background: #1e293b;
       background: -webkit-linear-gradient(top, #0f172a 0%, #1e293b 48%, #334155 82%, #475569 100%);
@@ -1575,7 +1575,7 @@
     body.tab-stickers #subtabSkyBg,
     body.tab-todos #subtabSkyBg,
     body.tab-tidy #subtabSkyBg,
-    body.tab-travel #subtabSkyBg, body.tab-chat #subtabSkyBg, body.tab-morning #subtabSkyBg {
+    body.tab-travel #subtabSkyBg, body.tab-village #subtabSkyBg, body.tab-chat #subtabSkyBg, body.tab-morning #subtabSkyBg {
       display: block;
       background: #e0f2fe;
       background: -webkit-linear-gradient(top, #7dd3fc 0%, #bae6fd 35%, #e0f2fe 70%, #f0f9ff 100%);
@@ -1605,7 +1605,7 @@
     body.tab-stickers .hero-header,
     body.tab-todos .hero-header,
     body.tab-tidy .hero-header,
-    body.tab-travel .hero-header, body.tab-chat .hero-header, body.tab-morning .hero-header,
+    body.tab-travel .hero-header, body.tab-village .hero-header, body.tab-chat .hero-header, body.tab-morning .hero-header,
     body.sky-dawn.tab-kids .hero-header,
     body.sky-dawn.tab-stickers .hero-header,
     body.sky-dawn.tab-todos .hero-header,
@@ -1960,7 +1960,129 @@
       -webkit-animation: fanfarePop 0.38s ease-out;
       animation: fanfarePop 0.38s ease-out;
     }
+
+    /* === 포켓몬 마을 탭 + 배틀 + 상세 개체값 카드 === */
+    body.tab-village #tab-village .village-layout {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      grid-column-gap: 16px;
+      column-gap: 16px;
+      min-height: 590px;
+      align-items: stretch;
+    }
+    body.tab-village #tab-village .card {
+      padding: 18px 20px;
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .village-right-col {
+      display: flex;
+      flex-direction: column;
+    }
+    .village-map-box {
+      position: relative;
+      width: 100%;
+      height: 350px;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      overflow: hidden;
+      background: url('village_winter.webp?v=3') center/cover no-repeat;
+    }
+    .v-mon {
+      position: absolute;
+      width: 68px;
+      height: 74px;
+      text-align: center;
+      cursor: pointer;
+      -webkit-animation: vMonWalk 5.6s ease-in-out infinite;
+      animation: vMonWalk 5.6s ease-in-out infinite;
+    }
+    .v-mon.v-alt1 { -webkit-animation-duration: 6.5s; animation-duration: 6.5s; -webkit-animation-delay: -1.6s; animation-delay: -1.6s; }
+    .v-mon.v-alt2 { -webkit-animation-duration: 4.9s; animation-duration: 4.9s; -webkit-animation-delay: -2.8s; animation-delay: -2.8s; }
+    @-webkit-keyframes vMonWalk {
+      0%, 100% { -webkit-transform: translate(0px, 0px); }
+      25% { -webkit-transform: translate(10px, -5px); }
+      50% { -webkit-transform: translate(18px, 1px); }
+      75% { -webkit-transform: translate(6px, -4px); }
+    }
+    @keyframes vMonWalk {
+      0%, 100% { transform: translate(0px, 0px); }
+      25% { transform: translate(10px, -5px); }
+      50% { transform: translate(18px, 1px); }
+      75% { transform: translate(6px, -4px); }
+    }
+    .v-mon .poke-sprite {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto;
+    }
+    .v-mon-name {
+      display: inline-block;
+      margin-top: -4px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.92);
+      border: 1.5px solid var(--ink);
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .egg-img-wrap {
+      width: 156px;
+      height: 156px;
+      margin: 6px auto;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .egg-img-wrap.rar-1 { background: radial-gradient(circle, rgba(116,192,252,0.35) 0%, transparent 72%); }
+    .egg-img-wrap.rar-2 { background: radial-gradient(circle, rgba(255,212,59,0.55) 0%, transparent 72%); }
+    .egg-img-wrap img {
+      width: 144px;
+      height: 144px;
+      object-fit: contain;
+      -webkit-animation: eggWobble 2.8s ease-in-out infinite;
+      animation: eggWobble 2.8s ease-in-out infinite;
+    }
+    @-webkit-keyframes eggWobble {
+      0%, 100% { -webkit-transform: rotate(0deg) translateY(0); }
+      25% { -webkit-transform: rotate(-4deg) translateY(-4px); }
+      75% { -webkit-transform: rotate(4deg) translateY(-4px); }
+    }
+    @keyframes eggWobble {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      25% { transform: rotate(-4deg) translateY(-4px); }
+      75% { transform: rotate(4deg) translateY(-4px); }
+    }
+    .stat-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 5px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .stat-lbl { width: 52px; color: var(--ink-soft); }
+    .stat-num { width: 34px; text-align: right; margin-right: 8px; }
+    .stat-bar-bg { flex: 1; height: 10px; background: #e9ecef; border-radius: 999px; overflow: hidden; border: 1.5px solid var(--ink); }
+    .stat-bar-fill { height: 100%; background: #40c057; }
+    .rar-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 900; border: 1.5px solid var(--ink); }
+    .rar-badge.r0 { background: #f1f3f5; color: #495057; }
+    .rar-badge.r1 { background: #d0ebff; color: #1864ab; }
+    .rar-badge.r2 { background: #f3d9fa; color: #7048e8; }
+    .battle-arena {
+      background: linear-gradient(180deg, #d0ebff 0%, #ebfbee 65%, #d3f9d8 100%);
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      padding: 14px;
+      margin: 8px 0;
+    }
+    .hp-bar-bg { width: 100%; height: 12px; background: #e9ecef; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; }
+    .hp-bar-fill { height: 100%; background: #40c057; transition: width 0.3s ease; }
   </style>
+  <script src="poke_meta.js?v=1"></script>
 
 
 
@@ -2005,6 +2127,7 @@
         <button class="tab-pill" data-tab="kids">🐣 아이별</button>
         <button class="tab-pill" data-tab="chat">💬 가족 톡</button>
         <button class="tab-pill" data-tab="stickers">⭐ 스티커</button>
+        <button class="tab-pill" data-tab="village">🏡 마을</button>
         <button class="tab-pill" data-tab="morning">🐣 등원</button>
         <button class="tab-pill" data-tab="todos">✅ 할 일</button>
         <button class="tab-pill" data-tab="tidy">⏰ 정리</button>
@@ -2225,6 +2348,29 @@
           </div>
         </div>
         <div class="mission-grid" id="morningMissionGrid"></div>
+      </div>
+    </section>
+
+    <!-- 9. 포켓몬 마을 탭 -->
+    <section id="tab-village" class="tab-panel hidden">
+      <div class="village-layout">
+        <div class="card" id="villageEggCard"></div>
+        <div class="village-right-col">
+          <div class="card" style="flex:1;margin-bottom:12px;">
+            <div class="card-head">
+              <div class="card-title" id="villageTitle">🎄 포켓몬 마을</div>
+              <div style="display:flex;align-items:center;">
+                <div class="chip-row" id="villageKidChips" style="margin:0;margin-right:8px;"></div>
+                <button class="primary-btn" id="villageBattleBtn" style="background:#ff6b6b;color:#fff;font-size:15px;padding:7px 14px;">⚔️ 포켓몬 배틀!</button>
+              </div>
+            </div>
+            <div class="village-map-box" id="villageMapBox"></div>
+          </div>
+          <div class="card" style="padding:12px 18px;">
+            <div class="card-title" style="font-size:17px;margin-bottom:6px;">📝 최근 스티커 기록</div>
+            <div id="villageLogList"></div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -2724,6 +2870,17 @@
           lastPicked = pick;
         }
         lsSet(`fam_kid_pokedex_${kidId}`, dex);
+        try {
+          var rawLogs = lsGet('fam_sticker_logs_' + kidId, '[]');
+          var logs = JSON.parse(rawLogs) || [];
+          var nowD = new Date();
+          var ts = String(nowD.getMonth() + 1).padStart(2, '0') + '/' + String(nowD.getDate()).padStart(2, '0') + ' ' + String(nowD.getHours()).padStart(2, '0') + ':' + String(nowD.getMinutes()).padStart(2, '0');
+          logs.unshift({ delta: count, text: markDaily ? '오늘의 포켓몬 스티커 획득!' : '포켓몬 스티커 획득!', time: ts });
+          lsSet('fam_sticker_logs_' + kidId, JSON.stringify(logs.slice(0, 12)));
+        } catch (e) {}
+        if (typeof advanceKidEgg === 'function') {
+          advanceKidEgg(kidId, count, lastPicked);
+        }
         window._pendingFanfare = (Math.floor(next / 10) > Math.floor(cur / 10))
           ? { kidName: kidName, total: next }
           : null;
@@ -4220,6 +4377,372 @@
       }
 
       // === 전체 렌더링 ===
+      // === 🏡 포켓몬 마을 · 등급별 알 부화 · 개체값 상세 · 타입별 스킬 배틀 ===
+      var TYPE_KO = {
+        normal: '노말', fire: '불꽃', water: '물', grass: '풀', electric: '전기',
+        ice: '얼음', fighting: '격투', poison: '독', ground: '땅', flying: '비행',
+        psychic: '에스퍼', bug: '벌레', rock: '바위', ghost: '고스트', dragon: '드래곤',
+        dark: '악', steel: '강철', fairy: '페어리'
+      };
+      var TYPE_SKILLS = {
+        fire: [['🔥 불꽃세례', 24], ['🌋 화염방사', 34], ['💥 몸통박치기', 18]],
+        water: [['💧 물대포', 24], ['🌊 파도타기', 34], ['💥 몸통박치기', 18]],
+        grass: [['🌿 덩굴채찍', 24], ['☀️ 솔라빔', 35], ['💥 몸통박치기', 18]],
+        electric: [['⚡ 전기쇼크', 24], ['🌩️ 10만볼트', 34], ['💨 전광석화', 20]],
+        psychic: [['🔮 염동력', 24], ['✨ 사이코키네시스', 36], ['💥 몸통박치기', 18]],
+        ghost: [['👻 핥기', 22], ['🌑 섀도볼', 35], ['💥 몸통박치기', 18]],
+        dragon: [['🐉 용의숨결', 26], ['☄️ 용성군', 38], ['💥 몸통박치기', 18]],
+        ice: [['❄️ 얼음뭉치', 24], ['🌨️ 냉동빔', 34], ['💥 몸통박치기', 18]],
+        fighting: [['👊 태권당수', 25], ['💥 인파이트', 36], ['💨 전광석화', 20]],
+        rock: [['🪨 돌떨구기', 24], ['⛰️ 스톤에지', 35], ['💥 몸통박치기', 18]],
+        ground: [['🏜️ 진흙뿌리기', 24], ['🌋 지진', 36], ['💥 몸통박치기', 18]],
+        flying: [['🌪️ 바람일으키기', 24], ['🦅 브레이브버드', 35], ['💨 전광석화', 20]],
+        bug: [['🐛 벌레먹기', 23], ['⚔️ 시저크로스', 33], ['💨 전광석화', 20]],
+        poison: [['☠️ 독침', 23], ['🟣 오물폭탄', 34], ['💥 몸통박치기', 18]],
+        dark: [['🌑 물기', 24], ['😈 악의파동', 34], ['💨 전광석화', 20]],
+        steel: [['⚙️ 메탈클로', 25], ['🛡️ 러스터캐논', 35], ['💥 몸통박치기', 18]],
+        fairy: [['🌸 요정의바람', 24], ['🌙 문포스', 35], ['💥 몸통박치기', 18]],
+        normal: [['💥 몸통박치기', 22], ['💨 전광석화', 26], ['🌟 파괴광선', 36]]
+      };
+      var TYPE_ADV = {
+        fire: ['grass', 'ice', 'bug', 'steel'],
+        water: ['fire', 'ground', 'rock'],
+        grass: ['water', 'ground', 'rock'],
+        electric: ['water', 'flying'],
+        ice: ['grass', 'ground', 'flying', 'dragon'],
+        fighting: ['normal', 'ice', 'rock', 'dark', 'steel'],
+        poison: ['grass', 'fairy'],
+        ground: ['fire', 'electric', 'poison', 'rock', 'steel'],
+        flying: ['grass', 'fighting', 'bug'],
+        psychic: ['fighting', 'poison'],
+        bug: ['grass', 'psychic', 'dark'],
+        rock: ['fire', 'ice', 'flying', 'bug'],
+        ghost: ['psychic', 'ghost'],
+        dragon: ['dragon'],
+        dark: ['psychic', 'ghost'],
+        steel: ['ice', 'rock', 'fairy'],
+        fairy: ['fighting', 'dragon', 'dark']
+      };
+      function getPokeMeta(num) {
+        var m = (window.POKE_META && window.POKE_META[String(num)]) || null;
+        if (m) return { name: m[0], type: m[1] || 'normal', rarity: m[2] || 0 };
+        return { name: pokeName(num), type: 'normal', rarity: 0 };
+      }
+      function getPokeStats(num) {
+        var mt = getPokeMeta(num);
+        var bonus = mt.rarity === 2 ? 32 : (mt.rarity === 1 ? 18 : 0);
+        var s1 = ((num * 37 + 13) % 45) + 55 + bonus;
+        var s2 = ((num * 53 + 29) % 45) + 50 + bonus;
+        var s3 = ((num * 71 + 17) % 45) + 48 + bonus;
+        var s4 = ((num * 89 + 41) % 45) + 52 + bonus;
+        return { hp: s1, atk: s2, def: s3, spd: s4 };
+      }
+      function getKidEggState(kidId) {
+        var raw = lsGet('fam_kid_egg_' + kidId, '');
+        if (raw) {
+          try {
+            var parsed = JSON.parse(raw);
+            if (parsed && parsed.target) return parsed;
+          } catch (e) {}
+        }
+        return { num: 1, prog: 1, target: 3, rarity: 0, targetMon: 25 };
+      }
+      function pickEggByRarity() {
+        var roll = Math.random();
+        var rar = roll < 0.14 ? 2 : (roll < 0.42 ? 1 : 0);
+        var target = rar === 2 ? 10 : (rar === 1 ? 5 : 3);
+        var pool = [];
+        for (var n = 1; n <= 151; n++) {
+          if (getPokeMeta(n).rarity === rar) pool.push(n);
+        }
+        if (!pool.length) pool = [25];
+        var mon = pool[Math.floor(Math.random() * pool.length)];
+        return { rarity: rar, target: target, targetMon: mon };
+      }
+      function advanceKidEgg(kidId, count, fallbackMon) {
+        var st = getKidEggState(kidId);
+        st.prog = (st.prog || 0) + count;
+        if (st.prog >= st.target) {
+          var hatched = st.targetMon || fallbackMon || 25;
+          var kids = getConfig().kids;
+          var idx = Math.max(0, kids.findIndex(function (k) { return k.id === kidId; }));
+          var dex = getKidPokedex(kidId, idx);
+          if (dex.indexOf(hatched) === -1) {
+            dex.push(hatched);
+            lsSet('fam_kid_pokedex_' + kidId, dex);
+          }
+          var nxt = pickEggByRarity();
+          st = { num: (st.num || 1) + 1, prog: 0, target: nxt.target, rarity: nxt.rarity, targetMon: nxt.targetMon };
+          lsSet('fam_kid_egg_' + kidId, JSON.stringify(st));
+          speakPraise('우와! 알에서 ' + getPokeMeta(hatched).name + '가 부화해서 마을에 왔어요!');
+        } else {
+          lsSet('fam_kid_egg_' + kidId, JSON.stringify(st));
+        }
+      }
+      window.openPokemonDetailModal = function (kidId, num) {
+        var mt = getPokeMeta(num);
+        var st = getPokeStats(num);
+        var rarLabel = mt.rarity === 2 ? 'ULTRA RARE' : (mt.rarity === 1 ? 'RARE' : 'COMMON');
+        var typeKo = TYPE_KO[mt.type] || mt.type;
+        var skills = TYPE_SKILLS[mt.type] || TYPE_SKILLS.normal;
+        var bd = document.getElementById('modalBackdrop');
+        var mc = document.getElementById('modalCard');
+        mc.style.maxWidth = '740px';
+        mc.innerHTML =
+          '<div style="background:#e8594f;border:3px solid var(--ink);border-radius:16px;padding:12px;color:#1c2331;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;background:#2b303a;color:#fff;padding:8px 14px;border-radius:10px;margin-bottom:10px;border:2px solid var(--ink);">' +
+              '<div style="font-size:18px;font-weight:900;"><span style="color:#ffd43b;margin-right:8px;">No.' + String(num).padStart(3, '0') + '</span>' + mt.name + '</div>' +
+              '<span class="rar-badge r' + mt.rarity + '">' + rarLabel + '</span>' +
+            '</div>' +
+            '<div style="display:grid;grid-template-columns:1.1fr 1fr 1.2fr;grid-column-gap:10px;column-gap:10px;align-items:stretch;">' +
+              '<div style="background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:10px;font-size:13px;font-weight:700;">' +
+                '<div style="border-bottom:1.5px solid #e9ecef;padding:4px 0;display:flex;justify-content:space-between;"><span style="color:var(--ink-soft);">타입</span><span class="rar-badge r1">' + typeKo + '</span></div>' +
+                '<div style="border-bottom:1.5px solid #e9ecef;padding:4px 0;display:flex;justify-content:space-between;"><span style="color:var(--ink-soft);">등급</span><b>' + rarLabel + '</b></div>' +
+                '<div style="padding:4px 0;display:flex;justify-content:space-between;"><span style="color:var(--ink-soft);">부화 알</span><b>' + (mt.rarity === 2 ? '전설(10장)' : (mt.rarity === 1 ? '희귀(5장)' : '일반(3장)')) + '</b></div>' +
+                '<div style="margin-top:8px;padding-top:8px;border-top:1.5px dashed #dee2e6;font-size:12px;color:var(--ink-soft);line-height:1.45;">마을에서 같이 지내며 배틀에 출전할 수 있는 소중한 친구예요!</div>' +
+              '</div>' +
+              '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.08) 70%);border-radius:12px;padding:8px;">' +
+                pokeHtml(num, 'poke-avatar lg') +
+                '<div style="margin-top:8px;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,0.35);color:#fff;font-size:11.5px;font-weight:800;">' + typeKo + ' 타입</div>' +
+              '</div>' +
+              '<div style="background:#2b303a;color:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:10px;">' +
+                '<div style="font-size:12px;font-weight:900;color:#ffd43b;margin-bottom:6px;">⚔️ 보유 스킬 & 개체값</div>' +
+                skills.map(function (sk) {
+                  return '<div style="display:flex;justify-content:space-between;background:rgba(255,255,255,0.1);border-radius:7px;padding:4px 8px;margin-bottom:4px;font-size:12px;font-weight:800;"><span>' + sk[0] + '</span><span style="color:#ffd43b;">위력 ' + sk[1] + '</span></div>';
+                }).join('') +
+                '<div style="margin-top:8px;">' +
+                  '<div class="stat-row" style="color:#fff;"><span class="stat-lbl" style="color:#ced4da;width:44px;">HP</span><span class="stat-num" style="width:28px;">' + st.hp + '</span><div class="stat-bar-bg"><div class="stat-bar-fill" style="width:' + Math.min(100, Math.round(st.hp / 1.4)) + '%;"></div></div></div>' +
+                  '<div class="stat-row" style="color:#fff;"><span class="stat-lbl" style="color:#ced4da;width:44px;">공격</span><span class="stat-num" style="width:28px;">' + st.atk + '</span><div class="stat-bar-bg"><div class="stat-bar-fill" style="width:' + Math.min(100, Math.round(st.atk / 1.4)) + '%;background:#ff6b6b;"></div></div></div>' +
+                  '<div class="stat-row" style="color:#fff;"><span class="stat-lbl" style="color:#ced4da;width:44px;">방어</span><span class="stat-num" style="width:28px;">' + st.def + '</span><div class="stat-bar-bg"><div class="stat-bar-fill" style="width:' + Math.min(100, Math.round(st.def / 1.4)) + '%;background:#339af0;"></div></div></div>' +
+                  '<div class="stat-row" style="color:#fff;"><span class="stat-lbl" style="color:#ced4da;width:44px;">스피드</span><span class="stat-num" style="width:28px;">' + st.spd + '</span><div class="stat-bar-bg"><div class="stat-bar-fill" style="width:' + Math.min(100, Math.round(st.spd / 1.4)) + '%;background:#fcc419;"></div></div></div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex;justify-content:center;margin-top:10px;">' +
+            '<button class="mini-btn" id="closePokeDetailBtn" style="padding:8px 24px;font-size:15px;">닫기</button>' +
+          '</div>';
+        bd.classList.add('active');
+        document.getElementById('closePokeDetailBtn').addEventListener('click', function () {
+          mc.style.maxWidth = '';
+          bd.classList.remove('active');
+        });
+      };
+
+      var activeVillageKid = null;
+      function openVillageBattle(kidId) {
+        var kids = getConfig().kids;
+        var idx = Math.max(0, kids.findIndex(function (k) { return k.id === kidId; }));
+        var dex = getKidPokedex(kidId, idx);
+        var myNum = dex.length ? dex[0] : getKidPartner(kidId, idx);
+        var oppNum = ((Math.floor(Math.random() * 151)) + 1);
+        if (oppNum === myNum) oppNum = (myNum % 151) + 1;
+
+        var bd = document.getElementById('modalBackdrop');
+        var mc = document.getElementById('modalCard');
+
+        function startFight(chosenNum) {
+          myNum = chosenNum;
+          var myMeta = getPokeMeta(myNum);
+          var oppMeta = getPokeMeta(oppNum);
+          var mySt = getPokeStats(myNum);
+          var oppSt = getPokeStats(oppNum);
+          var myMaxHp = mySt.hp + 40;
+          var oppMaxHp = oppSt.hp + 40;
+          var myHp = myMaxHp;
+          var oppHp = oppMaxHp;
+          var logMsg = myMeta.name + '(이)가 야생 ' + oppMeta.name + '와 만났다!';
+          var over = false;
+          var skills = TYPE_SKILLS[myMeta.type] || TYPE_SKILLS.normal;
+          var oppSkills = TYPE_SKILLS[oppMeta.type] || TYPE_SKILLS.normal;
+
+          function drawBattle() {
+            var myPct = Math.max(0, Math.round((myHp / myMaxHp) * 100));
+            var oppPct = Math.max(0, Math.round((oppHp / oppMaxHp) * 100));
+            mc.innerHTML =
+              '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+                '<div style="font-size:18px;font-weight:900;">⚔️ 포켓몬 타입 배틀!</div>' +
+                '<button class="mini-btn" id="closeBattleBtn">✕</button>' +
+              '</div>' +
+              '<div class="battle-arena">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
+                  '<div style="flex:1;margin-right:12px;">' +
+                    '<div style="font-size:14px;font-weight:900;">야생 ' + oppMeta.name + ' <span class="rar-badge r' + oppMeta.rarity + '">' + (TYPE_KO[oppMeta.type] || oppMeta.type) + '</span></div>' +
+                    '<div class="hp-bar-bg" style="margin-top:4px;"><div class="hp-bar-fill" style="width:' + oppPct + '%;background:#ff6b6b;"></div></div>' +
+                    '<div style="font-size:12px;font-weight:800;margin-top:2px;">HP ' + oppHp + ' / ' + oppMaxHp + '</div>' +
+                  '</div>' +
+                  pokeHtml(oppNum, 'poke-avatar lg') +
+                '</div>' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">' +
+                  pokeHtml(myNum, 'poke-avatar lg') +
+                  '<div style="flex:1;margin-left:12px;">' +
+                    '<div style="font-size:14px;font-weight:900;">내 ' + myMeta.name + ' <span class="rar-badge r' + myMeta.rarity + '">' + (TYPE_KO[myMeta.type] || myMeta.type) + '</span></div>' +
+                    '<div class="hp-bar-bg" style="margin-top:4px;"><div class="hp-bar-fill" style="width:' + myPct + '%;"></div></div>' +
+                    '<div style="font-size:12px;font-weight:800;margin-top:2px;">HP ' + myHp + ' / ' + myMaxHp + '</div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div style="background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:800;margin-bottom:8px;">' + logMsg + '</div>' +
+              (over
+                ? '<button class="primary-btn" id="battleRetryBtn" style="width:100%;font-size:16px;padding:12px;">🔄 새 상대와 다시 배틀!</button>'
+                : '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;">' +
+                    skills.map(function (sk, si) {
+                      return '<button class="primary-btn" data-bsk="' + si + '" style="flex:1;min-width:30%;margin:3px;font-size:14px;padding:10px 6px;">' + sk[0] + '</button>';
+                    }).join('') +
+                  '</div>');
+            bd.classList.add('active');
+            document.getElementById('closeBattleBtn').addEventListener('click', function () { bd.classList.remove('active'); });
+            if (over) {
+              document.getElementById('battleRetryBtn').addEventListener('click', function () {
+                oppNum = ((Math.floor(Math.random() * 151)) + 1);
+                startFight(myNum);
+              });
+            } else {
+              mc.querySelectorAll('[data-bsk]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                  var si = parseInt(btn.getAttribute('data-bsk'), 10);
+                  var sk = skills[si];
+                  var adv = (TYPE_ADV[myMeta.type] || []).indexOf(oppMeta.type) !== -1;
+                  var dmg = Math.round((sk[1] + (mySt.atk - oppSt.def) * 0.15) * (adv ? 1.45 : 1.0));
+                  if (dmg < 10) dmg = 10;
+                  oppHp = Math.max(0, oppHp - dmg);
+                  logMsg = myMeta.name + '의 ' + sk[0] + '! ' + (adv ? '효과가 굉장했다! ' : '') + dmg + ' 데미지!';
+                  if (oppHp <= 0) {
+                    over = true;
+                    logMsg = '🎉 승리! ' + myMeta.name + '(이)가 ' + oppMeta.name + '를 이겼어요!';
+                    speakPraise('와! ' + myMeta.name + ' 승리! 정말 멋졌어요!');
+                    drawBattle();
+                    return;
+                  }
+                  var osk = oppSkills[Math.floor(Math.random() * oppSkills.length)];
+                  var oAdv = (TYPE_ADV[oppMeta.type] || []).indexOf(myMeta.type) !== -1;
+                  var oDmg = Math.round((osk[1] + (oppSt.atk - mySt.def) * 0.12) * (oAdv ? 1.35 : 0.95));
+                  if (oDmg < 8) oDmg = 8;
+                  myHp = Math.max(0, myHp - oDmg);
+                  logMsg += '<br/>상대 ' + oppMeta.name + '의 ' + osk[0] + '! (' + oDmg + ' 데미지)';
+                  if (myHp <= 0) {
+                    over = true;
+                    logMsg = '아쉽지만 ' + myMeta.name + '(이)가 지쳤어요! 다시 도전해 볼까요?';
+                  }
+                  drawBattle();
+                });
+              });
+            }
+          }
+          drawBattle();
+        }
+
+        // First let kid pick one of their village Pokemon
+        mc.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+            '<div style="font-size:18px;font-weight:900;">⚔️ 출전할 내 포켓몬 고르기</div>' +
+            '<button class="mini-btn" id="closeBattlePickBtn">✕</button>' +
+          '</div>' +
+          '<div class="poke-picker-grid" style="max-height:55vh;overflow-y:auto;">' +
+            dex.slice(0, 30).map(function (n) {
+              var mt = getPokeMeta(n);
+              return '<button class="poke-pick-item" data-pick-bat="' + n + '">' + pokeHtml(n) + '<span>' + mt.name + ' (' + (TYPE_KO[mt.type] || mt.type) + ')</span></button>';
+            }).join('') +
+          '</div>';
+        bd.classList.add('active');
+        document.getElementById('closeBattlePickBtn').addEventListener('click', function () { bd.classList.remove('active'); });
+        mc.querySelectorAll('[data-pick-bat]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            startFight(parseInt(btn.getAttribute('data-pick-bat'), 10));
+          });
+        });
+      }
+
+      function renderVillageTab() {
+        var kids = getConfig().kids;
+        if (!activeVillageKid || !kids.some(function (k) { return k.id === activeVillageKid; })) {
+          activeVillageKid = kids[0].id;
+        }
+        var idx = Math.max(0, kids.findIndex(function (k) { return k.id === activeVillageKid; }));
+        var kid = kids[idx];
+        var chipsEl = document.getElementById('villageKidChips');
+        if (chipsEl) {
+          chipsEl.innerHTML = kids.map(function (k) {
+            return '<button class="filter-chip ' + (k.id === activeVillageKid ? 'active' : '') + '" data-vkid="' + k.id + '">' + (k.emoji || '🐣') + ' ' + k.name + '</button>';
+          }).join('');
+          chipsEl.querySelectorAll('[data-vkid]').forEach(function (b) {
+            onTap(b, function () {
+              activeVillageKid = b.getAttribute('data-vkid');
+              renderVillageTab();
+            });
+          });
+        }
+
+        var st = getKidStickers(kid.id);
+        var egg = getKidEggState(kid.id);
+        var rarTxt = egg.rarity === 2 ? '👑 전설 알 (10장 부화)' : (egg.rarity === 1 ? '✨ 희귀 알 (5장 부화)' : '🥚 일반 알 (3장 부화)');
+        var remain = Math.max(1, egg.target - egg.prog);
+        var eggCard = document.getElementById('villageEggCard');
+        if (eggCard) {
+          eggCard.innerHTML =
+            '<div class="card-head">' +
+              '<div class="card-title">🥚 지금 키우는 포켓몬</div>' +
+              '<span class="count-pill">스티커 ' + st + '장</span>' +
+            '</div>' +
+            '<div style="text-align:center;flex:1;display:flex;flex-direction:column;justify-content:center;">' +
+              '<div class="egg-img-wrap rar-' + egg.rarity + '"><img src="poke_egg.webp?v=2" alt="포켓몬 알" /></div>' +
+              '<div style="font-family:\'Jua\',sans-serif;font-size:26px;">' + rarTxt + '</div>' +
+              '<div style="font-size:15px;font-weight:800;color:#e67700;margin-top:4px;">' + egg.num + '번째 알 · 무슨 포켓몬일까?</div>' +
+              '<div style="margin-top:14px;padding:14px;border:2.5px solid var(--ink);border-radius:14px;background:#f8f9fa;text-align:left;font-size:14px;font-weight:700;line-height:1.5;">' +
+                '새 포켓몬 알을 받았어요! 스티커를 모으면 부화해서 마을로 와요.' +
+                '<div style="margin-top:8px;font-size:13px;color:var(--ink-soft);">다음: 스티커 <b>' + remain + '장</b> 더 모으면 부화! (' + egg.prog + '/' + egg.target + ')</div>' +
+              '</div>' +
+            '</div>';
+        }
+
+        var dex = getKidPokedex(kid.id, idx);
+        var titleEl = document.getElementById('villageTitle');
+        if (titleEl) titleEl.textContent = '🎄 ' + kid.name + '의 크리스마스 마을 · ' + dex.length + '마리';
+
+        var mapEl = document.getElementById('villageMapBox');
+        if (mapEl) {
+          var spots = [
+            [14, 44], [32, 36], [52, 48], [68, 30], [42, 62], [22, 64],
+            [62, 60], [76, 46], [26, 48], [48, 34], [58, 34], [34, 52]
+          ];
+          var showList = dex.slice(-12);
+          mapEl.innerHTML = showList.map(function (num, si) {
+            var sp = spots[si % spots.length];
+            var cls = si % 3 === 1 ? 'v-alt1' : (si % 3 === 2 ? 'v-alt2' : '');
+            return '<div class="v-mon ' + cls + '" data-vmon="' + num + '" style="left:' + sp[0] + '%;top:' + sp[1] + '%;">' +
+              pokeHtml(num) +
+              '<span class="v-mon-name">' + getPokeMeta(num).name + '</span>' +
+            '</div>';
+          }).join('');
+          mapEl.querySelectorAll('[data-vmon]').forEach(function (el) {
+            onTap(el, function () {
+              openPokemonDetailModal(kid.id, parseInt(el.getAttribute('data-vmon'), 10));
+            });
+          });
+        }
+
+        var logEl = document.getElementById('villageLogList');
+        if (logEl) {
+          var logs = [];
+          try { logs = JSON.parse(lsGet('fam_sticker_logs_' + kid.id, '[]')) || []; } catch (e) {}
+          if (!logs.length) {
+            logs = [{ delta: 1, text: '마을이 열렸어요! 스티커를 모아 알을 부화시켜 보세요', time: '오늘' }];
+          }
+          logEl.innerHTML = logs.slice(0, 3).map(function (lg) {
+            return '<div style="display:flex;justify-content:space-between;padding:5px 2px;border-bottom:1.5px dashed #dee2e6;font-size:14px;font-weight:700;">' +
+              '<span><b style="color:#e03131;">+' + lg.delta + '장</b> ' + lg.text + '</span>' +
+              '<span style="color:var(--ink-soft);">' + (lg.time || '') + '</span>' +
+            '</div>';
+          }).join('');
+        }
+      }
+      var vBatBtn = document.getElementById('villageBattleBtn');
+      if (vBatBtn) {
+        onTap(vBatBtn, function () {
+          openVillageBattle(activeVillageKid || getConfig().kids[0].id);
+        });
+      }
+
       function renderAll() {
         const cfg = getConfig();
         document.getElementById('familyBadge').textContent = `🏡 ${cfg.neighborhood} · ${cfg.parents.join('·')}네`;
@@ -4234,6 +4757,8 @@
           renderKidsDetailTab();
         } else if (currentTab === 'stickers') {
           renderStickersTab();
+        } else if (currentTab === 'village') {
+          renderVillageTab();
         } else if (currentTab === 'todos') {
           renderTodoSection('fullTodoFilters', 'fullTodoList', 'fullTodoWho', 'fullTodoCount');
         } else if (currentTab === 'tidy') {
