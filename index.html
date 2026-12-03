@@ -1853,6 +1853,45 @@
       padding: 18px 16px !important;
       border-radius: 16px !important;
     }
+
+    /* === 등원 탭 590px 꽉 채우기 + 크게크게 === */
+    body.tab-morning #tab-morning .card {
+      max-width: none !important;
+      width: 100%;
+      min-height: 590px;
+      padding: 24px 28px;
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    body.tab-morning #tab-morning .card-title {
+      font-size: 26px !important;
+    }
+    body.tab-morning #tab-morning .track-bar {
+      height: 28px !important;
+      border-radius: 14px !important;
+    }
+    body.tab-morning #tab-morning .track-chick .poke-sprite {
+      width: 48px !important;
+      height: 48px !important;
+    }
+    body.tab-morning #tab-morning .mission-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-gap: 14px;
+      gap: 14px;
+      flex: 1;
+      margin-top: 10px;
+    }
+    body.tab-morning #tab-morning .mission-btn {
+      font-size: 22px !important;
+      padding: 22px 18px !important;
+      border-radius: 18px !important;
+    }
+    body.tab-morning #tab-morning .mission-icon {
+      font-size: 28px !important;
+    }
   </style>
 
 
@@ -3450,7 +3489,7 @@
         const shouldShow = previewMorning || (isWeekdayMorningTime(now) && !isUnlocked);
         const overlay = document.getElementById('morningOverlay') || document.getElementById('tab-morning');
         overlay.classList.toggle('active', shouldShow);
-        if (!shouldShow) return;
+        if (currentTab !== 'morning' && !shouldShow) return;
 
         const relax = lsGet('fam_morning_relax', '0') === '1';
         overlay.classList.toggle('relax', relax);
