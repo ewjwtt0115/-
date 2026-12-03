@@ -4093,7 +4093,7 @@
         modalBackdrop.classList.remove('active');
       }
       modalBackdrop.addEventListener('click', (e) => {
-        if (e.target === modalBackdrop) closeModal();
+        if (e.target === modalBackdrop && !window._battleModalOpen) closeModal();
       });
 
       onTap(document.getElementById('btnOpenSettings'), () => {
@@ -4664,6 +4664,7 @@
 
         var bd = document.getElementById('modalBackdrop');
         var mc = document.getElementById('modalCard');
+        window._battleModalOpen = true;
         mc.style.maxWidth = '780px';
 
         function drawBattle() {
@@ -4746,6 +4747,7 @@
           bd.classList.add('active');
 
           document.getElementById('closeBattleBtn').addEventListener('click', function () {
+            window._battleModalOpen = false;
             mc.style.maxWidth = '';
             bd.classList.remove('active');
           });
