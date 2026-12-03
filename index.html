@@ -4622,7 +4622,7 @@
         var bPool = getFighterPool(bKidId);
         var aNum = aPool[0];
         var bNum = bPool[Math.floor(Math.random() * bPool.length)];
-        var aMaxHp, bMaxHp, aHp, bHp, turn, activeSide, over, logMsg, lastFx, usedA, usedB;
+        var aMaxHp, bMaxHp, aHp, bHp, turn, activeSide, over, logMsg, lastFx, usedA, usedB, turnNotice;
 
         function playHitSound(superEff) {
           try {
@@ -4659,6 +4659,7 @@
           lastFx = null;
           usedA = {};
           usedB = {};
+          turnNotice = '';
           var aM = getPokeMeta(aNum);
           var bM = getPokeMeta(bNum);
           logMsg = '🌿 배틀 필드에 ' + aM.name + '(' + (TYPE_KO[aM.type] || aM.type) + ') & ' + bM.name + '(' + (TYPE_KO[bM.type] || bM.type) + ') 등장!';
@@ -4750,6 +4751,7 @@
                 '<div class="bat-poke-free ' + (lastFx && lastFx.target === 'B' ? 'bat-shake' : '') + '" style="text-align:center;">' + pokeHtml(bNum, 'poke-avatar lg') + '</div>' +
                 (lastFx ? '<div class="bat-fx-burst" style="' + (lastFx.target === 'B' ? 'right:14%;top:0%;' : 'left:14%;top:0%;') + '">' + lastFx.icon + '</div>' : '') +
                 (lastFx ? '<div style="position:absolute;left:50%;top:10%;transform:translateX(-50%);background:#ffd43b;color:#1c2331;border:2.5px solid var(--ink);border-radius:999px;padding:5px 16px;font-size:16px;font-weight:900;z-index:11;">' + lastFx.dmgText + '</div>' : '') +
+                (turnNotice ? '<div id="batTurnPopup" style="position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:#1c2331;color:#ffd43b;border:3px solid #ffd43b;border-radius:16px;padding:10px 22px;font-size:18px;font-weight:900;z-index:20;box-shadow:0 8px 20px rgba(0,0,0,0.45);white-space:nowrap;">' + turnNotice + '</div>' : '') +
               '</div>' +
             '</div>' +
             '<div style="display:flex;justify-content:space-between;align-items:center;background:#1c2331;color:#f8f9fa;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:800;">' +
@@ -4813,7 +4815,13 @@
                     return;
                   }
                   activeSide = 'B';
+                  turnNotice = bKidId === 'wild' ? '🌿 야생 포켓몬 공격!' : ('👉 ' + bWhoName + '의 순서!');
                   drawBattle();
+                  setTimeout(function () {
+                    var pop = document.getElementById('batTurnPopup');
+                    if (pop) pop.style.display = 'none';
+                    turnNotice = '';
+                  }, 1050);
                   if (bKidId === 'wild') {
                     setTimeout(function () {
                       if (!window._battleModalOpen || over || activeSide !== 'B') return;
@@ -4856,7 +4864,13 @@
                   turn++;
                   if (Object.keys(usedA).length >= aSkills.length) usedA = {};
                   if (Object.keys(usedB).length >= bSkills.length) usedB = {};
+                  turnNotice = '👉 ' + aWhoName + '의 순서!';
                   drawBattle();
+                  setTimeout(function () {
+                    var pop = document.getElementById('batTurnPopup');
+                    if (pop) pop.style.display = 'none';
+                    turnNotice = '';
+                  }, 1050);
                 }
               });
             });
