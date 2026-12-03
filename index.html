@@ -2215,7 +2215,7 @@
           <div class="poke-picker-grid" id="pokePickerGrid"></div>
         `;
         bd.classList.add('active');
-        onTap(document.getElementById('closePickerBtn'), () => bd.classList.remove('active'));
+        document.getElementById('closePickerBtn').addEventListener('click', () => bd.classList.remove('active'));
 
         function drawPicker(q) {
           const query = (q || '').trim().toLowerCase();
@@ -3282,7 +3282,7 @@
       function closeModal() {
         modalBackdrop.classList.remove('active');
       }
-      onTap(modalBackdrop, (e) => {
+      modalBackdrop.addEventListener('click', (e) => {
         if (e.target === modalBackdrop) closeModal();
       });
 
