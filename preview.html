@@ -1327,7 +1327,61 @@
     }
 
     .hidden { display: none !important; }
+
+    /* === 구형 브라우저(Chrome <84) flex-gap 호환용 margin 간격 === */
+    .tab-bar, .header-actions, .family-badge, .weather-top, .weather-main,
+    .aq-badge, .card-head, .card-title, .cal-nav, .check-row, .check-left,
+    .add-row, .kid-top, .kid-name-wrap, .bottom-bar-inner, .news-ticker, .bgm-btn,
+    .partner-chip, .clock-top-row, .weather-attr {
+      gap: 0 !important;
+    }
+    .tab-bar > * + *, .kid-top > * + *, .kid-name-wrap > * + *,
+    .check-row > * + *, .check-left > * + *, .news-ticker > * + *,
+    .card-head > * + * {
+      margin-left: 8px;
+    }
+    .header-actions > * + *, .cal-nav > * + *, .add-row > * + *,
+    .family-badge > * + *, .card-title > * + *, .bgm-btn > * + *,
+    .partner-chip > * + * {
+      margin-left: 6px;
+    }
+    .weather-top > * + *, .weather-main > * + *, .bottom-bar-inner > * + * {
+      margin-left: 10px;
+    }
+    .aq-badge > * + * {
+      margin-left: 4px;
+    }
+    .chip-row, .header-partners {
+      gap: 0 !important;
+    }
+    .chip-row > * {
+      margin-right: 6px;
+      margin-bottom: 6px;
+    }
+    .header-partners > * {
+      margin-right: 8px;
+      margin-bottom: 4px;
+    }
+    .col-stack, .check-list, .weather-box, .aq-badges, .form-field, .morning-inner {
+      gap: 0 !important;
+    }
+    .col-stack > * + * {
+      margin-top: 10px;
+    }
+    .check-list > * + * {
+      margin-top: 6px;
+    }
+    .weather-box > * + * {
+      margin-top: 6px;
+    }
+    .aq-badges > * + *, .form-field > * + * {
+      margin-top: 4px;
+    }
+    .morning-inner > * + * {
+      margin-top: 12px;
+    }
   </style>
+
 </head>
 <body>
   <!-- 픽셀 아트 헤더 -->
