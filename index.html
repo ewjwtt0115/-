@@ -2078,7 +2078,8 @@
       background: linear-gradient(180deg, #d0ebff 0%, #ebfbee 65%, #d3f9d8 100%);
       border: 3px solid var(--ink);
       border-radius: 16px;
-      padding: 14px;
+      padding: 16px 20px;
+      min-height: 235px;
       margin: 8px 0;
       overflow: hidden;
     }
@@ -2110,7 +2111,7 @@
     }
     .bat-fx-burst {
       position: absolute;
-      font-size: 46px;
+      font-size: 68px;
       pointer-events: none;
       -webkit-animation: hitBurst 0.55s ease-out forwards;
       animation: hitBurst 0.55s ease-out forwards;
@@ -4692,7 +4693,7 @@
                 '</button>';
               }).join('') +
             '</div>' +
-            '<div class="battle-arena" style="background:linear-gradient(180deg,#d0ebff 0%,#8ce99a 48%,#51cf66 100%);padding:12px 16px;">' +
+            '<div class="battle-arena" style="background:linear-gradient(180deg,#d0ebff 0%,#8ce99a 48%,#51cf66 100%);padding:16px 20px;min-height:235px;display:flex;flex-direction:column;justify-content:space-between;">' +
               '<div style="display:flex;justify-content:space-between;align-items:flex-start;">' +
                 '<div style="width:42%;background:rgba(28,35,49,0.86);color:#fff;padding:8px 10px;border-radius:10px;border:2px solid var(--ink);">' +
                   '<div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:900;"><span>#' + String(aNum).padStart(3, '0') + ' ' + aMeta.name + '</span><span>HP ' + aHp + '/' + aMaxHp + '</span></div>' +
@@ -4705,11 +4706,11 @@
                   '<div style="font-size:10.5px;color:#adb5bd;margin-top:3px;">' + bWhoName + ' · ' + (TYPE_KO[bMeta.type] || bMeta.type) + '</div>' +
                 '</div>' +
               '</div>' +
-              '<div style="display:flex;justify-content:space-between;align-items:flex-end;padding:12px 28px 2px;position:relative;">' +
-                '<div class="' + (lastFx && lastFx.target === 'A' ? 'bat-shake' : '') + '" style="text-align:center;">' + pokeHtml(aNum, 'poke-avatar lg') + '</div>' +
-                '<div class="' + (lastFx && lastFx.target === 'B' ? 'bat-shake' : '') + '" style="text-align:center;">' + pokeHtml(bNum, 'poke-avatar lg') + '</div>' +
-                (lastFx ? '<div class="bat-fx-burst" style="' + (lastFx.target === 'B' ? 'right:16%;top:10%;' : 'left:16%;top:10%;') + '">' + lastFx.icon + '</div>' : '') +
-                (lastFx ? '<div style="position:absolute;left:50%;top:4%;transform:translateX(-50%);background:#ffd43b;color:#1c2331;border:2px solid var(--ink);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:900;z-index:11;">' + lastFx.dmgText + '</div>' : '') +
+              '<div style="display:flex;justify-content:space-between;align-items:flex-end;padding:24px 44px 10px;position:relative;">' +
+                '<div class="' + (lastFx && lastFx.target === 'A' ? 'bat-shake' : '') + '" style="text-align:center;transform:scale(1.35);transform-origin:bottom center;">' + pokeHtml(aNum, 'poke-avatar lg') + '</div>' +
+                '<div class="' + (lastFx && lastFx.target === 'B' ? 'bat-shake' : '') + '" style="text-align:center;transform:scale(1.35);transform-origin:bottom center;">' + pokeHtml(bNum, 'poke-avatar lg') + '</div>' +
+                (lastFx ? '<div class="bat-fx-burst" style="' + (lastFx.target === 'B' ? 'right:14%;top:0%;' : 'left:14%;top:0%;') + '">' + lastFx.icon + '</div>' : '') +
+                (lastFx ? '<div style="position:absolute;left:50%;top:10%;transform:translateX(-50%);background:#ffd43b;color:#1c2331;border:2.5px solid var(--ink);border-radius:999px;padding:5px 16px;font-size:16px;font-weight:900;z-index:11;">' + lastFx.dmgText + '</div>' : '') +
               '</div>' +
             '</div>' +
             '<div style="display:flex;justify-content:space-between;align-items:center;background:#1c2331;color:#f8f9fa;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:800;">' +
