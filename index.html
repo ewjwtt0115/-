@@ -1624,6 +1624,54 @@
       border-bottom: none !important;
       padding-bottom: 4px !important;
     }
+
+    /* === 스티커 탭 크게크게 + 구형 브라우저 호환 === */
+    body.tab-stickers #stickersTabGrid .card {
+      min-height: 465px;
+      padding: 22px 24px;
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    body.tab-stickers #stickersTabGrid .poke-avatar.lg {
+      width: 96px !important;
+      height: 96px !important;
+      border-radius: 20px !important;
+    }
+    body.tab-stickers #stickersTabGrid .poke-avatar.lg img {
+      width: 84px !important;
+      height: 84px !important;
+    }
+    body.tab-stickers #stickersTabGrid .card-title {
+      font-size: 25px !important;
+      line-height: 1.2 !important;
+    }
+    body.tab-stickers #stickersTabGrid .count-pill {
+      font-size: 17px !important;
+      padding: 7px 14px !important;
+    }
+    body.tab-stickers #stickersTabGrid .sticker-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-gap: 10px;
+      gap: 10px;
+      margin: 12px 0;
+    }
+    body.tab-stickers #stickersTabGrid .sticker-slot {
+      height: 94px;
+      border-radius: 14px;
+      font-size: 32px;
+    }
+    body.tab-stickers #stickersTabGrid .primary-btn,
+    body.tab-stickers #stickersTabGrid .mini-btn {
+      padding: 15px 14px !important;
+      font-size: 17px !important;
+      flex: 1;
+    }
+    body.tab-stickers #stickersTabGrid .mini-btn {
+      margin-left: 10px;
+    }
   </style>
 
 
@@ -3048,10 +3096,7 @@
                 </button>
                 <button class="mini-btn tap" data-give-bonus="${k.id}">🎁 보너스 뽑기 +1</button>
               </div>
-              <details style="margin-top:12px;">
-                <summary style="cursor:pointer;font-weight:800;font-size:13px;">📖 1세대 포켓몬 도감 열기 (${dex.length} / 151마리 수집)</summary>
-                <div class="pokedex-grid">${dexCells}</div>
-              </details>
+
             </div>
           `;
         }).join('');
