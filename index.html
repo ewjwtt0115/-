@@ -2487,11 +2487,10 @@
         window.__currentSkyClass = sky;
         document.body.className = 'tab-' + currentTab + ' ' + sky;
       }
-      applySkyThemeBySun();
-      setInterval(applySkyThemeBySun, 60000);
-
       // === 탭 전환 ===
       let currentTab = sessionStorage.getItem('fam_active_tab') || 'dashboard';
+      applySkyThemeBySun();
+      setInterval(applySkyThemeBySun, 60000);
       function switchTab(tabName) {
         currentTab = tabName;
         sessionStorage.setItem('fam_active_tab', tabName);
