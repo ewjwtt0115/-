@@ -2182,6 +2182,7 @@
         </div>
         <div class="add-row">
           <button class="mini-btn" id="familyChatMicBtn" style="font-size:17px;padding:12px 14px;margin-right:8px;white-space:nowrap;">🎤 목소리</button>
+          <button class="mini-btn" id="familyChatDrawBtn" style="font-size:17px;padding:12px 14px;margin-right:8px;white-space:nowrap;background:#fff3bf;">🎨 그림</button>
           <input class="retro-input" id="familyChatInput" placeholder="가족에게 보낼 말을 적어 주세요..." />
           <button class="primary-btn" id="familyChatSendBtn">보내기</button>
         </div>
@@ -3992,15 +3993,16 @@
         }
         try { return JSON.parse(raw) || []; } catch (e) { return []; }
       }
-      function sendFamilyChat(text, audioData) {
+      function sendFamilyChat(text, audioData, imageData) {
         const clean = (text || '').trim();
-        if (!clean && !audioData) return;
+        if (!clean && !audioData && !imageData) return;
         const msgs = getChatMsgs();
         const now = new Date();
         const hh = String(now.getHours()).padStart(2, '0');
         const mm = String(now.getMinutes()).padStart(2, '0');
-        const entry = { id: 'c_' + Date.now(), who: chatSender, text: clean || '🎤 음성 메시지', time: hh + ':' + mm };
+        const entry = { id: 'c_' + Date.now(), who: chatSender, text: clean || (imageData ? '🎨 그림' : '🎤 음성 메시지'), time: hh + ':' + mm };
         if (audioData) entry.audio = audioData;
+        if (imageData) entry.image = imageData;
         msgs.push(entry);
         lsSet('fam_chat_msgs', JSON.stringify(msgs.slice(-30)));
         renderFamilyChat();
@@ -4027,9 +4029,11 @@
           const msgs = getChatMsgs();
           listEl.innerHTML = msgs.map(m => {
             const mine = m.who === chatSender;
-            const body = m.audio
-              ? `<audio controls preload="none" src="${m.audio}"></audio>`
-              : String(m.text).replace(/</g, '&lt;');
+            const body = m.image
+              ? `<img src="${m.image}" style="max-width:250px;width:100%;border-radius:12px;display:block;background:#fff;border:2px solid var(--ink);" />`
+              : (m.audio
+                ? `<audio controls preload="none" src="${m.audio}"></audio>`
+                : String(m.text).replace(/</g, '&lt;'));
             return `
               <div class="chat-row ${mine ? 'mine' : 'theirs'}">
                 <div class="chat-meta">${m.who} · ${m.time || ''}</div>
@@ -4057,6 +4061,111 @@
           }
         });
       }
+      // 🎨 그림 그리기 모달 (터치 + 마우스 호환)
+      function openChatDrawModal() {
+        var bd = document.getElementById('modalBackdrop');
+        var mc = document.getElementById('modalCard');
+        mc.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+            '<div style="font-size:18px;font-weight:900;">🎨 가족에게 그림 보내기 (' + chatSender + ')</div>' +
+            '<button class="mini-btn tap" id="closeDrawBtn">✕</button>' +
+          '</div>' +
+          '<div id="drawColorRow" style="display:flex;align-items:center;flex-wrap:wrap;margin-bottom:8px;">' +
+            '<button class="filter-chip active" data-dcol="#1c2331" style="margin-right:6px;margin-bottom:4px;background:#1c2331;color:#fff;">검정</button>' +
+            '<button class="filter-chip" data-dcol="#e03131" style="margin-right:6px;margin-bottom:4px;background:#ffe3e3;color:#c92a2a;">빨강</button>' +
+            '<button class="filter-chip" data-dcol="#1971c2" style="margin-right:6px;margin-bottom:4px;background:#d0ebff;color:#1864ab;">파랑</button>' +
+            '<button class="filter-chip" data-dcol="#2f9e44" style="margin-right:6px;margin-bottom:4px;background:#d3f9d8;color:#2b8a3e;">초록</button>' +
+            '<button class="filter-chip" data-dcol="#f08c00" style="margin-right:6px;margin-bottom:4px;background:#fff3bf;color:#e67700;">주황</button>' +
+            '<button class="filter-chip" data-dcol="#7048e8" style="margin-right:6px;margin-bottom:4px;background:#f3d9fa;color:#5f3dc4;">보라</button>' +
+            '<button class="filter-chip" data-dcol="#ffffff" style="margin-right:6px;margin-bottom:4px;">지우개</button>' +
+            '<button class="mini-btn" id="drawClearBtn" style="margin-bottom:4px;">🗑️ 다 지우기</button>' +
+          '</div>' +
+          '<canvas id="chatDrawCanvas" width="520" height="300" style="width:100%;height:auto;max-height:52vh;background:#ffffff;border:3px solid var(--ink);border-radius:14px;touch-action:none;display:block;cursor:crosshair;"></canvas>' +
+          '<div style="display:flex;justify-content:flex-end;margin-top:10px;">' +
+            '<button class="primary-btn" id="drawSendBtn" style="width:100%;font-size:17px;padding:12px;">📤 그림 보내기</button>' +
+          '</div>';
+        bd.classList.add('active');
+        document.getElementById('closeDrawBtn').addEventListener('click', function () { bd.classList.remove('active'); });
+
+        var canvas = document.getElementById('chatDrawCanvas');
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        var curColor = '#1c2331';
+        var curWidth = 6;
+        var drawing = false;
+        var hasDrawn = false;
+
+        function getPos(e) {
+          var rect = canvas.getBoundingClientRect();
+          var clientX = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+          var clientY = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
+          return {
+            x: (clientX - rect.left) * (canvas.width / rect.width),
+            y: (clientY - rect.top) * (canvas.height / rect.height)
+          };
+        }
+        function startDraw(e) {
+          if (e.cancelable) e.preventDefault();
+          drawing = true;
+          hasDrawn = true;
+          var p = getPos(e);
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x + 0.1, p.y + 0.1);
+          ctx.strokeStyle = curColor;
+          ctx.lineWidth = curColor === '#ffffff' ? 22 : curWidth;
+          ctx.stroke();
+        }
+        function moveDraw(e) {
+          if (!drawing) return;
+          if (e.cancelable) e.preventDefault();
+          var p = getPos(e);
+          ctx.lineTo(p.x, p.y);
+          ctx.strokeStyle = curColor;
+          ctx.lineWidth = curColor === '#ffffff' ? 22 : curWidth;
+          ctx.stroke();
+        }
+        function endDraw() { drawing = false; }
+
+        canvas.addEventListener('mousedown', startDraw);
+        canvas.addEventListener('mousemove', moveDraw);
+        window.addEventListener('mouseup', endDraw);
+        canvas.addEventListener('touchstart', startDraw, { passive: false });
+        canvas.addEventListener('touchmove', moveDraw, { passive: false });
+        canvas.addEventListener('touchend', endDraw);
+
+        var colBtns = mc.querySelectorAll('[data-dcol]');
+        colBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            curColor = btn.getAttribute('data-dcol');
+            colBtns.forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+          });
+        });
+        document.getElementById('drawClearBtn').addEventListener('click', function () {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          hasDrawn = false;
+        });
+        document.getElementById('drawSendBtn').addEventListener('click', function () {
+          if (!hasDrawn) {
+            alert('먼저 그림을 그려 주세요!');
+            return;
+          }
+          var dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          sendFamilyChat('', null, dataUrl);
+          bd.classList.remove('active');
+        });
+      }
+
+      var chatDrawBtn = document.getElementById('familyChatDrawBtn');
+      if (chatDrawBtn) {
+        onTap(chatDrawBtn, openChatDrawModal);
+      }
+
       // 마이크 음성 녹음 (구형 브라우저 안전 폴백 포함)
       const chatMicBtn = document.getElementById('familyChatMicBtn');
       let mediaRecorder = null;
