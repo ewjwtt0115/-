@@ -4947,8 +4947,10 @@
             return '<span class="xmas-bulb" style="left:' + b[0] + '%;top:' + b[1] + '%;background:' + b[2] + ';color:' + b[2] + ';animation-delay:' + b[3] + 's;-webkit-animation-delay:' + b[3] + 's;"></span>';
           }).join('');
           mapEl.innerHTML = bulbHtml + showList.map(function (num, si) {
-            var lx = 10 + ((si * 23 + 7) % 72);
-            var ty = 26 + ((si * 17 + 11) % 48);
+            var col = si % 4;
+            var row = Math.floor(si / 4);
+            var lx = 8 + col * 21 + ((si * 7) % 8);
+            var ty = 24 + row * 20 + ((si * 5) % 8);
             return '<div class="v-mon" data-vmon="' + num + '" data-vx="' + lx + '" data-vy="' + ty + '" style="left:' + lx + '%;top:' + ty + '%;">' +
               pokeHtml(num) +
               '<span class="v-mon-name">' + getPokeMeta(num).name + '</span>' +
@@ -4991,6 +4993,19 @@
                     }
                     var ntx = 6 + Math.random() * 78;
                     var nty = 24 + Math.random() * 52;
+                    for (var tryI = 0; tryI < 12; tryI++) {
+                      var candX = 6 + Math.random() * 78;
+                      var candY = 24 + Math.random() * 52;
+                      var tooClose = false;
+                      for (var oi = 0; oi < mons.length; oi++) {
+                        if (oi === mi) continue;
+                        var ox = parseFloat(mons[oi].getAttribute('data-vx') || '0');
+                        var oy = parseFloat(mons[oi].getAttribute('data-vy') || '0');
+                        var d2 = (candX - ox) * (candX - ox) + (candY - oy) * (candY - oy);
+                        if (d2 < 144) { tooClose = true; break; }
+                      }
+                      if (!tooClose) { ntx = candX; nty = candY; break; }
+                    }
                     el.setAttribute('data-tx', ntx.toFixed(2));
                     el.setAttribute('data-ty', nty.toFixed(2));
                     el.setAttribute('data-vspd', (1.4 + Math.random() * 1.8).toFixed(2));
