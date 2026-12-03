@@ -1301,13 +1301,6 @@
             <div class="cal-selected-box" id="calSelectedBox"></div>
           </div>
 
-          <!-- 오늘·내일 일정 -->
-          <div class="card">
-            <div class="card-head">
-              <div class="card-title">🗓️ 오늘·내일 일정</div>
-            </div>
-            <div id="todayTomorrowList" class="check-list"></div>
-          </div>
         </div>
 
         <!-- 오른쪽 열 -->
@@ -2252,6 +2245,7 @@
         const tomorrow = addDaysKey(today, 1);
         const events = getCalEvents().filter(e => e.date === today || e.date === tomorrow);
         const el = document.getElementById('todayTomorrowList');
+        if (!el) return;
         if (events.length === 0) {
           el.innerHTML = '<div style="font-size:12px;color:var(--ink-muted);">오늘·내일 등록된 일정이 없어요.</div>';
           return;
