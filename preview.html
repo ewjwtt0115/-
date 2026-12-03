@@ -1696,6 +1696,97 @@
       padding: 6px 13px !important;
     }
     #tab-pokedex:not(.hidden) { display: block; }
+
+    /* === 할 일 / 정리 / 여행 탭 화면 꽉 채우기 + 크게크게 === */
+    body.tab-todos #tab-todos .card,
+    body.tab-tidy #tab-tidy .card,
+    body.tab-travel #tab-travel .card {
+      max-width: none !important;
+      width: 100%;
+      min-height: 465px;
+      padding: 24px 28px;
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    body.tab-todos #tab-todos .card-title,
+    body.tab-tidy #tab-tidy .card-title,
+    body.tab-travel #tab-travel .card-title {
+      font-size: 25px !important;
+    }
+    body.tab-todos #tab-todos .count-pill,
+    body.tab-tidy #tab-tidy .count-pill,
+    body.tab-travel #tab-travel .count-pill {
+      font-size: 16px !important;
+      padding: 7px 14px !important;
+    }
+    /* 할 일 & 여행: 2열 그리드로 꽉 차고 크게 */
+    body.tab-todos #fullTodoFilters .filter-chip {
+      font-size: 16px !important;
+      padding: 8px 16px !important;
+      margin-right: 6px;
+    }
+    body.tab-todos #fullTodoList,
+    body.tab-travel #fullTravelList {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-gap: 10px;
+      gap: 10px;
+      flex: 1;
+      align-content: start;
+      margin: 12px 0;
+    }
+    body.tab-todos #fullTodoList .check-item,
+    body.tab-travel #fullTravelList .check-item {
+      font-size: 17px !important;
+      padding: 13px 16px !important;
+      border-radius: 14px !important;
+      margin-bottom: 0 !important;
+    }
+    body.tab-todos #tab-todos .add-row .retro-input,
+    body.tab-todos #tab-todos .add-row .retro-select,
+    body.tab-todos #tab-todos .add-row .primary-btn,
+    body.tab-travel #tab-travel .add-row .retro-input,
+    body.tab-travel #tab-travel .add-row .primary-btn {
+      font-size: 17px !important;
+      padding: 12px 16px !important;
+    }
+    body.tab-travel #tab-travel .progress-bg {
+      height: 16px !important;
+      margin: 8px 0 4px !important;
+    }
+    /* 정리 탭: 타이머 & 버튼 크게 */
+    body.tab-tidy #tab-tidy .filter-chip {
+      font-size: 18px !important;
+      padding: 10px 24px !important;
+      margin: 0 5px;
+    }
+    body.tab-tidy #tidyDisplay {
+      font-size: 78px !important;
+      line-height: 1.05 !important;
+      margin: 6px 0 !important;
+    }
+    body.tab-tidy #tidyStartBtn,
+    body.tab-tidy #tidyPauseBtn,
+    body.tab-tidy #tidyResetBtn {
+      font-size: 18px !important;
+      padding: 14px 24px !important;
+      margin: 0 5px;
+    }
+    body.tab-tidy #tidyTipBox {
+      font-size: 18px !important;
+      padding: 14px 18px !important;
+      margin: 8px 0 !important;
+    }
+    body.tab-tidy #tidyKidSelect {
+      font-size: 17px !important;
+      padding: 9px 14px !important;
+    }
+    body.tab-tidy #tidyFinishBtn {
+      font-size: 19px !important;
+      padding: 16px 24px !important;
+    }
   </style>
 
 
