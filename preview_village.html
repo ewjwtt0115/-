@@ -3,31 +3,32 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>포켓몬 마을 시안</title>
+  <title>크리스마스 포켓몬 마을 시안</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Jua&family=Pretendard:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 18px 22px;
+      padding: 14px 22px;
       font-family: 'Pretendard', sans-serif;
-      background: linear-gradient(180deg, #1b2845 0%, #274060 55%, #3b5878 100%);
+      background: linear-gradient(180deg, #162238 0%, #243b55 55%, #375577 100%);
       color: #1c2331;
       min-height: 100vh;
     }
     .top-bar {
       display: flex;
       gap: 6px;
-      margin-bottom: 14px;
+      max-width: 1180px;
+      margin: 0 auto 12px;
     }
     .tab-pill {
-      padding: 5px 10px;
+      padding: 4px 9px;
       border-radius: 999px;
       border: 2.5px solid #1c2331;
       background: rgba(255,255,255,0.92);
       font-family: 'Jua', sans-serif;
-      font-size: 13px;
+      font-size: 12px;
       box-shadow: 0 2px 0 #1c2331;
     }
     .tab-pill.active { background: #ffe066; }
@@ -37,13 +38,17 @@
       gap: 18px;
       max-width: 1180px;
       margin: 0 auto;
+      min-height: 600px;
     }
     .card {
       background: #fff;
       border: 3px solid #1c2331;
       border-radius: 20px;
       box-shadow: 0 5px 0 #1c2331;
-      padding: 16px 18px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
     .card-head {
       display: flex;
@@ -53,86 +58,106 @@
     }
     .card-title {
       font-family: 'Jua', sans-serif;
-      font-size: 20px;
+      font-size: 21px;
     }
     .pill {
       background: #fff3bf;
       border: 2px solid #1c2331;
       border-radius: 999px;
-      padding: 3px 10px;
-      font-size: 12px;
+      padding: 4px 11px;
+      font-size: 13px;
       font-weight: 800;
     }
     .egg-stage {
+      flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       text-align: center;
-      padding: 12px 10px 6px;
     }
     .egg-stage img {
-      width: 150px;
-      height: 150px;
+      width: 175px;
+      height: 175px;
       object-fit: contain;
+      animation: eggWobble 2.8s ease-in-out infinite;
+    }
+    @keyframes eggWobble {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      25% { transform: rotate(-4deg) translateY(-4px); }
+      75% { transform: rotate(4deg) translateY(-4px); }
     }
     .egg-title {
       font-family: 'Jua', sans-serif;
-      font-size: 24px;
-      margin-top: 4px;
+      font-size: 28px;
+      margin-top: 6px;
     }
     .egg-sub {
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 800;
       color: #e67700;
       margin-top: 4px;
     }
     .egg-box {
       width: 100%;
-      margin-top: 14px;
-      padding: 14px;
+      margin-top: 18px;
+      padding: 16px;
       border: 2.5px solid #1c2331;
-      border-radius: 14px;
+      border-radius: 16px;
       background: #f8f9fa;
       text-align: left;
       font-size: 15px;
       font-weight: 700;
-      line-height: 1.5;
+      line-height: 1.55;
     }
     .right-col {
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
+    .village-card {
+      flex: 1;
+    }
     .village-map {
       position: relative;
       width: 100%;
-      height: 360px;
+      height: 410px;
       border: 3px solid #1c2331;
       border-radius: 16px;
       overflow: hidden;
-      background: url('village_winter.webp') center/cover no-repeat;
+      background: url('village_winter.webp?v=2') center/cover no-repeat;
     }
     .v-mon {
       position: absolute;
-      width: 68px;
-      height: 68px;
+      width: 72px;
+      height: 76px;
       text-align: center;
+      animation: monWalk 5.5s ease-in-out infinite;
+    }
+    .v-mon.b { animation-duration: 6.4s; animation-delay: -1.5s; }
+    .v-mon.c { animation-duration: 4.8s; animation-delay: -2.4s; }
+    @keyframes monWalk {
+      0%, 100% { transform: translate(0px, 0px); }
+      25% { transform: translate(10px, -4px); }
+      50% { transform: translate(18px, 1px); }
+      75% { transform: translate(6px, -3px); }
     }
     .v-mon .spr {
-      width: 56px;
-      height: 56px;
+      width: 60px;
+      height: 60px;
       margin: 0 auto;
       background-image: url('pokemon/sheet_1.webp');
-      background-size: 448px 280px;
+      background-size: 480px 300px;
+      image-rendering: auto;
     }
     .v-mon .nm {
       display: inline-block;
       margin-top: -4px;
-      padding: 1px 6px;
+      padding: 1px 7px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.88);
+      background: rgba(255,255,255,0.92);
       border: 1.5px solid #1c2331;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 800;
     }
     .log-row {
@@ -140,18 +165,18 @@
       justify-content: space-between;
       padding: 7px 4px;
       border-bottom: 1.5px dashed #dee2e6;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 700;
     }
     .log-row:last-child { border-bottom: none; }
     .battle-btn {
-      background: #ff8787;
+      background: #ff6b6b;
       color: #fff;
       border: 2.5px solid #1c2331;
       border-radius: 999px;
-      padding: 5px 14px;
+      padding: 6px 15px;
       font-family: 'Jua', sans-serif;
-      font-size: 14px;
+      font-size: 15px;
       box-shadow: 0 2px 0 #1c2331;
     }
   </style>
@@ -162,7 +187,7 @@
     <div class="tab-pill">🐣 아이별</div>
     <div class="tab-pill">💬 가족 톡</div>
     <div class="tab-pill">⭐ 스티커</div>
-    <div class="tab-pill active">🏘️ 마을</div>
+    <div class="tab-pill active">🏡 마을</div>
     <div class="tab-pill">🐣 등원</div>
     <div class="tab-pill">✅ 할 일</div>
     <div class="tab-pill">⏰ 정리</div>
@@ -175,46 +200,46 @@
         <span class="pill">스티커 15장</span>
       </div>
       <div class="egg-stage">
-        <img src="poke_egg.webp" alt="알" />
+        <img src="poke_egg.webp?v=2" alt="알" />
         <div class="egg-title">포켓몬 알</div>
         <div class="egg-sub">4번째 알 · 무슨 포켓몬일까?</div>
         <div class="egg-box">
           새 포켓몬 알을 받았어요! 무슨 포켓몬일까요?
-          <div style="margin-top:10px;font-size:13px;color:#495057;">다음: 스티커 1장 모으면 부화! (현재 2/3)</div>
+          <div style="margin-top:10px;font-size:13.5px;color:#495057;">다음: 스티커 1장 모으면 부화! (현재 2/3)</div>
         </div>
       </div>
     </div>
     <div class="right-col">
-      <div class="card">
+      <div class="card village-card">
         <div class="card-head">
-          <div class="card-title">🏘️ 은우의 포켓몬 마을 · 5마리</div>
+          <div class="card-title">🎄 은우의 크리스마스 마을 · 5마리</div>
           <button class="battle-btn">⚔️ 포켓몬 배틀!</button>
         </div>
         <div class="village-map">
-          <div class="v-mon" style="left:16%;top:42%;">
+          <div class="v-mon" style="left:17%;top:46%;">
             <div class="spr" style="background-position:-0px -0px;"></div>
             <div class="nm">이상해씨</div>
           </div>
-          <div class="v-mon" style="left:36%;top:35%;">
-            <div class="spr" style="background-position:-168px -0px;"></div>
+          <div class="v-mon b" style="left:38%;top:38%;">
+            <div class="spr" style="background-position:-180px -0px;"></div>
             <div class="nm">파이리</div>
           </div>
-          <div class="v-mon" style="left:56%;top:48%;">
-            <div class="spr" style="background-position:-336px -0px;"></div>
+          <div class="v-mon c" style="left:58%;top:50%;">
+            <div class="spr" style="background-position:-360px -0px;"></div>
             <div class="nm">꼬부기</div>
           </div>
-          <div class="v-mon" style="left:28%;top:64%;">
-            <div class="spr" style="background-position:-0px -168px;"></div>
+          <div class="v-mon b" style="left:45%;top:64%;">
+            <div class="spr" style="background-position:-0px -180px;"></div>
             <div class="nm">피카츄</div>
           </div>
-          <div class="v-mon" style="left:68%;top:28%;">
-            <div class="spr" style="background-position:-280px -56px;"></div>
+          <div class="v-mon c" style="left:69%;top:30%;">
+            <div class="spr" style="background-position:-60px -60px;"></div>
             <div class="nm">버터플</div>
           </div>
         </div>
       </div>
       <div class="card" style="padding:12px 18px;">
-        <div class="card-title" style="font-size:17px;margin-bottom:6px;">📝 최근 스티커 기록</div>
+        <div class="card-title" style="font-size:18px;margin-bottom:4px;">📝 최근 스티커 기록</div>
         <div class="log-row"><span><b style="color:#e03131;">+1장</b> 오늘 등원 미션 완료!</span><span style="color:#868e96;">방금</span></div>
         <div class="log-row"><span><b style="color:#e03131;">+1장</b> 정리 시간에 정리를 끝냈어요</span><span style="color:#868e96;">어제</span></div>
       </div>
