@@ -2503,7 +2503,7 @@
           <div class="track-bar">
             <div class="track-fill" id="bedtimeTrackFill" style="width:0%;background:linear-gradient(90deg,#9775fa,#748ffc);"></div>
             <div class="track-chick" id="bedtimeChick" style="left:4%">🐣</div>
-            <div class="track-school">🛏️</div>
+            <div class="track-school">🌙</div>
           </div>
         </div>
         <div class="mission-grid" id="bedtimeMissionGrid"></div>
@@ -4192,7 +4192,7 @@
             return '<button class="mission-btn ' + (isDone ? 'done' : '') + '" data-bmid="' + m.id + '">' +
               '<span class="mission-icon">' + m.icon + '</span>' +
               '<span style="flex:1;text-align:left;">' + m.label + '</span>' +
-              '<span>' + (isDone ? '✅' : '⬜') + '</span>' +
+              '<span style="font-size:24px;font-weight:900;">' + (isDone ? '완료!' : '○') + '</span>' +
             '</button>';
           }).join('');
           grid.querySelectorAll('[data-bmid]').forEach(function (btn) {
@@ -4953,7 +4953,7 @@
                 '</button>';
               }).join('') +
             '</div>' +
-            '<div class="battle-arena" style="background:linear-gradient(180deg,#d0ebff 0%,#8ce99a 48%,#51cf66 100%);padding:16px 20px;min-height:290px;display:flex;flex-direction:column;justify-content:space-between;">' +
+            '<div class="battle-arena" style="background:linear-gradient(180deg,#d0ebff 0%,#8ce99a 48%,#51cf66 100%);padding:16px 20px;min-height:310px;display:flex;flex-direction:column;justify-content:space-between;">' +
               '<div style="display:flex;justify-content:space-between;align-items:flex-start;">' +
                 '<div style="width:42%;background:rgba(28,35,49,0.86);color:#fff;padding:8px 10px;border-radius:10px;border:2px solid var(--ink);">' +
                   '<div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:900;"><span>#' + String(aNum).padStart(3, '0') + ' ' + aMeta.name + '</span><span>HP ' + aHp + '/' + aMaxHp + '</span></div>' +
@@ -4967,8 +4967,8 @@
                 '</div>' +
               '</div>' +
               '<div style="display:flex;justify-content:space-between;align-items:flex-end;padding:18px 46px 12px;position:relative;">' +
-                '<div class="bat-poke-free ' + (lastFx && lastFx.target === 'A' ? 'bat-shake' : '') + '" style="text-align:center;zoom:2.2;">' + pokeHtml(aNum, 'poke-avatar lg') + '</div>' +
-                '<div class="bat-poke-free ' + (lastFx && lastFx.target === 'B' ? 'bat-shake' : '') + '" style="text-align:center;zoom:2.2;">' + pokeHtml(bNum, 'poke-avatar lg') + '</div>' +
+                '<div class="bat-poke-free ' + (lastFx && lastFx.target === 'A' ? 'bat-shake' : '') + '" style="text-align:center;zoom:2.8;">' + pokeHtml(aNum, 'poke-avatar lg') + '</div>' +
+                '<div class="bat-poke-free ' + (lastFx && lastFx.target === 'B' ? 'bat-shake' : '') + '" style="text-align:center;zoom:2.8;">' + pokeHtml(bNum, 'poke-avatar lg') + '</div>' +
                 (lastFx ? '<div class="bat-fx-burst" style="' + (lastFx.target === 'B' ? 'right:14%;top:0%;' : 'left:14%;top:0%;') + '">' + lastFx.icon + '</div>' : '') +
                 (lastFx ? '<div style="position:absolute;left:50%;top:10%;transform:translateX(-50%);background:#ffd43b;color:#1c2331;border:2.5px solid var(--ink);border-radius:999px;padding:5px 16px;font-size:16px;font-weight:900;z-index:11;">' + lastFx.dmgText + '</div>' : '') +
                 (turnNotice ? '<div id="batTurnPopup" style="position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:#1c2331;color:#ffd43b;border:3px solid #ffd43b;border-radius:16px;padding:10px 22px;font-size:18px;font-weight:900;z-index:20;box-shadow:0 8px 20px rgba(0,0,0,0.45);white-space:nowrap;">' + turnNotice + '</div>' : '') +
