@@ -1984,7 +1984,7 @@
     .village-map-box {
       position: relative;
       width: 100%;
-      height: 350px;
+      height: 410px;
       border: 3px solid var(--ink);
       border-radius: 16px;
       overflow: hidden;
@@ -1996,24 +1996,11 @@
       height: 74px;
       text-align: center;
       cursor: pointer;
-      transition: left 2.4s ease-in-out, top 2.4s ease-in-out;
     }
     .v-mon .poke-sprite {
       width: 56px;
       height: 56px;
       margin: 0 auto;
-    }
-    .v-mon.walking .poke-sprite {
-      -webkit-animation: vMonBounce 0.38s ease-in-out infinite;
-      animation: vMonBounce 0.38s ease-in-out infinite;
-    }
-    @-webkit-keyframes vMonBounce {
-      0%, 100% { -webkit-transform: translateY(0px) scaleX(var(--vflip, 1)); }
-      50% { -webkit-transform: translateY(-6px) scaleX(var(--vflip, 1)); }
-    }
-    @keyframes vMonBounce {
-      0%, 100% { transform: translateY(0px) scaleX(var(--vflip, 1)); }
-      50% { transform: translateY(-6px) scaleX(var(--vflip, 1)); }
     }
     .xmas-bulb {
       position: absolute;
@@ -4747,37 +4734,60 @@
               openPokemonDetailModal(kid.id, parseInt(el.getAttribute('data-vmon'), 10));
             });
           });
-          if (!window._villageWanderTimer) {
-            window._villageWanderTimer = setInterval(function () {
-              if (currentTab !== 'village') return;
+          if (!window._villageRafRunning) {
+            window._villageRafRunning = true;
+            var lastRaf = Date.now();
+            function tickVillage() {
               var nowTs = Date.now();
-              var mons = document.querySelectorAll('#villageMapBox .v-mon');
-              mons.forEach(function (el) {
-                var nextT = parseInt(el.getAttribute('data-vnext') || '0', 10);
-                if (nowTs < nextT) return;
-                if (Math.random() < 0.35) {
-                  el.classList.remove('walking');
-                  el.setAttribute('data-vnext', String(nowTs + 1200 + Math.floor(Math.random() * 1800)));
-                  return;
+              var dt = Math.min(0.08, (nowTs - lastRaf) / 1000);
+              lastRaf = nowTs;
+              if (currentTab === 'village') {
+                var mons = document.querySelectorAll('#villageMapBox .v-mon');
+                for (var mi = 0; mi < mons.length; mi++) {
+                  var el = mons[mi];
+                  var x = parseFloat(el.getAttribute('data-vx') || '40');
+                  var y = parseFloat(el.getAttribute('data-vy') || '50');
+                  var tx = parseFloat(el.getAttribute('data-tx') || String(x));
+                  var ty = parseFloat(el.getAttribute('data-ty') || String(y));
+                  var waitUntil = parseInt(el.getAttribute('data-vwait') || '0', 10);
+                  var spr = el.querySelector('.poke-sprite');
+                  var flip = parseInt(el.getAttribute('data-vflip') || '1', 10);
+                  if (nowTs < waitUntil) {
+                    var breath = Math.sin(nowTs * 0.004 + mi) * 1.5;
+                    if (spr) spr.style.transform = 'translateY(' + breath.toFixed(1) + 'px) scaleX(' + flip + ')';
+                    continue;
+                  }
+                  var dx = tx - x;
+                  var dy = ty - y;
+                  var dist = Math.sqrt(dx * dx + dy * dy);
+                  if (dist < 1.2) {
+                    if (Math.random() < 0.55) {
+                      el.setAttribute('data-vwait', String(nowTs + 900 + Math.floor(Math.random() * 2000)));
+                    }
+                    var ntx = 6 + Math.random() * 78;
+                    var nty = 24 + Math.random() * 52;
+                    el.setAttribute('data-tx', ntx.toFixed(2));
+                    el.setAttribute('data-ty', nty.toFixed(2));
+                    el.setAttribute('data-vspd', (3.5 + Math.random() * 4.5).toFixed(2));
+                  } else {
+                    var spd = parseFloat(el.getAttribute('data-vspd') || '5');
+                    var step = Math.min(dist, spd * dt);
+                    x += (dx / dist) * step;
+                    y += (dy / dist) * step;
+                    flip = dx < -0.2 ? -1 : (dx > 0.2 ? 1 : flip);
+                    el.setAttribute('data-vx', x.toFixed(2));
+                    el.setAttribute('data-vy', y.toFixed(2));
+                    el.setAttribute('data-vflip', String(flip));
+                    el.style.left = x.toFixed(2) + '%';
+                    el.style.top = y.toFixed(2) + '%';
+                    var bounce = -Math.abs(Math.sin(nowTs * 0.011 + mi * 1.7)) * 6;
+                    if (spr) spr.style.transform = 'translateY(' + bounce.toFixed(1) + 'px) scaleX(' + flip + ')';
+                  }
                 }
-                var curX = parseFloat(el.getAttribute('data-vx') || '40');
-                var curY = parseFloat(el.getAttribute('data-vy') || '50');
-                var nx = Math.max(6, Math.min(84, curX + (Math.random() * 32 - 16)));
-                var ny = Math.max(22, Math.min(76, curY + (Math.random() * 22 - 11)));
-                var spr = el.querySelector('.poke-sprite');
-                if (spr) {
-                  var flip = nx < curX ? -1 : 1;
-                  spr.style.setProperty('--vflip', String(flip));
-                  spr.style.transform = 'scaleX(' + flip + ')';
-                }
-                el.classList.add('walking');
-                el.setAttribute('data-vx', String(nx));
-                el.setAttribute('data-vy', String(ny));
-                el.setAttribute('data-vnext', String(nowTs + 2200 + Math.floor(Math.random() * 1600)));
-                el.style.left = nx.toFixed(1) + '%';
-                el.style.top = ny.toFixed(1) + '%';
-              });
-            }, 450);
+              }
+              requestAnimationFrame(tickVillage);
+            }
+            requestAnimationFrame(tickVillage);
           }
         }
 
