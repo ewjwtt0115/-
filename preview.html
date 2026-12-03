@@ -1415,25 +1415,25 @@
     }
 
     /* === 아이별 탭 전용: 줄/초록띠/시계/온도 제거 + 풀 그라데이션 + 큰 프로필 카드 === */
-    body.tab-kids, body.tab-stickers, body.tab-todos, body.tab-tidy, body.tab-travel {
+    body.tab-kids, body.tab-stickers, body.tab-pokedex, body.tab-todos, body.tab-tidy, body.tab-travel {
       min-height: 100vh;
       background: #e0f2fe;
       background: -webkit-linear-gradient(top, #7dd3fc 0%, #bae6fd 35%, #e0f2fe 70%, #f0f9ff 100%);
       background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 35%, #e0f2fe 70%, #f0f9ff 100%);
     }
-    body.tab-kids, body.tab-stickers, body.tab-todos, body.tab-tidy, body.tab-travel .hero-header {
+    body.tab-kids, body.tab-stickers, body.tab-pokedex, body.tab-todos, body.tab-tidy, body.tab-travel .hero-header {
       background: transparent !important;
       border-bottom: none !important;
       padding-bottom: 4px !important;
     }
     body.tab-kids .pixel-grass, body.tab-kids .header-grid,
-    body.tab-stickers .pixel-grass, body.tab-pokedex .pixel-grass, body.tab-stickers .header-grid,
+    body.tab-stickers .pixel-grass, body.tab-pokedex .pixel-grass, body.tab-stickers .header-grid, body.tab-pokedex .header-grid,
     body.tab-todos .pixel-grass, body.tab-todos .header-grid,
     body.tab-tidy .pixel-grass, body.tab-tidy .header-grid,
     body.tab-travel .pixel-grass, body.tab-travel .header-grid {
       display: none !important;
     }
-    body.tab-kids, body.tab-stickers, body.tab-todos, body.tab-tidy, body.tab-travel .main-wrap {
+    body.tab-kids, body.tab-stickers, body.tab-pokedex, body.tab-todos, body.tab-tidy, body.tab-travel .main-wrap {
       margin-top: 8px;
     }
     body.tab-kids #kidsDetailGrid .card {
@@ -1504,19 +1504,19 @@
       background: -webkit-linear-gradient(top, #0f172a 0%, #1e293b 65%, #334155 100%);
       background: linear-gradient(180deg, #0f172a 0%, #1e293b 65%, #334155 100%);
     }
-    body.tab-kids.sky-dawn, body.tab-stickers.sky-dawn, body.tab-todos.sky-dawn, body.tab-tidy.sky-dawn, body.tab-travel.sky-dawn {
+    body.tab-kids.sky-dawn, body.tab-stickers.sky-dawn, body.tab-pokedex.sky-dawn, body.tab-todos.sky-dawn, body.tab-tidy.sky-dawn, body.tab-travel.sky-dawn {
       min-height: 100vh;
       background: #fef08a;
       background: -webkit-linear-gradient(top, #fb7185 0%, #fdba74 38%, #fef3c7 75%, #fffbeb 100%);
       background: linear-gradient(180deg, #fb7185 0%, #fdba74 38%, #fef3c7 75%, #fffbeb 100%);
     }
-    body.tab-kids.sky-sunset, body.tab-stickers.sky-sunset, body.tab-todos.sky-sunset, body.tab-tidy.sky-sunset, body.tab-travel.sky-sunset {
+    body.tab-kids.sky-sunset, body.tab-stickers.sky-sunset, body.tab-pokedex.sky-sunset, body.tab-todos.sky-sunset, body.tab-tidy.sky-sunset, body.tab-travel.sky-sunset {
       min-height: 100vh;
       background: #fed7aa;
       background: -webkit-linear-gradient(top, #6d28d9 0%, #f43f5e 38%, #fb923c 72%, #ffedd5 100%);
       background: linear-gradient(180deg, #6d28d9 0%, #f43f5e 38%, #fb923c 72%, #ffedd5 100%);
     }
-    body.tab-kids.sky-night, body.tab-stickers.sky-night, body.tab-todos.sky-night, body.tab-tidy.sky-night, body.tab-travel.sky-night {
+    body.tab-kids.sky-night, body.tab-stickers.sky-night, body.tab-pokedex.sky-night, body.tab-todos.sky-night, body.tab-tidy.sky-night, body.tab-travel.sky-night {
       min-height: 100vh;
       background: #1e293b;
       background: -webkit-linear-gradient(top, #0f172a 0%, #1e293b 48%, #334155 82%, #475569 100%);
@@ -1683,6 +1683,7 @@
       border-radius: 22px;
     }
     body.tab-pokedex #pokedexTabGrid .poke-avatar.lg {
+      display: inline-block;
       width: 76px !important;
       height: 76px !important;
       border-radius: 18px !important;
@@ -3104,7 +3105,7 @@
             <div class="card">
               <div class="card-head">
                 <div class="card-title" style="display:flex;align-items:center;">
-                  <div class="poke-avatar lg" style="margin-right:12px;">${pokeHtml(pNum)}</div>
+                  ${pokeHtml(pNum, "poke-avatar lg", "style=\"margin-right:12px;\"")}
                   <div>
                     <div>${k.name} 도감</div>
                     <div style="font-size:15px;color:var(--ink-soft);margin-top:2px;">수집 ${dex.length} / 151마리</div>
