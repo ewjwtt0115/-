@@ -2074,11 +2074,47 @@
     .rar-badge.r1 { background: #d0ebff; color: #1864ab; }
     .rar-badge.r2 { background: #f3d9fa; color: #7048e8; }
     .battle-arena {
+      position: relative;
       background: linear-gradient(180deg, #d0ebff 0%, #ebfbee 65%, #d3f9d8 100%);
       border: 3px solid var(--ink);
       border-radius: 16px;
       padding: 14px;
       margin: 8px 0;
+      overflow: hidden;
+    }
+    @-webkit-keyframes battleShake {
+      0%, 100% { -webkit-transform: translateX(0); }
+      20% { -webkit-transform: translateX(-10px) rotate(-6deg); }
+      45% { -webkit-transform: translateX(10px) rotate(6deg); }
+      70% { -webkit-transform: translateX(-6px); }
+    }
+    @keyframes battleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px) rotate(-6deg); }
+      45% { transform: translateX(10px) rotate(6deg); }
+      70% { transform: translateX(-6px); }
+    }
+    .bat-shake {
+      -webkit-animation: battleShake 0.42s ease-in-out;
+      animation: battleShake 0.42s ease-in-out;
+    }
+    @-webkit-keyframes hitBurst {
+      0% { -webkit-transform: scale(0.4); opacity: 1; }
+      55% { -webkit-transform: scale(1.65); opacity: 1; }
+      100% { -webkit-transform: scale(2.1); opacity: 0; }
+    }
+    @keyframes hitBurst {
+      0% { transform: scale(0.4); opacity: 1; }
+      55% { transform: scale(1.65); opacity: 1; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+    .bat-fx-burst {
+      position: absolute;
+      font-size: 46px;
+      pointer-events: none;
+      -webkit-animation: hitBurst 0.55s ease-out forwards;
+      animation: hitBurst 0.55s ease-out forwards;
+      z-index: 10;
     }
     .hp-bar-bg { width: 100%; height: 12px; background: #e9ecef; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; }
     .hp-bar-fill { height: 100%; background: #40c057; transition: width 0.3s ease; }
@@ -4392,24 +4428,24 @@
         dark: '#705746', steel: '#b7b7ce', fairy: '#d685ad'
       };
       var TYPE_SKILLS = {
-        fire: [['🔥 불꽃세례', 24], ['🌋 화염방사', 34], ['💥 몸통박치기', 18]],
-        water: [['💧 물대포', 24], ['🌊 파도타기', 34], ['💥 몸통박치기', 18]],
-        grass: [['🌿 덩굴채찍', 24], ['☀️ 솔라빔', 35], ['💥 몸통박치기', 18]],
-        electric: [['⚡ 전기쇼크', 24], ['🌩️ 10만볼트', 34], ['💨 전광석화', 20]],
-        psychic: [['🔮 염동력', 24], ['✨ 사이코키네시스', 36], ['💥 몸통박치기', 18]],
-        ghost: [['👻 핥기', 22], ['🌑 섀도볼', 35], ['💥 몸통박치기', 18]],
-        dragon: [['🐉 용의숨결', 26], ['☄️ 용성군', 38], ['💥 몸통박치기', 18]],
-        ice: [['❄️ 얼음뭉치', 24], ['🌨️ 냉동빔', 34], ['💥 몸통박치기', 18]],
-        fighting: [['👊 태권당수', 25], ['💥 인파이트', 36], ['💨 전광석화', 20]],
-        rock: [['🪨 돌떨구기', 24], ['⛰️ 스톤에지', 35], ['💥 몸통박치기', 18]],
-        ground: [['🏜️ 진흙뿌리기', 24], ['🌋 지진', 36], ['💥 몸통박치기', 18]],
-        flying: [['🌪️ 바람일으키기', 24], ['🦅 브레이브버드', 35], ['💨 전광석화', 20]],
-        bug: [['🐛 벌레먹기', 23], ['⚔️ 시저크로스', 33], ['💨 전광석화', 20]],
-        poison: [['☠️ 독침', 23], ['🟣 오물폭탄', 34], ['💥 몸통박치기', 18]],
-        dark: [['🌑 물기', 24], ['😈 악의파동', 34], ['💨 전광석화', 20]],
-        steel: [['⚙️ 메탈클로', 25], ['🛡️ 러스터캐논', 35], ['💥 몸통박치기', 18]],
-        fairy: [['🌸 요정의바람', 24], ['🌙 문포스', 35], ['💥 몸통박치기', 18]],
-        normal: [['💥 몸통박치기', 22], ['💨 전광석화', 26], ['🌟 파괴광선', 36]]
+        fire: [['🔥 불꽃세례', 24], ['🌋 화염방사', 34], ['☄️ 불대문자', 42], ['💥 몸통박치기', 18]],
+        water: [['💧 물대포', 24], ['🌊 파도타기', 34], ['🌀 하이드로펌프', 42], ['💥 몸통박치기', 18]],
+        grass: [['🌿 덩굴채찍', 24], ['🍃 잎날가르기', 32], ['☀️ 솔라빔', 42], ['💥 몸통박치기', 18]],
+        electric: [['⚡ 전기쇼크', 24], ['🌩️ 10만볼트', 34], ['⛈️ 번개', 42], ['💨 전광석화', 20]],
+        psychic: [['🔮 염동력', 24], ['🌀 환상빔', 32], ['✨ 사이코키네시스', 42], ['💥 몸통박치기', 18]],
+        ghost: [['👻 핥기', 22], ['👁️ 나이트헤드', 31], ['🌑 섀도볼', 40], ['💥 몸통박치기', 18]],
+        dragon: [['🐉 용의숨결', 26], ['💨 드래곤클로', 34], ['☄️ 용성군', 44], ['💥 몸통박치기', 18]],
+        ice: [['❄️ 얼음뭉치', 24], ['🌨️ 냉동빔', 34], ['🧊 눈보라', 42], ['💥 몸통박치기', 18]],
+        fighting: [['👊 태권당수', 25], ['🦶 두번차기', 32], ['💥 인파이트', 42], ['💨 전광석화', 20]],
+        rock: [['🪨 돌떨구기', 24], ['💥 스톤샤워', 33], ['⛰️ 스톤에지', 42], ['💥 몸통박치기', 18]],
+        ground: [['🏜️ 진흙뿌리기', 24], ['🕳️ 구멍파기', 33], ['🌋 지진', 43], ['💥 몸통박치기', 18]],
+        flying: [['🌪️ 바람일으키기', 24], ['🪶 에어커터', 32], ['🦅 브레이브버드', 42], ['💨 전광석화', 20]],
+        bug: [['🐛 벌레먹기', 23], ['✂️ 시저크로스', 33], ['🕸️ 벌레의야단법석', 40], ['💨 전광석화', 20]],
+        poison: [['☠️ 독침', 23], ['🟣 오물폭탄', 34], ['🧪 더스트슈트', 41], ['💥 몸통박치기', 18]],
+        dark: [['🌑 물기', 24], ['😈 악의파동', 34], ['⚡ 기습', 40], ['💨 전광석화', 20]],
+        steel: [['⚙️ 메탈클로', 25], ['🛡️ 러스터캐논', 35], ['☄️ 코멧펀치', 42], ['💥 몸통박치기', 18]],
+        fairy: [['🌸 요정의바람', 24], ['💖 매지컬샤인', 33], ['🌙 문포스', 42], ['💥 몸통박치기', 18]],
+        normal: [['💥 몸통박치기', 22], ['💨 전광석화', 26], ['🐾 메가톤펀치', 34], ['🌟 파괴광선', 43]]
       };
       var TYPE_ADV = {
         fire: ['grass', 'ice', 'bug', 'steel'],
@@ -4539,126 +4575,217 @@
 
       var activeVillageKid = null;
       function openVillageBattle(kidId) {
-        var kids = getConfig().kids;
-        var idx = Math.max(0, kids.findIndex(function (k) { return k.id === kidId; }));
-        var dex = getKidPokedex(kidId, idx);
-        var myNum = dex.length ? dex[0] : getKidPartner(kidId, idx);
-        var oppNum = ((Math.floor(Math.random() * 151)) + 1);
-        if (oppNum === myNum) oppNum = (myNum % 151) + 1;
+        var cfg = getConfig();
+        var kids = cfg.kids;
+        var aKidId = kidId || kids[0].id;
+        var bKidId = kids.length > 1 ? (kids[0].id === aKidId ? kids[1].id : kids[0].id) : 'wild';
+
+        function getFighterPool(whoId) {
+          if (whoId === 'wild') {
+            var arr = [];
+            for (var wi = 0; wi < 12; wi++) arr.push(((wi * 13 + 7) % 151) + 1);
+            return arr;
+          }
+          var kidx = Math.max(0, kids.findIndex(function (k) { return k.id === whoId; }));
+          var dex = getKidPokedex(whoId, kidx);
+          return dex.length ? dex : [getKidPartner(whoId, kidx)];
+        }
+
+        var aPool = getFighterPool(aKidId);
+        var bPool = getFighterPool(bKidId);
+        var aNum = aPool[0];
+        var bNum = bPool[Math.floor(Math.random() * bPool.length)];
+        var aMaxHp, bMaxHp, aHp, bHp, turn, over, logMsg, lastFx;
+
+        function playHitSound(superEff) {
+          try {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            var ctx = new AC();
+            if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+            var freqs = superEff ? [440, 660, 880] : [320, 210];
+            for (var fi = 0; fi < freqs.length; fi++) {
+              var osc = ctx.createOscillator();
+              var gain = ctx.createGain();
+              osc.type = superEff ? 'square' : 'sawtooth';
+              osc.frequency.setValueAtTime(freqs[fi], ctx.currentTime + fi * 0.06);
+              gain.gain.setValueAtTime(0.16, ctx.currentTime + fi * 0.06);
+              gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + fi * 0.06 + 0.12);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(ctx.currentTime + fi * 0.06);
+              osc.stop(ctx.currentTime + fi * 0.06 + 0.13);
+            }
+          } catch (e) {}
+        }
+
+        function resetMatch() {
+          var aSt = getPokeStats(aNum);
+          var bSt = getPokeStats(bNum);
+          aMaxHp = aSt.hp + 40;
+          bMaxHp = bSt.hp + 40;
+          aHp = aMaxHp;
+          bHp = bMaxHp;
+          turn = 1;
+          over = false;
+          lastFx = null;
+          var aM = getPokeMeta(aNum);
+          var bM = getPokeMeta(bNum);
+          logMsg = '🌿 배틀 필드에 ' + aM.name + '(' + (TYPE_KO[aM.type] || aM.type) + ') & ' + bM.name + '(' + (TYPE_KO[bM.type] || bM.type) + ') 등장!';
+        }
+        resetMatch();
 
         var bd = document.getElementById('modalBackdrop');
         var mc = document.getElementById('modalCard');
+        mc.style.maxWidth = '780px';
 
-        function startFight(chosenNum) {
-          myNum = chosenNum;
-          var myMeta = getPokeMeta(myNum);
-          var oppMeta = getPokeMeta(oppNum);
-          var mySt = getPokeStats(myNum);
-          var oppSt = getPokeStats(oppNum);
-          var myMaxHp = mySt.hp + 40;
-          var oppMaxHp = oppSt.hp + 40;
-          var myHp = myMaxHp;
-          var oppHp = oppMaxHp;
-          var logMsg = myMeta.name + '(이)가 야생 ' + oppMeta.name + '와 만났다!';
-          var over = false;
-          var skills = TYPE_SKILLS[myMeta.type] || TYPE_SKILLS.normal;
-          var oppSkills = TYPE_SKILLS[oppMeta.type] || TYPE_SKILLS.normal;
+        function drawBattle() {
+          var aMeta = getPokeMeta(aNum);
+          var bMeta = getPokeMeta(bNum);
+          var aSt = getPokeStats(aNum);
+          var bSt = getPokeStats(bNum);
+          var aSkills = TYPE_SKILLS[aMeta.type] || TYPE_SKILLS.normal;
+          var bSkills = TYPE_SKILLS[bMeta.type] || TYPE_SKILLS.normal;
+          var aPct = Math.max(0, Math.round((aHp / aMaxHp) * 100));
+          var bPct = Math.max(0, Math.round((bHp / bMaxHp) * 100));
+          var aWhoName = (kids.find(function (k) { return k.id === aKidId; }) || { name: '선수A' }).name;
+          var bWhoName = bKidId === 'wild' ? '야생' : ((kids.find(function (k) { return k.id === bKidId; }) || { name: '선수B' }).name);
 
-          function drawBattle() {
-            var myPct = Math.max(0, Math.round((myHp / myMaxHp) * 100));
-            var oppPct = Math.max(0, Math.round((oppHp / oppMaxHp) * 100));
-            mc.innerHTML =
-              '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
-                '<div style="font-size:18px;font-weight:900;">⚔️ 포켓몬 타입 배틀!</div>' +
-                '<button class="mini-btn" id="closeBattleBtn">✕</button>' +
+          var whoOptsA = kids.map(function (k) {
+            return '<option value="' + k.id + '"' + (k.id === aKidId ? ' selected' : '') + '>' + (k.emoji || '🐣') + ' ' + k.name + '</option>';
+          }).join('');
+          var whoOptsB = kids.map(function (k) {
+            return '<option value="' + k.id + '"' + (k.id === bKidId ? ' selected' : '') + '>' + (k.emoji || '🐣') + ' ' + k.name + '</option>';
+          }).join('') + '<option value="wild"' + (bKidId === 'wild' ? ' selected' : '') + '>🌿 야생 포켓몬</option>';
+
+          var monOptsA = aPool.map(function (n) {
+            var m = getPokeMeta(n);
+            return '<option value="' + n + '"' + (n === aNum ? ' selected' : '') + '>#' + String(n).padStart(3, '0') + ' ' + m.name + ' (' + (TYPE_KO[m.type] || m.type) + ')</option>';
+          }).join('');
+          var monOptsB = bPool.map(function (n) {
+            var m = getPokeMeta(n);
+            return '<option value="' + n + '"' + (n === bNum ? ' selected' : '') + '>#' + String(n).padStart(3, '0') + ' ' + m.name + ' (' + (TYPE_KO[m.type] || m.type) + ')</option>';
+          }).join('');
+
+          mc.innerHTML =
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+              '<div style="font-size:17px;font-weight:900;color:#c92a2a;">⚔️ 포켓몬 소환 배틀</div>' +
+              '<button class="mini-btn" id="closeBattleBtn">닫기 ✕</button>' +
+            '</div>' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px;">' +
+              '<div style="flex:1;background:#f8f9fa;border:2px solid var(--ink);border-radius:12px;padding:6px 8px;">' +
+                '<div style="display:flex;align-items:center;margin-bottom:4px;"><span style="font-size:12px;font-weight:900;margin-right:6px;">선수 A</span><select id="batWhoA" class="retro-select" style="flex:1;padding:3px 6px;font-size:12px;">' + whoOptsA + '</select></div>' +
+                '<select id="batMonA" class="retro-select" style="width:100%;padding:3px 6px;font-size:12px;">' + monOptsA + '</select>' +
               '</div>' +
-              '<div class="battle-arena">' +
-                '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
-                  '<div style="flex:1;margin-right:12px;">' +
-                    '<div style="font-size:14px;font-weight:900;">야생 ' + oppMeta.name + ' <span class="rar-badge r' + oppMeta.rarity + '">' + (TYPE_KO[oppMeta.type] || oppMeta.type) + '</span></div>' +
-                    '<div class="hp-bar-bg" style="margin-top:4px;"><div class="hp-bar-fill" style="width:' + oppPct + '%;background:#ff6b6b;"></div></div>' +
-                    '<div style="font-size:12px;font-weight:800;margin-top:2px;">HP ' + oppHp + ' / ' + oppMaxHp + '</div>' +
-                  '</div>' +
-                  pokeHtml(oppNum, 'poke-avatar lg') +
+              '<div style="background:#e03131;color:#fff;font-weight:900;font-size:13px;padding:6px 9px;border-radius:999px;border:2px solid var(--ink);">VS</div>' +
+              '<div style="flex:1;background:#f8f9fa;border:2px solid var(--ink);border-radius:12px;padding:6px 8px;">' +
+                '<div style="display:flex;align-items:center;margin-bottom:4px;"><span style="font-size:12px;font-weight:900;margin-right:6px;">선수 B</span><select id="batWhoB" class="retro-select" style="flex:1;padding:3px 6px;font-size:12px;">' + whoOptsB + '</select></div>' +
+                '<select id="batMonB" class="retro-select" style="width:100%;padding:3px 6px;font-size:12px;">' + monOptsB + '</select>' +
+              '</div>' +
+            '</div>' +
+            '<div style="background:#1c2331;color:#ffd43b;text-align:center;font-size:13px;font-weight:900;padding:5px;border-radius:999px;margin-bottom:8px;">⚡ ' + turn + '턴 진행 중 · ' + aWhoName + ' vs ' + bWhoName + '</div>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;grid-column-gap:6px;column-gap:6px;margin-bottom:8px;">' +
+              aSkills.map(function (sk, si) {
+                return '<button class="mini-btn" data-bsk="' + si + '"' + (over ? ' disabled style="opacity:0.5;text-align:left;padding:7px 8px;"' : ' style="text-align:left;padding:7px 8px;background:#fffbe6;"') + '>' +
+                  '<div style="font-size:12.5px;font-weight:900;">' + (si + 1) + '. ' + sk[0] + '</div>' +
+                  '<div style="font-size:11px;color:var(--ink-soft);margin-top:2px;">위력 ' + sk[1] + '</div>' +
+                '</button>';
+              }).join('') +
+            '</div>' +
+            '<div class="battle-arena" style="background:linear-gradient(180deg,#d0ebff 0%,#8ce99a 48%,#51cf66 100%);padding:12px 16px;">' +
+              '<div style="display:flex;justify-content:space-between;align-items:flex-start;">' +
+                '<div style="width:42%;background:rgba(28,35,49,0.86);color:#fff;padding:8px 10px;border-radius:10px;border:2px solid var(--ink);">' +
+                  '<div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:900;"><span>#' + String(aNum).padStart(3, '0') + ' ' + aMeta.name + '</span><span>HP ' + aHp + '/' + aMaxHp + '</span></div>' +
+                  '<div class="hp-bar-bg" style="margin-top:4px;height:10px;"><div class="hp-bar-fill" style="width:' + aPct + '%;"></div></div>' +
+                  '<div style="font-size:10.5px;color:#adb5bd;margin-top:3px;">' + aWhoName + ' · ' + (TYPE_KO[aMeta.type] || aMeta.type) + '</div>' +
                 '</div>' +
-                '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">' +
-                  pokeHtml(myNum, 'poke-avatar lg') +
-                  '<div style="flex:1;margin-left:12px;">' +
-                    '<div style="font-size:14px;font-weight:900;">내 ' + myMeta.name + ' <span class="rar-badge r' + myMeta.rarity + '">' + (TYPE_KO[myMeta.type] || myMeta.type) + '</span></div>' +
-                    '<div class="hp-bar-bg" style="margin-top:4px;"><div class="hp-bar-fill" style="width:' + myPct + '%;"></div></div>' +
-                    '<div style="font-size:12px;font-weight:800;margin-top:2px;">HP ' + myHp + ' / ' + myMaxHp + '</div>' +
-                  '</div>' +
+                '<div style="width:42%;background:rgba(28,35,49,0.86);color:#fff;padding:8px 10px;border-radius:10px;border:2px solid var(--ink);">' +
+                  '<div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:900;"><span>#' + String(bNum).padStart(3, '0') + ' ' + bMeta.name + '</span><span>HP ' + bHp + '/' + bMaxHp + '</span></div>' +
+                  '<div class="hp-bar-bg" style="margin-top:4px;height:10px;"><div class="hp-bar-fill" style="width:' + bPct + '%;background:#ff6b6b;"></div></div>' +
+                  '<div style="font-size:10.5px;color:#adb5bd;margin-top:3px;">' + bWhoName + ' · ' + (TYPE_KO[bMeta.type] || bMeta.type) + '</div>' +
                 '</div>' +
               '</div>' +
-              '<div style="background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:800;margin-bottom:8px;">' + logMsg + '</div>' +
-              (over
-                ? '<button class="primary-btn" id="battleRetryBtn" style="width:100%;font-size:16px;padding:12px;">🔄 새 상대와 다시 배틀!</button>'
-                : '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;">' +
-                    skills.map(function (sk, si) {
-                      return '<button class="primary-btn" data-bsk="' + si + '" style="flex:1;min-width:30%;margin:3px;font-size:14px;padding:10px 6px;">' + sk[0] + '</button>';
-                    }).join('') +
-                  '</div>');
-            bd.classList.add('active');
-            document.getElementById('closeBattleBtn').addEventListener('click', function () { bd.classList.remove('active'); });
-            if (over) {
-              document.getElementById('battleRetryBtn').addEventListener('click', function () {
-                oppNum = ((Math.floor(Math.random() * 151)) + 1);
-                startFight(myNum);
-              });
-            } else {
-              mc.querySelectorAll('[data-bsk]').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                  var si = parseInt(btn.getAttribute('data-bsk'), 10);
-                  var sk = skills[si];
-                  var adv = (TYPE_ADV[myMeta.type] || []).indexOf(oppMeta.type) !== -1;
-                  var dmg = Math.round((sk[1] + (mySt.atk - oppSt.def) * 0.15) * (adv ? 1.45 : 1.0));
-                  if (dmg < 10) dmg = 10;
-                  oppHp = Math.max(0, oppHp - dmg);
-                  logMsg = myMeta.name + '의 ' + sk[0] + '! ' + (adv ? '효과가 굉장했다! ' : '') + dmg + ' 데미지!';
-                  if (oppHp <= 0) {
-                    over = true;
-                    logMsg = '🎉 승리! ' + myMeta.name + '(이)가 ' + oppMeta.name + '를 이겼어요!';
-                    speakPraise('와! ' + myMeta.name + ' 승리! 정말 멋졌어요!');
-                    drawBattle();
-                    return;
-                  }
-                  var osk = oppSkills[Math.floor(Math.random() * oppSkills.length)];
-                  var oAdv = (TYPE_ADV[oppMeta.type] || []).indexOf(myMeta.type) !== -1;
-                  var oDmg = Math.round((osk[1] + (oppSt.atk - mySt.def) * 0.12) * (oAdv ? 1.35 : 0.95));
-                  if (oDmg < 8) oDmg = 8;
-                  myHp = Math.max(0, myHp - oDmg);
-                  logMsg += '<br/>상대 ' + oppMeta.name + '의 ' + osk[0] + '! (' + oDmg + ' 데미지)';
-                  if (myHp <= 0) {
-                    over = true;
-                    logMsg = '아쉽지만 ' + myMeta.name + '(이)가 지쳤어요! 다시 도전해 볼까요?';
-                  }
-                  drawBattle();
-                });
-              });
-            }
-          }
-          drawBattle();
-        }
+              '<div style="display:flex;justify-content:space-between;align-items:flex-end;padding:12px 28px 2px;position:relative;">' +
+                '<div class="' + (lastFx && lastFx.target === 'A' ? 'bat-shake' : '') + '" style="text-align:center;">' + pokeHtml(aNum, 'poke-avatar lg') + '</div>' +
+                '<div class="' + (lastFx && lastFx.target === 'B' ? 'bat-shake' : '') + '" style="text-align:center;">' + pokeHtml(bNum, 'poke-avatar lg') + '</div>' +
+                (lastFx ? '<div class="bat-fx-burst" style="' + (lastFx.target === 'B' ? 'right:16%;top:10%;' : 'left:16%;top:10%;') + '">' + lastFx.icon + '</div>' : '') +
+                (lastFx ? '<div style="position:absolute;left:50%;top:4%;transform:translateX(-50%);background:#ffd43b;color:#1c2331;border:2px solid var(--ink);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:900;z-index:11;">' + lastFx.dmgText + '</div>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;background:#1c2331;color:#f8f9fa;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:800;">' +
+              '<span>' + logMsg + '</span>' +
+              (over ? '<button class="primary-btn" id="battleRetryBtn" style="margin-left:8px;padding:5px 12px;font-size:12px;white-space:nowrap;">🔄 다시 배틀</button>' : '') +
+            '</div>';
+          bd.classList.add('active');
 
-        // First let kid pick one of their village Pokemon
-        mc.innerHTML =
-          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
-            '<div style="font-size:18px;font-weight:900;">⚔️ 출전할 내 포켓몬 고르기</div>' +
-            '<button class="mini-btn" id="closeBattlePickBtn">✕</button>' +
-          '</div>' +
-          '<div class="poke-picker-grid" style="max-height:55vh;overflow-y:auto;">' +
-            dex.slice(0, 30).map(function (n) {
-              var mt = getPokeMeta(n);
-              return '<button class="poke-pick-item" data-pick-bat="' + n + '">' + pokeHtml(n) + '<span>' + mt.name + ' (' + (TYPE_KO[mt.type] || mt.type) + ')</span></button>';
-            }).join('') +
-          '</div>';
-        bd.classList.add('active');
-        document.getElementById('closeBattlePickBtn').addEventListener('click', function () { bd.classList.remove('active'); });
-        mc.querySelectorAll('[data-pick-bat]').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            startFight(parseInt(btn.getAttribute('data-pick-bat'), 10));
+          document.getElementById('closeBattleBtn').addEventListener('click', function () {
+            mc.style.maxWidth = '';
+            bd.classList.remove('active');
           });
-        });
+          document.getElementById('batWhoA').addEventListener('change', function (e) {
+            aKidId = e.target.value;
+            aPool = getFighterPool(aKidId);
+            aNum = aPool[0];
+            resetMatch();
+            drawBattle();
+          });
+          document.getElementById('batMonA').addEventListener('change', function (e) {
+            aNum = parseInt(e.target.value, 10);
+            resetMatch();
+            drawBattle();
+          });
+          document.getElementById('batWhoB').addEventListener('change', function (e) {
+            bKidId = e.target.value;
+            bPool = getFighterPool(bKidId);
+            bNum = bPool[0];
+            resetMatch();
+            drawBattle();
+          });
+          document.getElementById('batMonB').addEventListener('change', function (e) {
+            bNum = parseInt(e.target.value, 10);
+            resetMatch();
+            drawBattle();
+          });
+
+          if (over) {
+            var rBtn = document.getElementById('battleRetryBtn');
+            if (rBtn) rBtn.addEventListener('click', function () { resetMatch(); drawBattle(); });
+          } else {
+            mc.querySelectorAll('[data-bsk]').forEach(function (btn) {
+              btn.addEventListener('click', function () {
+                var si = parseInt(btn.getAttribute('data-bsk'), 10);
+                var sk = aSkills[si];
+                var adv = (TYPE_ADV[aMeta.type] || []).indexOf(bMeta.type) !== -1;
+                var dmg = Math.round((sk[1] + (aSt.atk - bSt.def) * 0.15) * (adv ? 1.45 : 1.0));
+                if (dmg < 10) dmg = 10;
+                bHp = Math.max(0, bHp - dmg);
+                playHitSound(adv);
+                lastFx = { target: 'B', icon: sk[0].split(' ')[0] + '💥', dmgText: (adv ? '🔥 효과가 굉장! -' : '-') + dmg };
+                logMsg = aMeta.name + '의 ' + sk[0] + '! ' + (adv ? '효과가 굉장했다! ' : '') + '(' + dmg + ' 데미지)';
+                if (bHp <= 0) {
+                  over = true;
+                  logMsg = '🎉 승리! ' + aWhoName + '의 ' + aMeta.name + '(이)가 이겼어요!';
+                  speakPraise('와! ' + aWhoName + '의 ' + aMeta.name + ' 승리!');
+                  drawBattle();
+                  return;
+                }
+                var osk = bSkills[Math.floor(Math.random() * bSkills.length)];
+                var oAdv = (TYPE_ADV[bMeta.type] || []).indexOf(aMeta.type) !== -1;
+                var oDmg = Math.round((osk[1] + (bSt.atk - aSt.def) * 0.12) * (oAdv ? 1.35 : 0.95));
+                if (oDmg < 8) oDmg = 8;
+                aHp = Math.max(0, aHp - oDmg);
+                logMsg += ' · ' + bMeta.name + '의 ' + osk[0] + '! (-' + oDmg + ')';
+                turn++;
+                if (aHp <= 0) {
+                  over = true;
+                  logMsg = '🏆 ' + bWhoName + '의 ' + bMeta.name + ' 승리! 다시 도전해 볼까요?';
+                }
+                drawBattle();
+              });
+            });
+          }
+        }
+        drawBattle();
       }
 
       function renderVillageTab() {
