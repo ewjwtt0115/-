@@ -376,65 +376,94 @@
         max-width: 1200px;
         padding: 0 22px;
       }
+      html, body {
+        height: 100%;
+        overflow-y: hidden;
+      }
       body {
-        padding-bottom: 60px;
+        padding-bottom: 42px;
       }
       .sky-header {
-        padding: 10px 0 22px;
+        padding: 8px 0 18px;
       }
       .header-inner {
-        gap: 10px;
+        gap: 6px;
       }
       .clock-box, .weather-box {
-        padding: 12px 16px;
+        padding: 9px 14px;
+      }
+      .clock-date {
+        font-size: 12px;
+        margin-top: 2px;
+      }
+      .kid-chip-row {
+        margin-top: 6px;
+      }
+      .weather-hours {
+        margin-top: 6px;
+        padding: 4px 8px;
+      }
+      .weather-tip {
+        margin-top: 6px;
+        padding: 4px 8px;
+        font-size: 12px;
       }
       .main-wrap {
-        margin-top: 12px;
+        margin-top: 8px;
       }
       .cal-cell {
-        min-height: 34px;
-        padding: 3px 2px;
+        min-height: 26px;
+        padding: 2px 2px;
+        font-size: 12px;
+        gap: 1px;
+      }
+      .cal-selected-box {
+        margin-top: 6px;
+        padding-top: 6px;
       }
       .bottom-bar {
-        padding: 6px 14px;
+        padding: 5px 14px;
       }
       .header-grid {
         grid-template-columns: calc(50% - 14px) calc(50% - 14px);
         justify-content: space-between;
         grid-column-gap: 28px;
-        grid-row-gap: 22px;
+        grid-row-gap: 12px;
         column-gap: 28px;
-        row-gap: 22px;
+        row-gap: 12px;
         align-items: stretch;
       }
       .dash-grid {
         grid-template-columns: calc(50% - 14px) calc(50% - 14px);
         justify-content: space-between;
         grid-column-gap: 28px;
-        grid-row-gap: 22px;
+        grid-row-gap: 12px;
         column-gap: 28px;
-        row-gap: 22px;
+        row-gap: 12px;
         align-items: start;
       }
       .col-stack {
-        gap: 22px;
+        gap: 12px;
       }
       .dot-clock {
-        font-size: 46px;
+        font-size: 38px;
       }
       .card {
-        padding: 14px 18px;
+        padding: 10px 14px;
+      }
+      .card-head {
+        margin-bottom: 6px;
       }
       .card-title {
-        font-size: 18px;
+        font-size: 16px;
       }
       .tab-pill {
-        font-size: 14px;
-        padding: 8px 15px;
+        font-size: 13px;
+        padding: 5px 12px;
       }
       .cal-day {
-        min-height: 46px;
-        font-size: 14px;
+        min-height: 26px;
+        font-size: 12px;
       }
       .check-item {
         padding: 10px 12px;
