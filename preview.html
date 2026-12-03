@@ -1558,12 +1558,54 @@
       0%, 100% { opacity: 0.22; }
       50% { opacity: 0.72; }
     }
+
+    #subtabSkyBg {
+      display: none;
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+    body.tab-kids #subtabSkyBg,
+    body.tab-stickers #subtabSkyBg,
+    body.tab-todos #subtabSkyBg,
+    body.tab-tidy #subtabSkyBg,
+    body.tab-travel #subtabSkyBg {
+      display: block;
+      background: #e0f2fe;
+      background: -webkit-linear-gradient(top, #7dd3fc 0%, #bae6fd 35%, #e0f2fe 70%, #f0f9ff 100%);
+      background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 35%, #e0f2fe 70%, #f0f9ff 100%);
+    }
+    body.sky-dawn #subtabSkyBg {
+      background: #fef08a;
+      background: -webkit-linear-gradient(top, #fb7185 0%, #fdba74 38%, #fef3c7 75%, #fffbeb 100%);
+      background: linear-gradient(180deg, #fb7185 0%, #fdba74 38%, #fef3c7 75%, #fffbeb 100%);
+    }
+    body.sky-sunset #subtabSkyBg {
+      background: #fed7aa;
+      background: -webkit-linear-gradient(top, #6d28d9 0%, #f43f5e 38%, #fb923c 72%, #ffedd5 100%);
+      background: linear-gradient(180deg, #6d28d9 0%, #f43f5e 38%, #fb923c 72%, #ffedd5 100%);
+    }
+    body.sky-night #subtabSkyBg {
+      background: #1e293b;
+      background: -webkit-linear-gradient(top, #0f172a 0%, #1e293b 48%, #334155 82%, #475569 100%);
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 48%, #334155 82%, #475569 100%);
+    }
+    .hero-header, .main-wrap {
+      position: relative;
+      z-index: 1;
+    }
   </style>
+
 
 
 
 </head>
 <body>
+  <div id="subtabSkyBg" aria-hidden="true"></div>
   <!-- 픽셀 아트 헤더 -->
   <header class="hero-header">
         <div class="night-stars" aria-hidden="true">
