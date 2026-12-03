@@ -1694,6 +1694,7 @@
       font-size: 16px !important;
       padding: 6px 13px !important;
     }
+    #tab-pokedex:not(.hidden) { display: block; }
   </style>
 
 
@@ -3589,6 +3590,7 @@
         document.getElementById('familyBadge').textContent = `🏡 ${cfg.neighborhood} · ${cfg.parents.join('·')}네`;
         document.getElementById('newsText').textContent = lsGet('fam_news_line', '오늘도 즐거운 하루 보내요!');
         renderHeaderPartners();
+        try { renderPokedexTab(); } catch (e) { console.error('pokedex err:', e); }
 
         if (currentTab === 'dashboard') {
           renderCalendar();
