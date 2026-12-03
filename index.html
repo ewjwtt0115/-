@@ -1539,7 +1539,33 @@
         return diff > 0 ? `D-${diff}` : `D+${Math.abs(diff)}`;
       }
 
-      // === 항목별 키 기반 스토리지 헬퍼 (로드 시 절대 덮어쓰지 않음) ===
+      // === 항목별 키 기반 스토리지 + Firebase 실시간 동기화 ===
+      const SYNC_BASE = 'https://family-f3144-default-rtdb.firebaseio.com/dabin_fam_9a7k2p';
+      let isApplyingRemote = false;
+
+      function fbSafeKey(k) {
+        return encodeURIComponent(k).replace(/\./g, '%2E').replace(/%/g, '_P_');
+      }
+      function fbOrigKey(sk) {
+        try { return decodeURIComponent(sk.replace(/_P_/g, '%')); } catch (_) { return sk; }
+      }
+      function pushRemoteKey(key, strVal) {
+        if (isApplyingRemote || !key || key.indexOf('fam_') !== 0) return;
+        try {
+          fetch(SYNC_BASE + '/' + fbSafeKey(key) + '.json', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(strVal)
+          }).catch(function () {});
+        } catch (_) {}
+      }
+      function deleteRemoteKey(key) {
+        if (isApplyingRemote || !key || key.indexOf('fam_') !== 0) return;
+        try {
+          fetch(SYNC_BASE + '/' + fbSafeKey(key) + '.json', { method: 'DELETE' }).catch(function () {});
+        } catch (_) {}
+      }
+
       function lsGet(key, fallback) {
         try {
           const v = localStorage.getItem(key);
@@ -1557,14 +1583,17 @@
         }
       }
       function lsSet(key, val) {
+        const strVal = typeof val === 'string' ? val : JSON.stringify(val);
         try {
-          localStorage.setItem(key, typeof val === 'string' ? val : JSON.stringify(val));
+          localStorage.setItem(key, strVal);
         } catch (_) {}
+        pushRemoteKey(key, strVal);
       }
       function lsRemove(key) {
         try {
           localStorage.removeItem(key);
         } catch (_) {}
+        deleteRemoteKey(key);
       }
 
       // === 기본 시드 데이터 (메모리 전용, 수정 시에만 localStorage 기록) ===
@@ -3001,9 +3030,130 @@
         }
       });
 
+      function applyRemoteSnapshot(obj) {
+        if (!obj || typeof obj !== 'object') return false;
+        let changed = false;
+        isApplyingRemote = true;
+        try {
+          const incoming = {};
+          const keys = Object.keys(obj);
+          for (let i = 0; i < keys.length; i++) {
+            const orig = fbOrigKey(keys[i]);
+            if (orig.indexOf('fam_') === 0 && obj[keys[i]] !== null && obj[keys[i]] !== undefined) {
+              const sv = typeof obj[keys[i]] === 'string' ? obj[keys[i]] : JSON.stringify(obj[keys[i]]);
+              incoming[orig] = sv;
+              if (localStorage.getItem(orig) !== sv) {
+                localStorage.setItem(orig, sv);
+                changed = true;
+              }
+            }
+          }
+          const toRemove = [];
+          for (let j = 0; j < localStorage.length; j++) {
+            const lk = localStorage.key(j);
+            if (lk && lk.indexOf('fam_') === 0 && !(lk in incoming)) {
+              toRemove.push(lk);
+            }
+          }
+          for (let r = 0; r < toRemove.length; r++) {
+            localStorage.removeItem(toRemove[r]);
+            changed = true;
+          }
+        } catch (_) {}
+        isApplyingRemote = false;
+        return changed;
+      }
+
+      function syncPullAll() {
+        fetch(SYNC_BASE + '.json')
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (data === null) {
+              const seed = {};
+              let hasAny = false;
+              for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k && k.indexOf('fam_') === 0) {
+                  seed[fbSafeKey(k)] = localStorage.getItem(k);
+                  hasAny = true;
+                }
+              }
+              if (hasAny) {
+                fetch(SYNC_BASE + '.json', {
+                  method: 'PUT',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(seed)
+                }).catch(function () {});
+              }
+            } else if (applyRemoteSnapshot(data)) {
+              renderAll();
+              renderMorningOverlay();
+              renderTidy();
+            }
+          })
+          .catch(function () {});
+      }
+
+      function startRealtimeSync() {
+        syncPullAll();
+        try {
+          if (typeof EventSource !== 'undefined') {
+            const es = new EventSource(SYNC_BASE + '.json');
+            es.addEventListener('put', function (e) {
+              try {
+                const msg = JSON.parse(e.data);
+                if (!msg) return;
+                if (msg.path === '/') {
+                  if (applyRemoteSnapshot(msg.data)) {
+                    renderAll(); renderMorningOverlay(); renderTidy();
+                  }
+                } else if (msg.path && msg.path.length > 1) {
+                  const orig = fbOrigKey(msg.path.slice(1));
+                  if (orig.indexOf('fam_') === 0) {
+                    isApplyingRemote = true;
+                    if (msg.data === null) {
+                      localStorage.removeItem(orig);
+                    } else {
+                      const sv = typeof msg.data === 'string' ? msg.data : JSON.stringify(msg.data);
+                      localStorage.setItem(orig, sv);
+                    }
+                    isApplyingRemote = false;
+                    renderAll(); renderMorningOverlay(); renderTidy();
+                  }
+                }
+              } catch (_) {}
+            });
+            es.addEventListener('patch', function (e) {
+              try {
+                const msg = JSON.parse(e.data);
+                if (msg && msg.data && typeof msg.data === 'object') {
+                  isApplyingRemote = true;
+                  const pkeys = Object.keys(msg.data);
+                  for (let i = 0; i < pkeys.length; i++) {
+                    const orig = fbOrigKey(pkeys[i]);
+                    if (orig.indexOf('fam_') === 0) {
+                      const v = msg.data[pkeys[i]];
+                      if (v === null) localStorage.removeItem(orig);
+                      else localStorage.setItem(orig, typeof v === 'string' ? v : JSON.stringify(v));
+                    }
+                  }
+                  isApplyingRemote = false;
+                  renderAll(); renderMorningOverlay(); renderTidy();
+                }
+              } catch (_) {}
+            });
+          }
+        } catch (_) {}
+        setInterval(syncPullAll, 15000);
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) syncPullAll();
+        });
+      }
+
       switchTab(currentTab);
       tickClock();
       setInterval(tickClock, 1000);
+      startRealtimeSync();
     })();
   </script>
 </body>
