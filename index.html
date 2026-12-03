@@ -1992,32 +1992,33 @@
         return 'Cloudy';
       }
 
-      async function refreshWeather(force = false) {
+      function refreshWeather(force) {
         const place = getConfig().neighborhood || '서울시청 근처';
-        let lat = 37.5665, lon = 126.9780;
-        try {
-          const clean = place.replace(/근처|주변|역/g, '').trim();
-          if (clean && !clean.includes('서울시청')) {
-            const gr = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(clean)}&count=1&language=ko&format=json`);
-            const gd = await gr.json();
-            if (gd && gd.results && gd.results[0]) {
-              lat = gd.results[0].latitude;
-              lon = gd.results[0].longitude;
-            }
-          }
-        } catch (_) {}
+        const clean = place.replace(/근처|주변|역/g, '').trim();
+        const geoPromise = (clean && clean.indexOf('서울시청') === -1)
+          ? fetch('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(clean) + '&count=1&language=ko&format=json')
+              .then(r => r.json())
+              .then(gd => (gd && gd.results && gd.results[0]) ? { lat: gd.results[0].latitude, lon: gd.results[0].longitude } : { lat: 37.5665, lon: 126.9780 })
+              .catch(() => ({ lat: 37.5665, lon: 126.9780 }))
+          : Promise.resolve({ lat: 37.5665, lon: 126.9780 });
 
-        try {
-          const wUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code&timezone=Asia%2FSeoul&forecast_days=1`;
-          const aUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm10,pm2_5&timezone=Asia%2FSeoul`;
-          const [wr, ar] = await Promise.all([fetch(wUrl), fetch(aUrl).catch(() => null)]);
-          const wd = await wr.json();
-          const ad = ar ? await ar.json().catch(() => null) : null;
+        geoPromise.then(pos => {
+          const lat = pos.lat, lon = pos.lon;
+          const wUrl = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code&timezone=Asia%2FSeoul&forecast_days=1';
+          const aUrl = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + lat + '&longitude=' + lon + '&current=pm10,pm2_5&timezone=Asia%2FSeoul';
+          return Promise.all([
+            fetch(wUrl).then(r => r.json()),
+            fetch(aUrl).then(r => r.json()).catch(() => null)
+          ]);
+        }).then(res => {
+          const wd = res[0] || {};
+          const ad = res[1];
           const cur = wd.current || {};
           const hourly = wd.hourly || {};
           const times = hourly.time || [];
           const slots = [8, 12, 16, 20].map(h => {
-            const idx = times.findIndex(t => t.endsWith(`T${String(h).padStart(2, '0')}:00`));
+            const hh = (h < 10 ? '0' + h : '' + h);
+            const idx = times.findIndex(t => t.endsWith('T' + hh + ':00'));
             return {
               hour: h,
               temp_c: idx >= 0 ? Math.round(hourly.temperature_2m[idx]) : Math.round(cur.temperature_2m || 5),
@@ -2025,8 +2026,8 @@
               condition: idx >= 0 ? mapWmoToCondition(hourly.weather_code[idx]) : mapWmoToCondition(cur.weather_code || 0)
             };
           });
-          const pm10 = ad && ad.current ? Math.round(ad.current.pm10 || 0) : null;
-          const pm25 = ad && ad.current ? Math.round(ad.current.pm2_5 || 0) : null;
+          const pm10 = (ad && ad.current && ad.current.pm10 !== undefined) ? Math.round(ad.current.pm10) : null;
+          const pm25 = (ad && ad.current && ad.current.pm2_5 !== undefined) ? Math.round(ad.current.pm2_5) : null;
           const g10 = pm10 === null ? '보통' : (pm10 <= 30 ? '좋음' : pm10 <= 80 ? '보통' : pm10 <= 150 ? '나쁨' : '매우나쁨');
           const g25 = pm25 === null ? '보통' : (pm25 <= 15 ? '좋음' : pm25 <= 35 ? '보통' : pm25 <= 75 ? '나쁨' : '매우나쁨');
           renderWeather({
@@ -2039,15 +2040,15 @@
               condition: mapWmoToCondition(cur.weather_code || 0)
             },
             air_quality: {
-              pm10_val: pm10 !== null && pm10 !== undefined ? pm10 : '-',
+              pm10_val: pm10 !== null ? pm10 : '-',
               pm10_grade: g10,
-              pm25_val: pm25 !== null && pm25 !== undefined ? pm25 : '-',
+              pm25_val: pm25 !== null ? pm25 : '-',
               pm25_grade: g25
             },
-            slots,
+            slots: slots,
             attribution: '[Open-Meteo](https://open-meteo.com/)'
           });
-        } catch (_) {}
+        }).catch(() => {});
       }
 
       // === 탭 전환 ===
