@@ -1421,7 +1421,7 @@
       background: -webkit-linear-gradient(top, #7dd3fc 0%, #bae6fd 35%, #e0f2fe 70%, #f0f9ff 100%);
       background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 35%, #e0f2fe 70%, #f0f9ff 100%);
     }
-    body.tab-kids, body.tab-stickers, body.tab-todos, body.tab-tidy, body.tab-travel, body.tab-chat, body.tab-morning .hero-header {
+    body.tab-kids .hero-header, body.tab-stickers .hero-header, body.tab-todos .hero-header, body.tab-tidy .hero-header, body.tab-travel .hero-header, body.tab-chat .hero-header, body.tab-morning .hero-header {
       background: transparent !important;
       border-bottom: none !important;
       padding-bottom: 4px !important;
@@ -1430,10 +1430,10 @@
     body.tab-stickers .pixel-grass, body.tab-stickers .header-grid,
     body.tab-todos .pixel-grass, body.tab-todos .header-grid,
     body.tab-tidy .pixel-grass, body.tab-tidy .header-grid,
-    body.tab-travel, body.tab-chat, body.tab-morning .pixel-grass, body.tab-travel, body.tab-chat, body.tab-morning .header-grid {
+    body.tab-travel .pixel-grass, body.tab-chat .pixel-grass, body.tab-morning .pixel-grass, body.tab-travel .header-grid, body.tab-chat .header-grid, body.tab-morning .header-grid {
       display: none !important;
     }
-    body.tab-kids, body.tab-stickers, body.tab-todos, body.tab-tidy, body.tab-travel, body.tab-chat, body.tab-morning .main-wrap {
+    body.tab-kids .main-wrap, body.tab-stickers .main-wrap, body.tab-todos .main-wrap, body.tab-tidy .main-wrap, body.tab-travel .main-wrap, body.tab-chat .main-wrap, body.tab-morning .main-wrap {
       margin-top: 8px;
     }
     body.tab-kids #kidsDetailGrid .card {
@@ -1504,19 +1504,19 @@
       background: -webkit-linear-gradient(top, #0f172a 0%, #1e293b 65%, #334155 100%);
       background: linear-gradient(180deg, #0f172a 0%, #1e293b 65%, #334155 100%);
     }
-    body.tab-kids.sky-dawn, body.tab-stickers.sky-dawn, body.tab-todos.sky-dawn, body.tab-tidy.sky-dawn, body.tab-travel, body.tab-chat, body.tab-morning.sky-dawn {
+    body.tab-kids.sky-dawn, body.tab-stickers.sky-dawn, body.tab-todos.sky-dawn, body.tab-tidy.sky-dawn, body.tab-travel.sky-dawn, body.tab-chat.sky-dawn, body.tab-morning.sky-dawn {
       min-height: 100vh;
       background: #fef08a;
       background: -webkit-linear-gradient(top, #fb7185 0%, #fdba74 38%, #fef3c7 75%, #fffbeb 100%);
       background: linear-gradient(180deg, #fb7185 0%, #fdba74 38%, #fef3c7 75%, #fffbeb 100%);
     }
-    body.tab-kids.sky-sunset, body.tab-stickers.sky-sunset, body.tab-todos.sky-sunset, body.tab-tidy.sky-sunset, body.tab-travel, body.tab-chat, body.tab-morning.sky-sunset {
+    body.tab-kids.sky-sunset, body.tab-stickers.sky-sunset, body.tab-todos.sky-sunset, body.tab-tidy.sky-sunset, body.tab-travel.sky-sunset, body.tab-chat.sky-sunset, body.tab-morning.sky-sunset {
       min-height: 100vh;
       background: #fed7aa;
       background: -webkit-linear-gradient(top, #6d28d9 0%, #f43f5e 38%, #fb923c 72%, #ffedd5 100%);
       background: linear-gradient(180deg, #6d28d9 0%, #f43f5e 38%, #fb923c 72%, #ffedd5 100%);
     }
-    body.tab-kids.sky-night, body.tab-stickers.sky-night, body.tab-todos.sky-night, body.tab-tidy.sky-night, body.tab-travel, body.tab-chat, body.tab-morning.sky-night {
+    body.tab-kids.sky-night, body.tab-stickers.sky-night, body.tab-todos.sky-night, body.tab-tidy.sky-night, body.tab-travel.sky-night, body.tab-chat.sky-night, body.tab-morning.sky-night {
       min-height: 100vh;
       background: #1e293b;
       background: -webkit-linear-gradient(top, #0f172a 0%, #1e293b 48%, #334155 82%, #475569 100%);
@@ -1573,7 +1573,7 @@
     body.tab-stickers #subtabSkyBg,
     body.tab-todos #subtabSkyBg,
     body.tab-tidy #subtabSkyBg,
-    body.tab-travel, body.tab-chat, body.tab-morning #subtabSkyBg {
+    body.tab-travel #subtabSkyBg, body.tab-chat #subtabSkyBg, body.tab-morning #subtabSkyBg {
       display: block;
       background: #e0f2fe;
       background: -webkit-linear-gradient(top, #7dd3fc 0%, #bae6fd 35%, #e0f2fe 70%, #f0f9ff 100%);
@@ -1603,7 +1603,7 @@
     body.tab-stickers .hero-header,
     body.tab-todos .hero-header,
     body.tab-tidy .hero-header,
-    body.tab-travel, body.tab-chat, body.tab-morning .hero-header,
+    body.tab-travel .hero-header, body.tab-chat .hero-header, body.tab-morning .hero-header,
     body.sky-dawn.tab-kids .hero-header,
     body.sky-dawn.tab-stickers .hero-header,
     body.sky-dawn.tab-todos .hero-header,
@@ -1676,7 +1676,7 @@
     /* === 할 일 / 정리 / 여행 탭 화면 꽉 채우기 + 크게크게 === */
     body.tab-todos #tab-todos .card,
     body.tab-tidy #tab-tidy .card,
-    body.tab-travel, body.tab-chat, body.tab-morning #tab-travel .card {
+    body.tab-travel #tab-travel .card {
       max-width: none !important;
       width: 100%;
       min-height: 590px;
@@ -1688,12 +1688,12 @@
     }
     body.tab-todos #tab-todos .card-title,
     body.tab-tidy #tab-tidy .card-title,
-    body.tab-travel, body.tab-chat, body.tab-morning #tab-travel .card-title {
+    body.tab-travel #tab-travel .card-title {
       font-size: 25px !important;
     }
     body.tab-todos #tab-todos .count-pill,
     body.tab-tidy #tab-tidy .count-pill,
-    body.tab-travel, body.tab-chat, body.tab-morning #tab-travel .count-pill {
+    body.tab-travel #tab-travel .count-pill {
       font-size: 16px !important;
       padding: 7px 14px !important;
     }
@@ -1722,12 +1722,12 @@
     body.tab-todos #tab-todos .add-row .retro-input,
     body.tab-todos #tab-todos .add-row .retro-select,
     body.tab-todos #tab-todos .add-row .primary-btn,
-    body.tab-travel, body.tab-chat, body.tab-morning #tab-travel .add-row .retro-input,
-    body.tab-travel, body.tab-chat, body.tab-morning #tab-travel .add-row .primary-btn {
+    body.tab-travel #tab-travel .add-row .retro-input,
+    body.tab-travel #tab-travel .add-row .primary-btn {
       font-size: 17px !important;
       padding: 12px 16px !important;
     }
-    body.tab-travel, body.tab-chat, body.tab-morning #tab-travel .progress-bg {
+    body.tab-travel #tab-travel .progress-bg {
       height: 16px !important;
       margin: 8px 0 4px !important;
     }
@@ -1813,18 +1813,18 @@
       height: 36px;
       display: block;
     }
-    body.tab-chat, body.tab-morning #chatQuickReplies .filter-chip {
+    body.tab-chat #chatQuickReplies .filter-chip {
       font-size: 16px !important;
       padding: 8px 14px !important;
       margin-right: 6px;
     }
-    body.tab-chat, body.tab-morning #chatSenderChips .filter-chip {
+    body.tab-chat #chatSenderChips .filter-chip {
       font-size: 15px !important;
       padding: 6px 13px !important;
       margin-left: 6px;
     }
-    body.tab-chat, body.tab-morning #tab-chat .add-row .retro-input,
-    body.tab-chat, body.tab-morning #tab-chat .add-row .primary-btn {
+    body.tab-chat #tab-chat .add-row .retro-input,
+    body.tab-chat #tab-chat .add-row .primary-btn {
       font-size: 17px !important;
       padding: 12px 18px !important;
     }
