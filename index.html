@@ -1264,16 +1264,6 @@
             </div>
             <div id="todayTomorrowList" class="check-list"></div>
           </div>
-
-          <!-- 여행 준비물 체크 (대시보드 요약) -->
-          <div class="card">
-            <div class="card-head">
-              <div class="card-title">🧳 여행 준비물</div>
-              <span class="count-pill" id="dashTravelCount">챙김 0/0</span>
-            </div>
-            <div class="progress-bg"><div class="progress-fill" id="dashTravelBar" style="width:0%"></div></div>
-            <div class="check-list" id="dashTravelList"></div>
-          </div>
         </div>
 
         <!-- 오른쪽 열 -->
@@ -1290,28 +1280,6 @@
               <input class="retro-input" id="dashTodoInput" placeholder="새 할 일 추가..." />
               <select class="retro-select" id="dashTodoWho"></select>
               <button class="primary-btn" id="dashTodoAddBtn">추가</button>
-            </div>
-          </div>
-
-          <!-- 아이 레벨 카드 -->
-          <div class="card">
-            <div class="card-head">
-              <div class="card-title">🌟 아이 레벨 카드</div>
-              <span class="count-pill">5장마다 레벨업!</span>
-            </div>
-            <div class="kid-cards" id="dashKidCards"></div>
-          </div>
-
-          <!-- 다가오는 날 D-day 목록 -->
-          <div class="card">
-            <div class="card-head">
-              <div class="card-title">🎉 다가오는 날 D-day</div>
-            </div>
-            <div class="check-list" id="dashDdayList"></div>
-            <div class="add-row">
-              <input class="retro-input" id="ddayTitleInput" placeholder="기념일 이름..." />
-              <input class="retro-input" id="ddayDateInput" type="date" style="flex:0 0 135px" />
-              <button class="primary-btn" id="ddayAddBtn">추가</button>
             </div>
           </div>
         </div>
@@ -3006,10 +2974,7 @@
         if (currentTab === 'dashboard') {
           renderCalendar();
           renderTodayTomorrow();
-          renderTravelSection('dashTravelList', 'dashTravelCount', 'dashTravelBar');
           renderTodoSection('dashTodoFilters', 'dashTodoList', 'dashTodoWho', 'dashTodoCount');
-          renderKidLevelCards();
-          renderDdays();
         } else if (currentTab === 'kids') {
           renderKidsDetailTab();
         } else if (currentTab === 'stickers') {
