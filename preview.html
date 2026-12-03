@@ -1458,9 +1458,14 @@
       padding: 6px 14px !important;
     }
     body.tab-kids #kidsDetailGrid .card > div:nth-child(2) {
-      font-size: 25px !important;
-      line-height: 2.05 !important;
-      padding: 14px 0 !important;
+      font-size: 24px !important;
+      line-height: 1.95 !important;
+      padding: 16px 8px !important;
+      margin-top: 4px !important;
+      margin-bottom: 6px !important;
+    }
+    body.tab-kids #kidsDetailGrid .card > div:nth-child(2) > div + div {
+      margin-top: 8px;
     }
     body.tab-kids #kidsDetailGrid .card > div:last-child {
       display: flex;
@@ -1474,13 +1479,93 @@
     body.tab-kids #kidsDetailGrid .card .mini-btn {
       margin-left: 10px;
     }
+
+    /* === 일출·일몰 시간대별 하늘 배경 + 밤 은은한 별 === */
+    body.sky-dawn .hero-header {
+      background: #fed7aa;
+      background: -webkit-linear-gradient(top, #fb7185 0%, #fdba74 58%, #fef08a 100%);
+      background: linear-gradient(180deg, #fb7185 0%, #fdba74 58%, #fef08a 100%);
+    }
+    body.sky-sunset .hero-header {
+      background: #fdba74;
+      background: -webkit-linear-gradient(top, #7c3aed 0%, #f43f5e 48%, #fb923c 100%);
+      background: linear-gradient(180deg, #7c3aed 0%, #f43f5e 48%, #fb923c 100%);
+    }
+    body.sky-night .hero-header {
+      background: #1e293b;
+      background: -webkit-linear-gradient(top, #0f172a 0%, #1e293b 65%, #334155 100%);
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 65%, #334155 100%);
+    }
+    body.tab-kids.sky-dawn {
+      background: #fef08a;
+      background: -webkit-linear-gradient(top, #fb7185 0%, #fdba74 38%, #fef3c7 75%, #fffbeb 100%);
+      background: linear-gradient(180deg, #fb7185 0%, #fdba74 38%, #fef3c7 75%, #fffbeb 100%);
+    }
+    body.tab-kids.sky-sunset {
+      background: #fed7aa;
+      background: -webkit-linear-gradient(top, #6d28d9 0%, #f43f5e 38%, #fb923c 72%, #ffedd5 100%);
+      background: linear-gradient(180deg, #6d28d9 0%, #f43f5e 38%, #fb923c 72%, #ffedd5 100%);
+    }
+    body.tab-kids.sky-night {
+      background: #1e293b;
+      background: -webkit-linear-gradient(top, #0f172a 0%, #1e293b 48%, #334155 82%, #475569 100%);
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 48%, #334155 82%, #475569 100%);
+    }
+    .night-stars {
+      display: none;
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    body.sky-night .night-stars {
+      display: block;
+    }
+    body.sky-night .pixel-cloud {
+      opacity: 0.12;
+    }
+    .star-dot {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: #fef9c3;
+      opacity: 0.35;
+      -webkit-animation: gentleTwinkle 4.2s ease-in-out infinite;
+      animation: gentleTwinkle 4.2s ease-in-out infinite;
+    }
+    .star-dot.s2 { width: 4px; height: 4px; -webkit-animation-duration: 5.5s; animation-duration: 5.5s; -webkit-animation-delay: 1.2s; animation-delay: 1.2s; }
+    .star-dot.s3 { -webkit-animation-duration: 4.8s; animation-duration: 4.8s; -webkit-animation-delay: 2.4s; animation-delay: 2.4s; }
+    @-webkit-keyframes gentleTwinkle {
+      0%, 100% { opacity: 0.22; }
+      50% { opacity: 0.72; }
+    }
+    @keyframes gentleTwinkle {
+      0%, 100% { opacity: 0.22; }
+      50% { opacity: 0.72; }
+    }
   </style>
+
 
 
 </head>
 <body>
   <!-- 픽셀 아트 헤더 -->
   <header class="hero-header">
+        <div class="night-stars" aria-hidden="true">
+      <span class="star-dot" style="top:12%;left:7%;"></span>
+      <span class="star-dot s2" style="top:18%;left:19%;"></span>
+      <span class="star-dot s3" style="top:9%;left:34%;"></span>
+      <span class="star-dot" style="top:22%;left:48%;"></span>
+      <span class="star-dot s2" style="top:11%;left:63%;"></span>
+      <span class="star-dot s3" style="top:20%;left:76%;"></span>
+      <span class="star-dot" style="top:14%;left:88%;"></span>
+      <span class="star-dot s2" style="top:28%;left:12%;"></span>
+      <span class="star-dot s3" style="top:30%;left:93%;"></span>
+    </div>
     <div class="pixel-cloud cloud-1"></div>
     <div class="pixel-cloud cloud-2"></div>
     <div class="pixel-cloud cloud-3"></div>
@@ -2320,7 +2405,7 @@
 
         geoPromise.then(pos => {
           const lat = pos.lat, lon = pos.lon;
-          const wUrl = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code&timezone=Asia%2FSeoul&forecast_days=1';
+          const wUrl = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code&daily=sunrise,sunset&timezone=Asia%2FSeoul&forecast_days=1';
           const aUrl = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + lat + '&longitude=' + lon + '&current=pm10,pm2_5&timezone=Asia%2FSeoul';
           return Promise.all([
             fetch(wUrl).then(r => r.json()),
@@ -2346,6 +2431,10 @@
           const pm25 = (ad && ad.current && ad.current.pm2_5 !== undefined) ? Math.round(ad.current.pm2_5) : null;
           const g10 = pm10 === null ? '보통' : (pm10 <= 30 ? '좋음' : pm10 <= 80 ? '보통' : pm10 <= 150 ? '나쁨' : '매우나쁨');
           const g25 = pm25 === null ? '보통' : (pm25 <= 15 ? '좋음' : pm25 <= 35 ? '보통' : pm25 <= 75 ? '나쁨' : '매우나쁨');
+          if (wd && wd.daily && wd.daily.sunrise && wd.daily.sunrise[0] && wd.daily.sunset && wd.daily.sunset[0]) {
+            lsSet('fam_sun_times', JSON.stringify({ sunrise: wd.daily.sunrise[0], sunset: wd.daily.sunset[0] }));
+            applySkyThemeBySun();
+          }
           renderWeather({
             place_label: place,
             now: {
@@ -2367,12 +2456,46 @@
         }).catch(() => {});
       }
 
+
+      function parseLocalIsoMin(isoStr) {
+        if (!isoStr || isoStr.indexOf('T') === -1) return null;
+        var parts = isoStr.split('T')[1].split(':');
+        return parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+      }
+      function applySkyThemeBySun() {
+        var now = new Date();
+        var curMin = now.getHours() * 60 + now.getMinutes();
+        var srMin = 7 * 60 + 25;
+        var ssMin = 17 * 60 + 15;
+        try {
+          var saved = JSON.parse(lsGet('fam_sun_times', 'null'));
+          if (saved) {
+            var p1 = parseLocalIsoMin(saved.sunrise);
+            var p2 = parseLocalIsoMin(saved.sunset);
+            if (p1 !== null) srMin = p1;
+            if (p2 !== null) ssMin = p2;
+          }
+        } catch (e) {}
+        var sky = 'sky-day';
+        if (curMin >= srMin - 30 && curMin <= srMin + 40) {
+          sky = 'sky-dawn';
+        } else if (curMin >= ssMin - 40 && curMin <= ssMin + 30) {
+          sky = 'sky-sunset';
+        } else if (curMin < srMin - 30 || curMin > ssMin + 30) {
+          sky = 'sky-night';
+        }
+        window.__currentSkyClass = sky;
+        document.body.className = 'tab-' + currentTab + ' ' + sky;
+      }
+      applySkyThemeBySun();
+      setInterval(applySkyThemeBySun, 60000);
+
       // === 탭 전환 ===
       let currentTab = sessionStorage.getItem('fam_active_tab') || 'dashboard';
       function switchTab(tabName) {
         currentTab = tabName;
         sessionStorage.setItem('fam_active_tab', tabName);
-        document.body.className = 'tab-' + tabName;
+        document.body.className = 'tab-' + tabName + ' ' + (window.__currentSkyClass || 'sky-day');
         document.querySelectorAll('.tab-pill').forEach(b => {
           b.classList.toggle('active', b.dataset.tab === tabName);
         });
