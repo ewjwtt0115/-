@@ -1602,7 +1602,7 @@
         { id: 'kid2', name: '바다', birth: '2023-01-20', color: '#93c5fd', emoji: '🐳' }
       ];
       const DEFAULT_PARENTS = ['지훈', '민서'];
-      const DEFAULT_NEIGHBORHOOD = '서울시청 근처';
+      const DEFAULT_NEIGHBORHOOD = '서울 송파';
       const DEFAULT_TODOS = [
         { id: 'td1', title: '분리수거하기', who: '공통' },
         { id: 'td2', title: '식물 물 주기', who: '지훈' },
@@ -2045,14 +2045,14 @@
       }
 
       function refreshWeather(force) {
-        const place = getConfig().neighborhood || '서울시청 근처';
+        const place = getConfig().neighborhood || '서울 송파';
         const clean = place.replace(/근처|주변|역/g, '').trim();
-        const geoPromise = (clean && clean.indexOf('서울시청') === -1)
+        const geoPromise = (clean && clean.indexOf('송파') === -1)
           ? fetch('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(clean) + '&count=1&language=ko&format=json')
               .then(r => r.json())
-              .then(gd => (gd && gd.results && gd.results[0]) ? { lat: gd.results[0].latitude, lon: gd.results[0].longitude } : { lat: 37.5665, lon: 126.9780 })
-              .catch(() => ({ lat: 37.5665, lon: 126.9780 }))
-          : Promise.resolve({ lat: 37.5665, lon: 126.9780 });
+              .then(gd => (gd && gd.results && gd.results[0]) ? { lat: gd.results[0].latitude, lon: gd.results[0].longitude } : { lat: 37.5145, lon: 127.1059 })
+              .catch(() => ({ lat: 37.5145, lon: 127.1059 }))
+          : Promise.resolve({ lat: 37.5145, lon: 127.1059 });
 
         geoPromise.then(pos => {
           const lat = pos.lat, lon = pos.lon;
