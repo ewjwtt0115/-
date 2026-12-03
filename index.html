@@ -1908,6 +1908,49 @@
     body.tab-chat #tab-chat .card-title {
       font-size: 25px !important;
     }
+
+    /* === 스티커 10개 달성 빵빠레 === */
+    .fanfare-layer {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1200;
+    }
+    .fanfare-confetti {
+      position: absolute;
+      top: -20px;
+      width: 12px;
+      height: 16px;
+      border-radius: 3px;
+      opacity: 0.95;
+      -webkit-animation: confettiFall 2.8s linear forwards;
+      animation: confettiFall 2.8s linear forwards;
+    }
+    @-webkit-keyframes confettiFall {
+      0% { -webkit-transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      85% { opacity: 1; }
+      100% { -webkit-transform: translateY(105vh) rotate(540deg); opacity: 0; }
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateY(105vh) rotate(540deg); opacity: 0; }
+    }
+    @-webkit-keyframes fanfarePop {
+      0% { -webkit-transform: scale(0.75); opacity: 0; }
+      70% { -webkit-transform: scale(1.05); opacity: 1; }
+      100% { -webkit-transform: scale(1); opacity: 1; }
+    }
+    @keyframes fanfarePop {
+      0% { transform: scale(0.75); opacity: 0; }
+      70% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .fanfare-card-pop {
+      -webkit-animation: fanfarePop 0.38s ease-out;
+      animation: fanfarePop 0.38s ease-out;
+    }
   </style>
 
 
@@ -2563,14 +2606,87 @@
         return lsGet(`fam_daily_sticker_${kidId}`, '') === getLogicalDateKey();
       }
 
+      function playFanfareSound() {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          var ctx = new AC();
+          var notes = [
+            { f: 523.25, t: 0.00, d: 0.13 },
+            { f: 659.25, t: 0.13, d: 0.13 },
+            { f: 783.99, t: 0.26, d: 0.13 },
+            { f: 1046.50, t: 0.40, d: 0.42 },
+            { f: 783.99, t: 0.84, d: 0.14 },
+            { f: 1046.50, t: 1.00, d: 0.55 }
+          ];
+          for (var i = 0; i < notes.length; i++) {
+            var n = notes[i];
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(n.f, ctx.currentTime + n.t);
+            gain.gain.setValueAtTime(0.18, ctx.currentTime + n.t);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + n.t + n.d);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + n.t);
+            osc.stop(ctx.currentTime + n.t + n.d + 0.02);
+          }
+        } catch (e) {}
+      }
+
+      function triggerStickerFanfare(kidName, pokeNum, totalStickers) {
+        playFanfareSound();
+        var oldLayer = document.getElementById('fanfareLayer');
+        if (oldLayer && oldLayer.parentNode) oldLayer.parentNode.removeChild(oldLayer);
+        var layer = document.createElement('div');
+        layer.id = 'fanfareLayer';
+        layer.className = 'fanfare-layer';
+        var colors = ['#ff5a79', '#ffd43b', '#4dabf7', '#51cf66', '#b197fc', '#ff922b'];
+        for (var i = 0; i < 42; i++) {
+          var piece = document.createElement('div');
+          piece.className = 'fanfare-confetti';
+          piece.style.left = Math.round(Math.random() * 98) + '%';
+          piece.style.backgroundColor = colors[i % colors.length];
+          piece.style.animationDelay = (Math.random() * 0.7).toFixed(2) + 's';
+          piece.style.webkitAnimationDelay = piece.style.animationDelay;
+          piece.style.animationDuration = (2.1 + Math.random() * 1.4).toFixed(2) + 's';
+          piece.style.webkitAnimationDuration = piece.style.animationDuration;
+          layer.appendChild(piece);
+        }
+        document.body.appendChild(layer);
+        setTimeout(function () {
+          if (layer && layer.parentNode) layer.parentNode.removeChild(layer);
+        }, 3900);
+
+        var bd = document.getElementById('rewardBackdrop');
+        var card = document.getElementById('rewardCard');
+        card.className = 'modal-card reward-card fanfare-card-pop';
+        card.innerHTML =
+          '<img style="display:none;" />' +
+          '<div style="font-size:26px;font-weight:900;color:#e67700;line-height:1.2;">🎉 빵빠레! 축하해~~!! 🎉</div>' +
+          '<div style="font-size:17px;font-weight:800;color:var(--ink);margin-top:8px;">' + kidName + '가 스티커 10개를 다 모았어요!</div>' +
+          '<div style="font-size:13px;color:var(--ink-soft);margin-top:4px;">지금까지 모은 스티커 ' + totalStickers + '개 ⭐ 정말 대단해!</div>' +
+          pokeHtml(pokeNum) +
+          '<div style="font-size:17px;font-weight:900;">No.' + String(pokeNum).padStart(3, '0') + ' ' + pokeName(pokeNum) + '</div>' +
+          '<button class="primary-btn tap" id="rewardCloseBtn" style="margin-top:14px;width:100%;font-size:16px;">🎊 최고야! 확인</button>';
+        bd.classList.add('active');
+        onTap(document.getElementById('rewardCloseBtn'), function () {
+          bd.classList.remove('active');
+        });
+        speakPraise('와! ' + kidName + ' 축하해~~! 스티커 10개를 모두 모았어요!');
+      }
+
       function addStickerToKid(kidId, count = 1, markDaily = false) {
         const cur = getKidStickers(kidId);
-        lsSet(`fam_kid_stickers_${kidId}`, String(cur + count));
+        const next = cur + count;
+        lsSet(`fam_kid_stickers_${kidId}`, String(next));
         if (markDaily) {
           lsSet(`fam_daily_sticker_${kidId}`, getLogicalDateKey());
         }
         const kids = getConfig().kids;
         const idx = Math.max(0, kids.findIndex(k => k.id === kidId));
+        const kidName = (kids[idx] && kids[idx].name) ? kids[idx].name : '아이';
         const dex = getKidPokedex(kidId, idx);
         let lastPicked = getKidPartner(kidId, idx);
         for (let i = 0; i < count; i++) {
@@ -2584,6 +2700,11 @@
           lastPicked = pick;
         }
         lsSet(`fam_kid_pokedex_${kidId}`, dex);
+        if (Math.floor(next / 10) > Math.floor(cur / 10)) {
+          setTimeout(function () {
+            triggerStickerFanfare(kidName, lastPicked, next);
+          }, 90);
+        }
         return lastPicked;
       }
 
