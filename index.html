@@ -1924,10 +1924,10 @@
       }
 
       function makeOutingTip(w) {
-        const temp = w.now?.temp_c ?? 10;
-        const pm10 = w.air_quality?.pm10_grade || '';
-        const pm25 = w.air_quality?.pm25_grade || '';
-        const cond = (w.now?.condition || '').toLowerCase();
+        const temp = (w.now && w.now.temp_c !== undefined && w.now.temp_c !== null) ? w.now.temp_c : 10;
+        const pm10 = (w.air_quality && w.air_quality.pm10_grade) ? w.air_quality.pm10_grade : '';
+        const pm25 = (w.air_quality && w.air_quality.pm25_grade) ? w.air_quality.pm25_grade : '';
+        const cond = ((w.now && w.now.condition) ? w.now.condition : '').toLowerCase();
         if (cond.includes('rain') || cond.includes('drizzle')) {
           return '☔ 비 소식이 있어요! 우산과 방수 겉옷을 챙기세요.';
         }
@@ -1948,9 +1948,9 @@
         const now = w.now || {};
         const aq = w.air_quality || {};
         document.getElementById('wEmoji').textContent = condToEmoji(now.condition);
-        document.getElementById('wTemp').textContent = `${now.temp_c ?? '-'}°C`;
+        document.getElementById('wTemp').textContent = `${now.temp_c !== undefined && now.temp_c !== null ? now.temp_c : '-'}°C`;
         document.getElementById('wSub').textContent =
-          `${w.place_label || '우리 동네'} · 체감 ${now.feels_like_c ?? '-'}°C · 습도 ${now.humidity ?? '-'}%`;
+          `${w.place_label || '우리 동네'} · 체감 ${now.feels_like_c !== undefined && now.feels_like_c !== null ? now.feels_like_c : '-'}°C · 습도 ${now.humidity !== undefined && now.humidity !== null ? now.humidity : '-'}%`;
 
         const pm10Val = aq.pm10_val != null ? Math.round(aq.pm10_val) : '-';
         const pm25Val = aq.pm25_val != null ? Math.round(aq.pm25_val) : '-';
@@ -1965,7 +1965,7 @@
           <div class="slot-item">
             <span style="font-weight:700;color:var(--ink-soft);">${s.hour}시</span>
             <span style="font-size:16px;">${condToEmoji(s.condition)}</span>
-            <span style="font-weight:800;">${s.temp_c ?? '-'}°</span>
+            <span style="font-weight:800;">${s.temp_c !== undefined && s.temp_c !== null ? s.temp_c : '-'}°</span>
           </div>
         `).join('');
 
@@ -2039,9 +2039,9 @@
               condition: mapWmoToCondition(cur.weather_code || 0)
             },
             air_quality: {
-              pm10_val: pm10 ?? '-',
+              pm10_val: pm10 !== null && pm10 !== undefined ? pm10 : '-',
               pm10_grade: g10,
-              pm25_val: pm25 ?? '-',
+              pm25_val: pm25 !== null && pm25 !== undefined ? pm25 : '-',
               pm25_grade: g25
             },
             slots,
@@ -2852,15 +2852,15 @@
           <div class="form-field">
             <label>첫째 아이 이름 / 생일</label>
             <div style="display:flex;gap:6px;">
-              <input class="retro-input" id="cfgKid1Name" value="${cfg.kids[0]?.name || '하늘'}" />
-              <input class="retro-input" id="cfgKid1Birth" type="date" value="${cfg.kids[0]?.birth || '2019-12-13'}" />
+              <input class="retro-input" id="cfgKid1Name" value="${(cfg.kids[0] && cfg.kids[0].name) || '하늘'}" />
+              <input class="retro-input" id="cfgKid1Birth" type="date" value="${(cfg.kids[0] && cfg.kids[0].birth) || '2019-12-13'}" />
             </div>
           </div>
           <div class="form-field">
             <label>둘째 아이 이름 / 생일</label>
             <div style="display:flex;gap:6px;">
-              <input class="retro-input" id="cfgKid2Name" value="${cfg.kids[1]?.name || '바다'}" />
-              <input class="retro-input" id="cfgKid2Birth" type="date" value="${cfg.kids[1]?.birth || '2023-01-20'}" />
+              <input class="retro-input" id="cfgKid2Name" value="${(cfg.kids[1] && cfg.kids[1].name) || '바다'}" />
+              <input class="retro-input" id="cfgKid2Birth" type="date" value="${(cfg.kids[1] && cfg.kids[1].birth) || '2023-01-20'}" />
             </div>
           </div>
           <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
