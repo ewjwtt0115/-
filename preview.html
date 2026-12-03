@@ -1437,31 +1437,42 @@
       justify-content: space-between;
     }
     body.tab-kids #kidsDetailGrid .kid-avatar {
-      width: 112px !important;
-      height: 112px !important;
-      border-radius: 22px;
+      width: 100px !important;
+      height: 100px !important;
+      border-radius: 20px;
+      padding: 4px;
     }
     body.tab-kids #kidsDetailGrid .kid-name-wrap {
-      font-size: 22px;
+      font-size: 24px !important;
+    }
+    body.tab-kids #kidsDetailGrid .kid-name-wrap > div > div:first-child {
+      font-size: 25px !important;
+      line-height: 1.2 !important;
     }
     body.tab-kids #kidsDetailGrid .kid-name-wrap > div > div:last-child {
-      font-size: 14px !important;
-      margin-top: 3px;
+      font-size: 16px !important;
+      margin-top: 4px !important;
     }
     body.tab-kids #kidsDetailGrid .lv-badge {
-      font-size: 14px;
-      padding: 5px 12px;
+      font-size: 15px !important;
+      padding: 6px 14px !important;
     }
-    body.tab-kids #kidsDetailGrid .kid-stats,
-    body.tab-kids #kidsDetailGrid .check-list,
-    body.tab-kids #kidsDetailGrid > .kid-card > div:nth-child(2) {
-      font-size: 16px !important;
-      line-height: 1.9 !important;
+    body.tab-kids #kidsDetailGrid .card > div:nth-child(2) {
+      font-size: 20px !important;
+      line-height: 2.2 !important;
+      padding: 14px 0 !important;
+    }
+    body.tab-kids #kidsDetailGrid .card > div:last-child {
+      display: flex;
     }
     body.tab-kids #kidsDetailGrid .card .primary-btn,
     body.tab-kids #kidsDetailGrid .card .mini-btn {
-      padding: 12px 16px;
-      font-size: 15px;
+      padding: 13px 18px !important;
+      font-size: 16px !important;
+      flex: 1;
+    }
+    body.tab-kids #kidsDetailGrid .card .mini-btn {
+      margin-left: 10px;
     }
   </style>
 
