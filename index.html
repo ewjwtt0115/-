@@ -1667,10 +1667,11 @@
           ? DEFAULT_TODOS
           : ids.map(id => lsGetJson(`fam_todo_item_${id}`, null)).filter(Boolean);
         const logicalToday = getLogicalDateKey();
-        return list.map(item => ({
-          ...item,
-          done: lsGet(`fam_todo_done_${item.id}`, '') === logicalToday
-        }));
+        return list.map(function (item) {
+          return Object.assign({}, item, {
+            done: lsGet('fam_todo_done_' + item.id, '') === logicalToday
+          });
+        });
       }
 
       function ensureTodosSeeded() {
@@ -1686,10 +1687,11 @@
         const list = ids === null
           ? DEFAULT_TRAVEL
           : ids.map(id => lsGetJson(`fam_travel_item_${id}`, null)).filter(Boolean);
-        return list.map(item => ({
-          ...item,
-          done: lsGet(`fam_travel_done_${item.id}`, '0') === '1'
-        }));
+        return list.map(function (item) {
+          return Object.assign({}, item, {
+            done: lsGet('fam_travel_done_' + item.id, '0') === '1'
+          });
+        });
       }
 
       function ensureTravelSeeded() {
@@ -2162,7 +2164,7 @@
         // 선택된 날짜 일정 + 추가 폼
         const selEvents = events.filter(ev => ev.date === selectedDateKey);
         const cfg = getConfig();
-        const whoOptions = ['공통', ...cfg.kids.map(k => k.name), ...cfg.parents]
+        const whoOptions = ['공통'].concat(cfg.kids.map(function (k) { return k.name; }), cfg.parents)
           .map(w => `<option value="${w}">${w}</option>`).join('');
 
         const selBox = document.getElementById('calSelectedBox');
@@ -2258,7 +2260,7 @@
 
       function renderTodoSection(filterElId, listElId, selectElId, countElId) {
         const cfg = getConfig();
-        const whoList = ['전체', '공통', ...cfg.kids.map(k => k.name), ...cfg.parents, '장보기'];
+        const whoList = ['전체', '공통'].concat(cfg.kids.map(function (k) { return k.name; }), cfg.parents, ['장보기']);
         const todos = getTodos();
         const doneCount = todos.filter(t => t.done).length;
         if (countElId === 'dashTodoCount') {
