@@ -1996,27 +1996,41 @@
       height: 74px;
       text-align: center;
       cursor: pointer;
-      -webkit-animation: vMonWalk 5.6s ease-in-out infinite;
-      animation: vMonWalk 5.6s ease-in-out infinite;
-    }
-    .v-mon.v-alt1 { -webkit-animation-duration: 6.5s; animation-duration: 6.5s; -webkit-animation-delay: -1.6s; animation-delay: -1.6s; }
-    .v-mon.v-alt2 { -webkit-animation-duration: 4.9s; animation-duration: 4.9s; -webkit-animation-delay: -2.8s; animation-delay: -2.8s; }
-    @-webkit-keyframes vMonWalk {
-      0%, 100% { -webkit-transform: translate(0px, 0px); }
-      25% { -webkit-transform: translate(10px, -5px); }
-      50% { -webkit-transform: translate(18px, 1px); }
-      75% { -webkit-transform: translate(6px, -4px); }
-    }
-    @keyframes vMonWalk {
-      0%, 100% { transform: translate(0px, 0px); }
-      25% { transform: translate(10px, -5px); }
-      50% { transform: translate(18px, 1px); }
-      75% { transform: translate(6px, -4px); }
+      transition: left 2.4s ease-in-out, top 2.4s ease-in-out;
     }
     .v-mon .poke-sprite {
       width: 56px;
       height: 56px;
       margin: 0 auto;
+    }
+    .v-mon.walking .poke-sprite {
+      -webkit-animation: vMonBounce 0.38s ease-in-out infinite;
+      animation: vMonBounce 0.38s ease-in-out infinite;
+    }
+    @-webkit-keyframes vMonBounce {
+      0%, 100% { -webkit-transform: translateY(0px) scaleX(var(--vflip, 1)); }
+      50% { -webkit-transform: translateY(-6px) scaleX(var(--vflip, 1)); }
+    }
+    @keyframes vMonBounce {
+      0%, 100% { transform: translateY(0px) scaleX(var(--vflip, 1)); }
+      50% { transform: translateY(-6px) scaleX(var(--vflip, 1)); }
+    }
+    .xmas-bulb {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      pointer-events: none;
+      -webkit-animation: bulbTwinkle 1.4s ease-in-out infinite;
+      animation: bulbTwinkle 1.4s ease-in-out infinite;
+    }
+    @-webkit-keyframes bulbTwinkle {
+      0%, 100% { opacity: 0.25; -webkit-transform: scale(0.8); }
+      50% { opacity: 1; -webkit-transform: scale(1.35); box-shadow: 0 0 8px currentColor; }
+    }
+    @keyframes bulbTwinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.35); box-shadow: 0 0 8px currentColor; }
     }
     .v-mon-name {
       display: inline-block;
@@ -4701,15 +4715,22 @@
 
         var mapEl = document.getElementById('villageMapBox');
         if (mapEl) {
-          var spots = [
-            [14, 44], [32, 36], [52, 48], [68, 30], [42, 62], [22, 64],
-            [62, 60], [76, 46], [26, 48], [48, 34], [58, 34], [34, 52]
-          ];
           var showList = dex.slice(-12);
-          mapEl.innerHTML = showList.map(function (num, si) {
-            var sp = spots[si % spots.length];
-            var cls = si % 3 === 1 ? 'v-alt1' : (si % 3 === 2 ? 'v-alt2' : '');
-            return '<div class="v-mon ' + cls + '" data-vmon="' + num + '" style="left:' + sp[0] + '%;top:' + sp[1] + '%;">' +
+          var bulbs = [
+            [29.8, 36, '#ffd43b', 0], [28.6, 44, '#ff6b6b', 0.3], [31.5, 45, '#74c0fc', 0.6],
+            [27.5, 51, '#69db7c', 0.2], [30.2, 52, '#ffd43b', 0.8], [32.6, 51, '#ff6b6b', 0.4],
+            [26.5, 57, '#74c0fc', 0.5], [29.4, 58, '#ff8787', 0.1], [32.2, 58, '#ffd43b', 0.7],
+            [11, 14, '#ff6b6b', 0.2], [16, 14, '#ffd43b', 0.7], [21, 14, '#69db7c', 0.4],
+            [43, 17, '#74c0fc', 0.3], [49, 17, '#ffd43b', 0.9], [54, 17, '#ff6b6b', 0.5],
+            [73, 14, '#69db7c', 0.1], [78, 14, '#ffd43b', 0.6], [83, 14, '#74c0fc', 0.8]
+          ];
+          var bulbHtml = bulbs.map(function (b) {
+            return '<span class="xmas-bulb" style="left:' + b[0] + '%;top:' + b[1] + '%;background:' + b[2] + ';color:' + b[2] + ';animation-delay:' + b[3] + 's;-webkit-animation-delay:' + b[3] + 's;"></span>';
+          }).join('');
+          mapEl.innerHTML = bulbHtml + showList.map(function (num, si) {
+            var lx = 10 + ((si * 23 + 7) % 72);
+            var ty = 26 + ((si * 17 + 11) % 48);
+            return '<div class="v-mon" data-vmon="' + num + '" data-vx="' + lx + '" data-vy="' + ty + '" style="left:' + lx + '%;top:' + ty + '%;">' +
               pokeHtml(num) +
               '<span class="v-mon-name">' + getPokeMeta(num).name + '</span>' +
             '</div>';
@@ -4719,6 +4740,38 @@
               openPokemonDetailModal(kid.id, parseInt(el.getAttribute('data-vmon'), 10));
             });
           });
+          if (!window._villageWanderTimer) {
+            window._villageWanderTimer = setInterval(function () {
+              if (currentTab !== 'village') return;
+              var nowTs = Date.now();
+              var mons = document.querySelectorAll('#villageMapBox .v-mon');
+              mons.forEach(function (el) {
+                var nextT = parseInt(el.getAttribute('data-vnext') || '0', 10);
+                if (nowTs < nextT) return;
+                if (Math.random() < 0.35) {
+                  el.classList.remove('walking');
+                  el.setAttribute('data-vnext', String(nowTs + 1200 + Math.floor(Math.random() * 1800)));
+                  return;
+                }
+                var curX = parseFloat(el.getAttribute('data-vx') || '40');
+                var curY = parseFloat(el.getAttribute('data-vy') || '50');
+                var nx = Math.max(6, Math.min(84, curX + (Math.random() * 32 - 16)));
+                var ny = Math.max(22, Math.min(76, curY + (Math.random() * 22 - 11)));
+                var spr = el.querySelector('.poke-sprite');
+                if (spr) {
+                  var flip = nx < curX ? -1 : 1;
+                  spr.style.setProperty('--vflip', String(flip));
+                  spr.style.transform = 'scaleX(' + flip + ')';
+                }
+                el.classList.add('walking');
+                el.setAttribute('data-vx', String(nx));
+                el.setAttribute('data-vy', String(ny));
+                el.setAttribute('data-vnext', String(nowTs + 2200 + Math.floor(Math.random() * 1600)));
+                el.style.left = nx.toFixed(1) + '%';
+                el.style.top = ny.toFixed(1) + '%';
+              });
+            }, 450);
+          }
         }
 
         var logEl = document.getElementById('villageLogList');
