@@ -2949,6 +2949,18 @@
         return parseInt(lsGet(`fam_kid_stickers_${kidId}`, '3'), 10) || 0;
       }
 
+      function getKidBoard(kidId, kidIdx) {
+        var st = getKidStickers(kidId);
+        var filledCount = st % 10 === 0 && st > 0 ? 10 : st % 10;
+        var saved = lsGet(`fam_kid_board_${kidId}`, null);
+        if (Array.isArray(saved) && saved.length === filledCount) {
+          return saved.slice(0, 10);
+        }
+        if (filledCount === 0) return [];
+        var dex = getKidPokedex(kidId, kidIdx || 0);
+        return dex.slice(-filledCount);
+      }
+
       function hasDailySticker(kidId) {
         return lsGet(`fam_daily_sticker_${kidId}`, '') === getLogicalDateKey();
       }
@@ -3036,6 +3048,7 @@
         const idx = Math.max(0, kids.findIndex(k => k.id === kidId));
         const kidName = (kids[idx] && kids[idx].name) ? kids[idx].name : '아이';
         const dex = getKidPokedex(kidId, idx);
+        let board = (cur > 0 && cur % 10 === 0) ? [] : getKidBoard(kidId, idx);
         let lastPicked = getKidPartner(kidId, idx);
         for (let i = 0; i < count; i++) {
           const unowned = [];
@@ -3045,9 +3058,12 @@
           const pool = unowned.length > 0 ? unowned : Array.from({ length: 1025 }, (_, j) => j + 1);
           const pick = pool[Math.floor(Math.random() * pool.length)];
           if (!dex.includes(pick)) dex.push(pick);
+          if (board.length >= 10) board = [];
+          board.push(pick);
           lastPicked = pick;
         }
         lsSet(`fam_kid_pokedex_${kidId}`, dex);
+        lsSet(`fam_kid_board_${kidId}`, board);
         try {
           var rawLogs = lsGet('fam_sticker_logs_' + kidId, '[]');
           var logs = JSON.parse(rawLogs) || [];
@@ -3808,11 +3824,11 @@
           const gotToday = hasDailySticker(k.id);
           const dex = getKidPokedex(k.id, idx);
           const pNum = getKidPartner(k.id, idx);
+          const board = getKidBoard(k.id, idx);
           const filledCount = st % 10 === 0 && st > 0 ? 10 : st % 10;
-          const recentList = dex.slice(-10);
           const slots = Array.from({ length: 10 }, (_, i) => {
             const filled = i < filledCount;
-            const mon = filled ? (recentList[i % Math.max(1, recentList.length)] || pNum) : null;
+            const mon = filled ? (board[i] || dex[dex.length - 1] || pNum) : null;
             return `<div class="sticker-slot ${filled ? 'filled' : ''}">${filled ? pokeHtml(mon) : i + 1}</div>`;
           }).join('');
 
