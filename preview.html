@@ -2658,6 +2658,7 @@
         document.querySelectorAll('.tab-panel').forEach(p => {
           p.classList.toggle('hidden', p.id !== `tab-${tabName}`);
         });
+        if (tabName === 'pokedex') renderPokedexTab();
         renderAll();
       }
       document.querySelectorAll('.tab-pill').forEach(btn => {
