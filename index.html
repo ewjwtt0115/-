@@ -1006,6 +1006,8 @@
       max-width: 440px;
       max-height: 85vh;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
       background: #ffffff;
       border: 3px solid var(--ink);
       border-radius: 18px;
@@ -1085,6 +1087,8 @@
       margin-top: 10px;
       max-height: 360px;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
       padding: 2px;
     }
     .pokedex-cell {
@@ -2222,7 +2226,7 @@
             const numStr = String(n).padStart(3, '0');
             if (query && !name.toLowerCase().includes(query) && !numStr.includes(query) && !String(n).includes(query)) continue;
             items.push(`
-              <button class="poke-pick-item tap ${n === currentP ? 'selected' : ''}" data-pick-num="${n}">
+              <button class="poke-pick-item ${n === currentP ? 'selected' : ''}" style="touch-action:pan-y;" data-pick-num="${n}">
                 ${pokeHtml(n)}
                 <span>${n}. ${name}</span>
               </button>
@@ -2230,7 +2234,7 @@
           }
           grid.innerHTML = items.join('');
           grid.querySelectorAll('[data-pick-num]').forEach(btn => {
-            onTap(btn, () => {
+            btn.addEventListener('click', () => {
               const num = parseInt(btn.dataset.pickNum, 10);
               setKidPartner(kidId, num);
               bd.classList.remove('active');
