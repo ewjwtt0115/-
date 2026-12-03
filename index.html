@@ -47,20 +47,24 @@
       font-family: var(--font-main);
     }
 
-    html, body {
+    html {
       margin: 0;
       padding: 0;
-      background: var(--bg);
+      background-color: #eef6ff;
+      min-height: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      padding-bottom: 88px;
+      background-color: #eef6ff;
       color: var(--ink);
       font-family: var(--font-main);
       font-size: 14px;
       line-height: 1.45;
       min-height: 100%;
       overflow-x: hidden;
-    }
-
-    body {
-      padding-bottom: calc(88px + env(safe-area-inset-bottom));
     }
 
     button, .tap {
@@ -75,7 +79,7 @@
       overflow: hidden;
       background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 62%, var(--sky-bot) 100%);
       border-bottom: 4px solid var(--ink);
-      padding: calc(12px + env(safe-area-inset-top)) 14px 26px;
+      padding: 12px 14px 26px;
     }
 
     /* 픽셀 구름 */
@@ -906,9 +910,11 @@
       right: 0;
       bottom: 0;
       z-index: 30;
-      background: rgba(255, 255, 255, 0.96);
+      background: #ffffff;
       border-top: 3px solid var(--ink);
-      padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
+      padding: 8px 14px;
+      -webkit-transform: translateZ(0);
+      transform: translateZ(0);
     }
 
     .bottom-bar-inner {
@@ -961,10 +967,13 @@
     /* 등원 도우미 오버레이 */
     .morning-overlay {
       position: fixed;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       z-index: 80;
       background: linear-gradient(180deg, #bae6fd 0%, #fef9c3 100%);
-      padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+      padding: 16px 16px 24px;
       overflow-y: auto;
       display: none;
     }
@@ -1076,7 +1085,10 @@
     /* 밤 화면 (22:00 ~ 07:00) */
     .night-overlay {
       position: fixed;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       z-index: 95;
       background: #000000;
       display: none;
@@ -1123,7 +1135,10 @@
     /* 설정 / 수정 모달 */
     .modal-backdrop {
       position: fixed;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       z-index: 90;
       background: rgba(15, 23, 42, 0.55);
       display: none;
