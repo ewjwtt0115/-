@@ -2198,9 +2198,7 @@
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin:6px 0;">
           <div class="chip-row" id="morningKidTabs" style="margin:0;"></div>
           <div style="display:flex;align-items:center;background:#fff8dc;border:2px solid var(--ink);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:800;">
-            <span style="margin-right:6px;">⏰ 등원</span>
-            <input type="time" id="morningStartInput" value="08:00" style="border:1.5px solid var(--ink);border-radius:8px;padding:2px 6px;font-size:14px;font-weight:800;background:#fff;color:var(--ink);" />
-            <span style="margin:0 5px;">~</span>
+            <span style="margin-right:6px;">⏰ 목표 시간</span>
             <input type="time" id="morningEndInput" value="08:50" style="border:1.5px solid var(--ink);border-radius:8px;padding:2px 6px;font-size:14px;font-weight:800;background:#fff;color:var(--ink);" />
           </div>
         </div>
@@ -3655,9 +3653,7 @@
       function renderMorningOverlay() {
         const now = new Date();
         const win = getMorningWindow();
-        const sInp = document.getElementById('morningStartInput');
         const eInp = document.getElementById('morningEndInput');
-        if (sInp && document.activeElement !== sInp) sInp.value = win.startStr;
         if (eInp && document.activeElement !== eInp) eInp.value = win.endStr;
 
         const unlockUntil = parseInt(lsGet('fam_morning_unlock_until', '0'), 10);
@@ -3672,7 +3668,7 @@
         document.getElementById('btnRelaxMode').textContent = relax ? '🌱 늦어도 괜찮아 ON' : '🌱 늦어도 괜찮아 모드';
         document.getElementById('morningSubMsg').textContent = relax
           ? '천천히 해도 괜찮아! 하나씩 같이 해보자 🌱'
-          : '평일 ' + win.startStr + ' ~ ' + win.endStr + ' 등원 준비 시간이에요';
+          : '평일 ' + win.endStr + ' 출발 목표! 등원 준비 시간이에요';
 
         const kids = getConfig().kids;
         if (!activeMorningKid || !kids.some(k => k.id === activeMorningKid)) {
@@ -3743,16 +3739,7 @@
         renderMorningOverlay();
       });
 
-      var mStartEl = document.getElementById('morningStartInput');
       var mEndEl = document.getElementById('morningEndInput');
-      if (mStartEl) {
-        mStartEl.addEventListener('change', function () {
-          if (mStartEl.value) {
-            lsSet('fam_morning_start', mStartEl.value);
-            renderMorningOverlay();
-          }
-        });
-      }
       if (mEndEl) {
         mEndEl.addEventListener('change', function () {
           if (mEndEl.value) {
