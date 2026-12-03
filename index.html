@@ -1203,11 +1203,13 @@
         margin-top: 6px;
       }
       .tab-bar {
-        gap: 6px;
+        gap: 5px;
       }
       .tab-pill {
-        font-size: 12px;
-        padding: 4px 10px;
+        font-size: 11.5px;
+        padding: 4px 8px;
+        margin-right: 5px;
+        white-space: nowrap;
       }
       .header-grid {
         grid-template-columns: calc(50% - 14px) calc(50% - 14px);
@@ -1703,7 +1705,7 @@
       margin-right: 6px;
     }
     body.tab-todos #fullTodoList,
-    body.tab-travel, body.tab-chat, body.tab-morning #fullTravelList {
+    body.tab-travel #fullTravelList {
       display: grid;
       grid-template-columns: 1fr 1fr;
       grid-gap: 10px;
@@ -1713,7 +1715,7 @@
       margin: 12px 0;
     }
     body.tab-todos #fullTodoList .check-item,
-    body.tab-travel, body.tab-chat, body.tab-morning #fullTravelList .check-item {
+    body.tab-travel #fullTravelList .check-item {
       font-size: 17px !important;
       padding: 13px 16px !important;
       border-radius: 14px !important;
