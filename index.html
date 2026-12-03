@@ -4622,7 +4622,7 @@
         var bPool = getFighterPool(bKidId);
         var aNum = aPool[0];
         var bNum = bPool[Math.floor(Math.random() * bPool.length)];
-        var aMaxHp, bMaxHp, aHp, bHp, turn, over, logMsg, lastFx;
+        var aMaxHp, bMaxHp, aHp, bHp, turn, activeSide, over, logMsg, lastFx, usedA, usedB;
 
         function playHitSound(superEff) {
           try {
@@ -4654,8 +4654,11 @@
           aHp = aMaxHp;
           bHp = bMaxHp;
           turn = 1;
+          activeSide = 'A';
           over = false;
           lastFx = null;
+          usedA = {};
+          usedB = {};
           var aM = getPokeMeta(aNum);
           var bM = getPokeMeta(bNum);
           logMsg = '🌿 배틀 필드에 ' + aM.name + '(' + (TYPE_KO[aM.type] || aM.type) + ') & ' + bM.name + '(' + (TYPE_KO[bM.type] || bM.type) + ') 등장!';
@@ -4695,6 +4698,11 @@
             return '<option value="' + n + '"' + (n === bNum ? ' selected' : '') + '>#' + String(n).padStart(3, '0') + ' ' + m.name + ' (' + (TYPE_KO[m.type] || m.type) + ')</option>';
           }).join('');
 
+          var turnBanner = over
+            ? ('🏆 배틀 종료 · ' + turn + '턴')
+            : ('⚡ ' + turn + '턴 · ' + (activeSide === 'A' ? '👉 ' + aWhoName + ' 공격 차례!' : '👉 ' + bWhoName + ' 공격 차례!'));
+          var activeSkills = activeSide === 'A' ? aSkills : bSkills;
+
           mc.innerHTML =
             '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
               '<div style="font-size:17px;font-weight:900;color:#c92a2a;">⚔️ 포켓몬 소환 배틀</div>' +
@@ -4711,12 +4719,16 @@
                 '<select id="batMonB" class="retro-select" style="width:100%;padding:3px 6px;font-size:12px;">' + monOptsB + '</select>' +
               '</div>' +
             '</div>' +
-            '<div style="background:#1c2331;color:#ffd43b;text-align:center;font-size:13px;font-weight:900;padding:5px;border-radius:999px;margin-bottom:8px;">⚡ ' + turn + '턴 진행 중 · ' + aWhoName + ' vs ' + bWhoName + '</div>' +
+            '<div style="background:#1c2331;color:#ffd43b;text-align:center;font-size:13.5px;font-weight:900;padding:6px;border-radius:999px;margin-bottom:8px;">' + turnBanner + '</div>' +
             '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;grid-column-gap:6px;column-gap:6px;margin-bottom:8px;">' +
-              aSkills.map(function (sk, si) {
-                return '<button class="mini-btn" data-bsk="' + si + '"' + (over ? ' disabled style="opacity:0.5;text-align:left;padding:7px 8px;"' : ' style="text-align:left;padding:7px 8px;background:#fffbe6;"') + '>' +
+              activeSkills.map(function (sk, si) {
+                var usedMap = activeSide === 'A' ? usedA : usedB;
+                var isUsed = !!usedMap[si];
+                var btnBg = activeSide === 'A' ? '#fffbe6' : '#e7f5ff';
+                var isDisabled = over || isUsed || (activeSide === 'B' && bKidId === 'wild');
+                return '<button class="mini-btn" data-bsk="' + si + '"' + (isDisabled ? ' disabled style="opacity:0.42;text-align:left;padding:7px 8px;background:#e9ecef;"' : ' style="text-align:left;padding:7px 8px;background:' + btnBg + ';"') + '>' +
                   '<div style="font-size:12.5px;font-weight:900;">' + (si + 1) + '. ' + sk[0] + '</div>' +
-                  '<div style="font-size:11px;color:var(--ink-soft);margin-top:2px;">위력 ' + sk[1] + '</div>' +
+                  '<div style="font-size:11px;color:var(--ink-soft);margin-top:2px;">' + (isUsed ? '✅ 사용함' : ('위력 ' + sk[1])) + '</div>' +
                 '</button>';
               }).join('') +
             '</div>' +
@@ -4783,33 +4795,69 @@
             mc.querySelectorAll('[data-bsk]').forEach(function (btn) {
               btn.addEventListener('click', function () {
                 var si = parseInt(btn.getAttribute('data-bsk'), 10);
-                var sk = aSkills[si];
-                var adv = (TYPE_ADV[aMeta.type] || []).indexOf(bMeta.type) !== -1;
-                var dmg = Math.round((sk[1] + (aSt.atk - bSt.def) * 0.15) * (adv ? 1.45 : 1.0));
-                if (dmg < 10) dmg = 10;
-                bHp = Math.max(0, bHp - dmg);
-                playHitSound(adv);
-                lastFx = { target: 'B', icon: sk[0].split(' ')[0] + '💥', dmgText: (adv ? '🔥 효과가 굉장! -' : '-') + dmg };
-                logMsg = aMeta.name + '의 ' + sk[0] + '! ' + (adv ? '효과가 굉장했다! ' : '') + '(' + dmg + ' 데미지)';
-                if (bHp <= 0) {
-                  over = true;
-                  logMsg = '🎉 승리! ' + aWhoName + '의 ' + aMeta.name + '(이)가 이겼어요!';
-                  speakPraise('와! ' + aWhoName + '의 ' + aMeta.name + ' 승리!');
+                if (activeSide === 'A') {
+                  usedA[si] = true;
+                  var sk = aSkills[si];
+                  var adv = (TYPE_ADV[aMeta.type] || []).indexOf(bMeta.type) !== -1;
+                  var dmg = Math.round((sk[1] + (aSt.atk - bSt.def) * 0.15) * (adv ? 1.45 : 1.0));
+                  if (dmg < 10) dmg = 10;
+                  bHp = Math.max(0, bHp - dmg);
+                  playHitSound(adv);
+                  lastFx = { target: 'B', icon: sk[0].split(' ')[0] + '💥', dmgText: (adv ? '🔥 효과가 굉장! -' : '-') + dmg };
+                  logMsg = aWhoName + '의 ' + aMeta.name + ' → ' + sk[0] + '! ' + (adv ? '효과가 굉장했다! ' : '') + '(' + dmg + ' 데미지)';
+                  if (bHp <= 0) {
+                    over = true;
+                    logMsg = '🎉 승리! ' + aWhoName + '의 ' + aMeta.name + '(이)가 이겼어요!';
+                    speakPraise('와! ' + aWhoName + '의 ' + aMeta.name + ' 승리!');
+                    drawBattle();
+                    return;
+                  }
+                  activeSide = 'B';
                   drawBattle();
-                  return;
+                  if (bKidId === 'wild') {
+                    setTimeout(function () {
+                      if (!window._battleModalOpen || over || activeSide !== 'B') return;
+                      var osk = bSkills[Math.floor(Math.random() * bSkills.length)];
+                      var oAdv = (TYPE_ADV[bMeta.type] || []).indexOf(aMeta.type) !== -1;
+                      var oDmg = Math.round((osk[1] + (bSt.atk - aSt.def) * 0.12) * (oAdv ? 1.35 : 0.95));
+                      if (oDmg < 8) oDmg = 8;
+                      aHp = Math.max(0, aHp - oDmg);
+                      playHitSound(oAdv);
+                      lastFx = { target: 'A', icon: osk[0].split(' ')[0] + '💥', dmgText: (oAdv ? '🔥 효과가 굉장! -' : '-') + oDmg };
+                      logMsg = '야생 ' + bMeta.name + ' → ' + osk[0] + '! (-' + oDmg + ' 데미지)';
+                      if (aHp <= 0) {
+                        over = true;
+                        logMsg = '🏆 야생 ' + bMeta.name + ' 승리! 다시 도전해 볼까요?';
+                      } else {
+                        activeSide = 'A';
+                        turn++;
+                      }
+                      drawBattle();
+                    }, 750);
+                  }
+                } else {
+                  usedB[si] = true;
+                  var bsk = bSkills[si];
+                  var bAdv = (TYPE_ADV[bMeta.type] || []).indexOf(aMeta.type) !== -1;
+                  var bDmg = Math.round((bsk[1] + (bSt.atk - aSt.def) * 0.15) * (bAdv ? 1.45 : 1.0));
+                  if (bDmg < 10) bDmg = 10;
+                  aHp = Math.max(0, aHp - bDmg);
+                  playHitSound(bAdv);
+                  lastFx = { target: 'A', icon: bsk[0].split(' ')[0] + '💥', dmgText: (bAdv ? '🔥 효과가 굉장! -' : '-') + bDmg };
+                  logMsg = bWhoName + '의 ' + bMeta.name + ' → ' + bsk[0] + '! ' + (bAdv ? '효과가 굉장했다! ' : '') + '(' + bDmg + ' 데미지)';
+                  if (aHp <= 0) {
+                    over = true;
+                    logMsg = '🎉 승리! ' + bWhoName + '의 ' + bMeta.name + '(이)가 이겼어요!';
+                    speakPraise('와! ' + bWhoName + '의 ' + bMeta.name + ' 승리!');
+                    drawBattle();
+                    return;
+                  }
+                  activeSide = 'A';
+                  turn++;
+                  if (Object.keys(usedA).length >= aSkills.length) usedA = {};
+                  if (Object.keys(usedB).length >= bSkills.length) usedB = {};
+                  drawBattle();
                 }
-                var osk = bSkills[Math.floor(Math.random() * bSkills.length)];
-                var oAdv = (TYPE_ADV[bMeta.type] || []).indexOf(aMeta.type) !== -1;
-                var oDmg = Math.round((osk[1] + (bSt.atk - aSt.def) * 0.12) * (oAdv ? 1.35 : 0.95));
-                if (oDmg < 8) oDmg = 8;
-                aHp = Math.max(0, aHp - oDmg);
-                logMsg += ' · ' + bMeta.name + '의 ' + osk[0] + '! (-' + oDmg + ')';
-                turn++;
-                if (aHp <= 0) {
-                  over = true;
-                  logMsg = '🏆 ' + bWhoName + '의 ' + bMeta.name + ' 승리! 다시 도전해 볼까요?';
-                }
-                drawBattle();
               });
             });
           }
