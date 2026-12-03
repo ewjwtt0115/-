@@ -1415,13 +1415,13 @@
     }
 
     /* === 아이별 탭 전용: 줄/초록띠/시계/온도 제거 + 풀 그라데이션 + 큰 프로필 카드 === */
-    body.tab-kids, body.tab-stickers, body.tab-todos, body.tab-tidy, body.tab-travel, body.tab-chat {
+    body.tab-kids, body.tab-stickers, body.tab-todos, body.tab-tidy, body.tab-travel, body.tab-chat, body.tab-morning {
       min-height: 100vh;
       background: #e0f2fe;
       background: -webkit-linear-gradient(top, #7dd3fc 0%, #bae6fd 35%, #e0f2fe 70%, #f0f9ff 100%);
       background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 35%, #e0f2fe 70%, #f0f9ff 100%);
     }
-    body.tab-kids, body.tab-stickers, body.tab-todos, body.tab-tidy, body.tab-travel, body.tab-chat .hero-header {
+    body.tab-kids, body.tab-stickers, body.tab-todos, body.tab-tidy, body.tab-travel, body.tab-chat, body.tab-morning .hero-header {
       background: transparent !important;
       border-bottom: none !important;
       padding-bottom: 4px !important;
@@ -1430,10 +1430,10 @@
     body.tab-stickers .pixel-grass, body.tab-stickers .header-grid,
     body.tab-todos .pixel-grass, body.tab-todos .header-grid,
     body.tab-tidy .pixel-grass, body.tab-tidy .header-grid,
-    body.tab-travel, body.tab-chat .pixel-grass, body.tab-travel, body.tab-chat .header-grid {
+    body.tab-travel, body.tab-chat, body.tab-morning .pixel-grass, body.tab-travel, body.tab-chat, body.tab-morning .header-grid {
       display: none !important;
     }
-    body.tab-kids, body.tab-stickers, body.tab-todos, body.tab-tidy, body.tab-travel, body.tab-chat .main-wrap {
+    body.tab-kids, body.tab-stickers, body.tab-todos, body.tab-tidy, body.tab-travel, body.tab-chat, body.tab-morning .main-wrap {
       margin-top: 8px;
     }
     body.tab-kids #kidsDetailGrid .card {
@@ -1504,19 +1504,19 @@
       background: -webkit-linear-gradient(top, #0f172a 0%, #1e293b 65%, #334155 100%);
       background: linear-gradient(180deg, #0f172a 0%, #1e293b 65%, #334155 100%);
     }
-    body.tab-kids.sky-dawn, body.tab-stickers.sky-dawn, body.tab-todos.sky-dawn, body.tab-tidy.sky-dawn, body.tab-travel, body.tab-chat.sky-dawn {
+    body.tab-kids.sky-dawn, body.tab-stickers.sky-dawn, body.tab-todos.sky-dawn, body.tab-tidy.sky-dawn, body.tab-travel, body.tab-chat, body.tab-morning.sky-dawn {
       min-height: 100vh;
       background: #fef08a;
       background: -webkit-linear-gradient(top, #fb7185 0%, #fdba74 38%, #fef3c7 75%, #fffbeb 100%);
       background: linear-gradient(180deg, #fb7185 0%, #fdba74 38%, #fef3c7 75%, #fffbeb 100%);
     }
-    body.tab-kids.sky-sunset, body.tab-stickers.sky-sunset, body.tab-todos.sky-sunset, body.tab-tidy.sky-sunset, body.tab-travel, body.tab-chat.sky-sunset {
+    body.tab-kids.sky-sunset, body.tab-stickers.sky-sunset, body.tab-todos.sky-sunset, body.tab-tidy.sky-sunset, body.tab-travel, body.tab-chat, body.tab-morning.sky-sunset {
       min-height: 100vh;
       background: #fed7aa;
       background: -webkit-linear-gradient(top, #6d28d9 0%, #f43f5e 38%, #fb923c 72%, #ffedd5 100%);
       background: linear-gradient(180deg, #6d28d9 0%, #f43f5e 38%, #fb923c 72%, #ffedd5 100%);
     }
-    body.tab-kids.sky-night, body.tab-stickers.sky-night, body.tab-todos.sky-night, body.tab-tidy.sky-night, body.tab-travel, body.tab-chat.sky-night {
+    body.tab-kids.sky-night, body.tab-stickers.sky-night, body.tab-todos.sky-night, body.tab-tidy.sky-night, body.tab-travel, body.tab-chat, body.tab-morning.sky-night {
       min-height: 100vh;
       background: #1e293b;
       background: -webkit-linear-gradient(top, #0f172a 0%, #1e293b 48%, #334155 82%, #475569 100%);
@@ -1573,7 +1573,7 @@
     body.tab-stickers #subtabSkyBg,
     body.tab-todos #subtabSkyBg,
     body.tab-tidy #subtabSkyBg,
-    body.tab-travel, body.tab-chat #subtabSkyBg {
+    body.tab-travel, body.tab-chat, body.tab-morning #subtabSkyBg {
       display: block;
       background: #e0f2fe;
       background: -webkit-linear-gradient(top, #7dd3fc 0%, #bae6fd 35%, #e0f2fe 70%, #f0f9ff 100%);
@@ -1603,7 +1603,7 @@
     body.tab-stickers .hero-header,
     body.tab-todos .hero-header,
     body.tab-tidy .hero-header,
-    body.tab-travel, body.tab-chat .hero-header,
+    body.tab-travel, body.tab-chat, body.tab-morning .hero-header,
     body.sky-dawn.tab-kids .hero-header,
     body.sky-dawn.tab-stickers .hero-header,
     body.sky-dawn.tab-todos .hero-header,
@@ -1676,7 +1676,7 @@
     /* === 할 일 / 정리 / 여행 탭 화면 꽉 채우기 + 크게크게 === */
     body.tab-todos #tab-todos .card,
     body.tab-tidy #tab-tidy .card,
-    body.tab-travel, body.tab-chat #tab-travel .card {
+    body.tab-travel, body.tab-chat, body.tab-morning #tab-travel .card {
       max-width: none !important;
       width: 100%;
       min-height: 590px;
@@ -1688,12 +1688,12 @@
     }
     body.tab-todos #tab-todos .card-title,
     body.tab-tidy #tab-tidy .card-title,
-    body.tab-travel, body.tab-chat #tab-travel .card-title {
+    body.tab-travel, body.tab-chat, body.tab-morning #tab-travel .card-title {
       font-size: 25px !important;
     }
     body.tab-todos #tab-todos .count-pill,
     body.tab-tidy #tab-tidy .count-pill,
-    body.tab-travel, body.tab-chat #tab-travel .count-pill {
+    body.tab-travel, body.tab-chat, body.tab-morning #tab-travel .count-pill {
       font-size: 16px !important;
       padding: 7px 14px !important;
     }
@@ -1703,7 +1703,7 @@
       margin-right: 6px;
     }
     body.tab-todos #fullTodoList,
-    body.tab-travel, body.tab-chat #fullTravelList {
+    body.tab-travel, body.tab-chat, body.tab-morning #fullTravelList {
       display: grid;
       grid-template-columns: 1fr 1fr;
       grid-gap: 10px;
@@ -1713,7 +1713,7 @@
       margin: 12px 0;
     }
     body.tab-todos #fullTodoList .check-item,
-    body.tab-travel, body.tab-chat #fullTravelList .check-item {
+    body.tab-travel, body.tab-chat, body.tab-morning #fullTravelList .check-item {
       font-size: 17px !important;
       padding: 13px 16px !important;
       border-radius: 14px !important;
@@ -1722,12 +1722,12 @@
     body.tab-todos #tab-todos .add-row .retro-input,
     body.tab-todos #tab-todos .add-row .retro-select,
     body.tab-todos #tab-todos .add-row .primary-btn,
-    body.tab-travel, body.tab-chat #tab-travel .add-row .retro-input,
-    body.tab-travel, body.tab-chat #tab-travel .add-row .primary-btn {
+    body.tab-travel, body.tab-chat, body.tab-morning #tab-travel .add-row .retro-input,
+    body.tab-travel, body.tab-chat, body.tab-morning #tab-travel .add-row .primary-btn {
       font-size: 17px !important;
       padding: 12px 16px !important;
     }
-    body.tab-travel, body.tab-chat #tab-travel .progress-bg {
+    body.tab-travel, body.tab-chat, body.tab-morning #tab-travel .progress-bg {
       height: 16px !important;
       margin: 8px 0 4px !important;
     }
@@ -1813,18 +1813,18 @@
       height: 36px;
       display: block;
     }
-    body.tab-chat #chatQuickReplies .filter-chip {
+    body.tab-chat, body.tab-morning #chatQuickReplies .filter-chip {
       font-size: 16px !important;
       padding: 8px 14px !important;
       margin-right: 6px;
     }
-    body.tab-chat #chatSenderChips .filter-chip {
+    body.tab-chat, body.tab-morning #chatSenderChips .filter-chip {
       font-size: 15px !important;
       padding: 6px 13px !important;
       margin-left: 6px;
     }
-    body.tab-chat #tab-chat .add-row .retro-input,
-    body.tab-chat #tab-chat .add-row .primary-btn {
+    body.tab-chat, body.tab-morning #tab-chat .add-row .retro-input,
+    body.tab-chat, body.tab-morning #tab-chat .add-row .primary-btn {
       font-size: 17px !important;
       padding: 12px 18px !important;
     }
@@ -1832,6 +1832,26 @@
       background: #fecaca !important;
       border-color: #dc2626 !important;
       color: #991b1b !important;
+    }
+
+    /* === 등원 탭 스타일 === */
+    body.tab-morning #morningKidTabs .filter-chip {
+      font-size: 17px !important;
+      padding: 8px 18px !important;
+      margin: 0 5px;
+    }
+    body.tab-morning .mission-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-gap: 12px;
+      gap: 12px;
+      flex: 1;
+      align-content: stretch;
+    }
+    body.tab-morning .mission-btn {
+      font-size: 20px !important;
+      padding: 18px 16px !important;
+      border-radius: 16px !important;
     }
   </style>
 
@@ -1881,6 +1901,7 @@
         <button class="tab-pill" data-tab="tidy">⏰ 정리</button>
         <button class="tab-pill" data-tab="travel">🧳 여행</button>
         <button class="tab-pill" data-tab="chat">💬 가족 톡</button>
+        <button class="tab-pill" data-tab="morning">🐣 등원</button>
       </nav>
 
       <div class="header-grid">
@@ -1889,7 +1910,6 @@
           <div class="clock-top-row">
             <span class="family-badge" id="familyBadge">🏡 서울 송파 · 우리 가족</span>
             <div class="header-actions">
-              <button class="mini-btn" id="btnPreviewMorning" title="등원 도우미 미리보기">🐣 등원</button>
               <button class="mini-btn" id="btnPreviewNight" title="밤 화면 미리보기">🌙 밤</button>
               <button class="mini-btn" id="btnOpenSettings" title="가족 정보 설정">⚙️ 설정</button>
             </div>
@@ -2060,6 +2080,38 @@
         </div>
       </div>
     </section>
+
+    <!-- 8. 등원 탭 -->
+    <section id="tab-morning" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">🐣 등원 준비 대작전!</div>
+            <div style="font-size:15px;color:var(--ink-soft);font-weight:700;margin-top:2px;" id="morningSubMsg">평일 08:00 ~ 08:50 미션 시간이에요</div>
+          </div>
+          <div style="display:flex;align-items:center;">
+            <button class="mini-btn" id="btnRelaxMode" style="font-size:16px;padding:10px 16px;">🌱 늦어도 괜찮아 모드</button>
+            <button class="hold-unlock-btn" id="btnHoldUnlock" style="display:none;">
+              <span class="hold-fill" id="holdFill"></span>
+              <span style="position:relative;z-index:1;" id="holdLabel"></span>
+            </button>
+          </div>
+        </div>
+        <div class="chip-row" id="morningKidTabs" style="justify-content:center;margin:8px 0;"></div>
+        <div class="track-wrap" style="margin:6px 0 12px;">
+          <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:800;margin-bottom:6px;">
+            <span id="morningProgressTitle">같이 하자! 준비율 0%</span>
+            <span id="morningTimeLeft">남은 시간 --:--</span>
+          </div>
+          <div class="track-bar">
+            <div class="track-fill" id="morningTrackFill" style="width:0%"></div>
+            <div class="track-chick" id="morningChick" style="left:4%">🐣</div>
+            <div class="track-school">🏫</div>
+          </div>
+        </div>
+        <div class="mission-grid" id="morningMissionGrid"></div>
+      </div>
+    </section>
   </main>
 
   <!-- 맨 아래 한 줄 소식 + 배경음악 버튼 -->
@@ -2075,41 +2127,7 @@
   </footer>
 
   <!-- 등원 도우미 오버레이 -->
-  <div class="morning-overlay" id="morningOverlay">
-    <div class="morning-inner">
-      <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-        <div>
-          <div style="font-size:18px;font-weight:800;">🐣 등원 준비 대작전!</div>
-          <div style="font-size:12px;color:var(--ink-soft);" id="morningSubMsg">평일 08:00 ~ 08:50 미션 시간이에요</div>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <button class="mini-btn" id="btnRelaxMode">🌱 늦어도 괜찮아 모드</button>
-          <button class="hold-unlock-btn" id="btnHoldUnlock">
-            <span class="hold-fill" id="holdFill"></span>
-            <span style="position:relative;z-index:1;" id="holdLabel">출발까지 (3초 꾹 눌러 해제)</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="chip-row" id="morningKidTabs" style="justify-content:center;"></div>
-
-      <div class="track-wrap">
-        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;">
-          <span id="morningProgressTitle">같이 하자! 준비율 0%</span>
-          <span id="morningTimeLeft">남은 시간 --:--</span>
-        </div>
-        <div class="track-bar">
-          <div class="track-fill" id="morningTrackFill" style="width:0%"></div>
-          <div class="track-chick" id="morningChick" style="left:4%">🐣</div>
-          <div class="track-school">🏫</div>
-        </div>
-      </div>
-
-      <div class="mission-grid" id="morningMissionGrid"></div>
-    </div>
-  </div>
-
-  <!-- 밤 화면 오버레이 (22:00 ~ 07:00) -->
+    <!-- 밤 화면 오버레이 (22:00 ~ 07:00) -->
   <div class="night-overlay" id="nightOverlay">
     <div class="night-clock-wrap" id="nightClockWrap">
       <div class="night-clock" id="nightClock">22:00</div>
@@ -3430,7 +3448,7 @@
         const unlockUntil = parseInt(lsGet('fam_morning_unlock_until', '0'), 10);
         const isUnlocked = Date.now() < unlockUntil;
         const shouldShow = previewMorning || (isWeekdayMorningTime(now) && !isUnlocked);
-        const overlay = document.getElementById('morningOverlay');
+        const overlay = document.getElementById('morningOverlay') || document.getElementById('tab-morning');
         overlay.classList.toggle('active', shouldShow);
         if (!shouldShow) return;
 
@@ -3538,7 +3556,7 @@
         btnHold.addEventListener(ev, cancelHold);
       });
 
-      onTap(document.getElementById('btnPreviewMorning'), () => {
+      if (document.getElementById('btnPreviewMorning')) onTap(document.getElementById('btnPreviewMorning'), () => {
         previewMorning = !previewMorning;
         renderMorningOverlay();
       });
@@ -3858,6 +3876,8 @@
           renderTravelSection('fullTravelList', 'fullTravelCount', 'fullTravelBar');
         } else if (currentTab === 'chat') {
           renderFamilyChat();
+        } else if (currentTab === 'morning') {
+          renderMorningOverlay();
         }
       }
 
