@@ -380,13 +380,19 @@
         margin-top: 22px;
       }
       .header-grid {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: calc(50% - 14px) calc(50% - 14px);
+        justify-content: space-between;
+        grid-column-gap: 28px;
+        grid-row-gap: 22px;
         column-gap: 28px;
         row-gap: 22px;
         align-items: stretch;
       }
       .dash-grid {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: calc(50% - 14px) calc(50% - 14px);
+        justify-content: space-between;
+        grid-column-gap: 28px;
+        grid-row-gap: 22px;
         column-gap: 28px;
         row-gap: 22px;
         align-items: start;
