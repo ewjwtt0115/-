@@ -1892,6 +1892,20 @@
     body.tab-morning #tab-morning .mission-icon {
       font-size: 28px !important;
     }
+
+    body.tab-chat #tab-chat .card {
+      max-width: none !important;
+      width: 100%;
+      min-height: 590px;
+      padding: 24px 28px;
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    body.tab-chat #tab-chat .card-title {
+      font-size: 25px !important;
+    }
   </style>
 
 
@@ -3789,7 +3803,7 @@
       }
       function renderFamilyChat() {
         const cfg = getConfig();
-        const members = [...cfg.kids.map(k => k.name), ...cfg.parents];
+        const members = cfg.kids.map(function (k) { return k.name; }).concat(cfg.parents || []);
         if (members.indexOf(chatSender) === -1 && members.length) chatSender = members[0];
         const chipsEl = document.getElementById('chatSenderChips');
         if (chipsEl) {
