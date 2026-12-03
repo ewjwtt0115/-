@@ -1113,9 +1113,12 @@
       background: #e2e8f0;
     }
     .pokedex-cell .poke-sprite {
-      width: 52px;
-      height: 52px;
-      border-radius: 9px;
+      width: 84px;
+      height: 84px;
+      border-radius: 12px;
+    }
+    .poke-pick-item .poke-sprite {
+      zoom: 1.55;
     }
     .pokedex-cell.locked .poke-sprite {
       filter: brightness(0) contrast(0.85);
@@ -4792,9 +4795,9 @@
                 '<div style="padding:4px 0;display:flex;justify-content:space-between;"><span style="color:var(--ink-soft);">부화 알</span><b>' + (mt.rarity === 2 ? '전설(10장)' : (mt.rarity === 1 ? '희귀(5장)' : '일반(3장)')) + '</b></div>' +
                 '<div style="margin-top:8px;padding-top:8px;border-top:1.5px dashed #dee2e6;font-size:12px;color:var(--ink-soft);line-height:1.45;">마을에서 같이 지내며 배틀에 출전할 수 있는 소중한 친구예요!</div>' +
               '</div>' +
-              '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.08) 70%);border-radius:12px;padding:8px;">' +
-                pokeHtml(num, 'poke-avatar lg') +
-                '<div style="margin-top:8px;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,0.35);color:#fff;font-size:11.5px;font-weight:800;">' + typeKo + ' 타입</div>' +
+              '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.08) 70%);border-radius:12px;padding:12px;">' +
+                '<div class="bat-poke-free" style="zoom:1.85;">' + pokeHtml(num, 'poke-avatar lg') + '</div>' +
+                '<div style="margin-top:10px;padding:4px 12px;border-radius:999px;background:rgba(0,0,0,0.35);color:#fff;font-size:12.5px;font-weight:800;">' + typeKo + ' 타입</div>' +
               '</div>' +
               '<div style="background:#2b303a;color:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:10px;">' +
                 '<div style="font-size:12px;font-weight:900;color:#ffd43b;margin-bottom:6px;">⚔️ 보유 스킬 & 개체값</div>' +
