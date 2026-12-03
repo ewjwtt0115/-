@@ -1624,7 +1624,64 @@
       border-bottom: none !important;
       padding-bottom: 4px !important;
     }
+
+    /* === 스티커 탭 크게크게 + 구형 브라우저 호환 === */
+    body.tab-stickers #stickersTabGrid .card {
+      min-height: 440px;
+      padding: 20px 22px;
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    body.tab-stickers #stickersTabGrid .poke-avatar.lg {
+      width: 84px !important;
+      height: 84px !important;
+      border-radius: 18px !important;
+    }
+    body.tab-stickers #stickersTabGrid .poke-avatar.lg img {
+      width: 72px !important;
+      height: 72px !important;
+    }
+    body.tab-stickers #stickersTabGrid .card-title > div > div:first-child {
+      font-size: 24px !important;
+      line-height: 1.2 !important;
+    }
+    body.tab-stickers #stickersTabGrid .card-title > div > div:last-child {
+      font-size: 15px !important;
+      margin-top: 2px !important;
+    }
+    body.tab-stickers #stickersTabGrid .count-pill {
+      font-size: 15px !important;
+      padding: 6px 12px !important;
+    }
+    body.tab-stickers #stickersTabGrid .sticker-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-gap: 10px;
+      gap: 10px;
+      margin: 10px 0;
+    }
+    body.tab-stickers #stickersTabGrid .sticker-slot {
+      height: 84px;
+      border-radius: 14px;
+      font-size: 28px;
+    }
+    body.tab-stickers #stickersTabGrid .primary-btn,
+    body.tab-stickers #stickersTabGrid .mini-btn {
+      padding: 13px 14px !important;
+      font-size: 15px !important;
+      flex: 1;
+    }
+    body.tab-stickers #stickersTabGrid .mini-btn {
+      margin-left: 8px;
+    }
+    body.tab-stickers #stickersTabGrid details summary {
+      font-size: 15px !important;
+      padding: 6px 0;
+    }
   </style>
+
 
 
 
