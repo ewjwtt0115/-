@@ -368,18 +368,26 @@
         font-size: 15.5px;
         line-height: 1.55;
       }
+      .header-inner,
       .main-wrap {
         max-width: 1200px;
         padding: 0 22px;
       }
+      .main-wrap {
+        margin-top: 22px;
+      }
       .header-grid {
-        grid-template-columns: 1fr 1.08fr;
-        gap: 18px;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+        align-items: stretch;
       }
       .dash-grid {
-        grid-template-columns: 1.15fr 1fr;
-        gap: 20px;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
         align-items: start;
+      }
+      .col-stack {
+        gap: 22px;
       }
       .dot-clock {
         font-size: 54px;
