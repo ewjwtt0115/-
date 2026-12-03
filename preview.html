@@ -1409,7 +1409,62 @@
     .morning-inner > * + * {
       margin-top: 12px;
     }
+
+    /* === 아이별 탭 전용: 줄/초록띠/시계/온도 제거 + 풀 그라데이션 + 큰 프로필 카드 === */
+    body.tab-kids {
+      background: #e0f2fe;
+      background: -webkit-linear-gradient(top, #7dd3fc 0%, #bae6fd 35%, #e0f2fe 70%, #f0f9ff 100%);
+      background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 35%, #e0f2fe 70%, #f0f9ff 100%);
+    }
+    body.tab-kids .hero-header {
+      background: transparent !important;
+      border-bottom: none !important;
+      padding-bottom: 4px !important;
+    }
+    body.tab-kids .pixel-grass,
+    body.tab-kids .header-grid {
+      display: none !important;
+    }
+    body.tab-kids .main-wrap {
+      margin-top: 8px;
+    }
+    body.tab-kids #kidsDetailGrid .kid-card {
+      min-height: 400px;
+      padding: 22px 24px;
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    body.tab-kids #kidsDetailGrid .kid-avatar {
+      width: 96px !important;
+      height: 96px !important;
+      border-radius: 22px;
+    }
+    body.tab-kids #kidsDetailGrid .kid-name-wrap {
+      font-size: 22px;
+    }
+    body.tab-kids #kidsDetailGrid .kid-name-wrap > div > div:last-child {
+      font-size: 14px !important;
+      margin-top: 3px;
+    }
+    body.tab-kids #kidsDetailGrid .lv-badge {
+      font-size: 14px;
+      padding: 5px 12px;
+    }
+    body.tab-kids #kidsDetailGrid .kid-stats,
+    body.tab-kids #kidsDetailGrid .check-list,
+    body.tab-kids #kidsDetailGrid > .kid-card > div:nth-child(2) {
+      font-size: 16px !important;
+      line-height: 1.9 !important;
+    }
+    body.tab-kids #kidsDetailGrid .kid-card .primary-btn,
+    body.tab-kids #kidsDetailGrid .kid-card .mini-btn {
+      padding: 12px 16px;
+      font-size: 15px;
+    }
   </style>
+
 
 </head>
 <body>
@@ -2306,6 +2361,7 @@
       function switchTab(tabName) {
         currentTab = tabName;
         sessionStorage.setItem('fam_active_tab', tabName);
+        document.body.className = 'tab-' + tabName;
         document.querySelectorAll('.tab-pill').forEach(b => {
           b.classList.toggle('active', b.dataset.tab === tabName);
         });
