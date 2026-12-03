@@ -3749,6 +3749,12 @@
         const wasDeparted = lsGet('fam_morning_departed_date', '') === logicalToday;
         lsSet('fam_morning_departed_date', wasDeparted ? '' : logicalToday);
         if (!wasDeparted) {
+          var allKids = getConfig().kids || [];
+          for (var ki = 0; ki < allKids.length; ki++) {
+            for (var mi = 0; mi < MISSIONS.length; mi++) {
+              lsSet('fam_morning_done_' + allKids[ki].id + '_' + MISSIONS[mi].id, '');
+            }
+          }
           speakPraise('와! 오늘도 등원 준비 끝! 잘 다녀와요!');
         }
         renderMorningOverlay();
