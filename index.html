@@ -4079,11 +4079,19 @@
         if (audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume();
         var track = BGM_TRACKS[bgmCurIdx];
         var step = 0;
+        var verse = 1;
 
         function nextNote() {
           if (!bgmPlaying || !audioCtx) return;
           if (step >= track.notes.length) {
+            if (verse < 2) {
+              verse++;
+              step = 0;
+              bgmStepTimer = setTimeout(nextNote, 450);
+              return;
+            }
             if (bgmRepeatOne) {
+              verse = 1;
               step = 0;
             } else {
               var nextIdx = bgmCurIdx;
@@ -5228,10 +5236,10 @@
           grid.innerHTML = BEDTIME_MISSIONS.map(function (m) {
             var isDone = lsGet('fam_bedtime_' + activeBedtimeKid + '_' + m.id, '') === logicalToday;
             if (isDone) doneCount++;
-            return '<button class="mission-btn ' + (isDone ? 'done' : '') + '" data-bmid="' + m.id + '">' +
+            return '<button class="mission-btn ' + (isDone ? 'done' : '') + '" data-bmid="' + m.id + '" style="' + (isDone ? 'background:#dcfce7 !important;border-color:#16a34a !important;box-shadow:0 4px 0 #15803d !important;color:#14532d !important;' : '') + '">' +
               '<span class="mission-icon">' + m.icon + '</span>' +
               '<span style="flex:1;text-align:left;">' + m.label + '</span>' +
-              (isDone ? '<span style="font-size:20px;font-weight:900;padding:4px 14px;border-radius:999px;border:2px solid #15803d;background:#bbf7d0;color:#14532d;">완료!</span>' : '') +
+              (isDone ? '<span style="font-size:20px;font-weight:900;padding:4px 14px;border-radius:999px;border:2px solid #15803d;background:#86efac;color:#14532d;">완료!</span>' : '') +
             '</button>';
           }).join('');
           grid.querySelectorAll('[data-bmid]').forEach(function (btn) {
