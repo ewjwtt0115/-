@@ -2606,6 +2606,28 @@
       refreshCommanderReport();
     }
 
+    const PRESENCE_KEY = 'mil_presence_v1';
+    function getPresence() {
+      try {
+        const raw = localStorage.getItem(PRESENCE_KEY);
+        return raw ? JSON.parse(raw) : { visits: 1, lastSeenText: new Date().toLocaleTimeString('ko-KR') };
+      } catch (e) {
+        return { visits: 1, lastSeenText: new Date().toLocaleTimeString('ko-KR') };
+      }
+    }
+    (function trackPresence() {
+      const cur = getPresence();
+      cur.visits = (cur.visits || 0) + 1;
+      cur.lastSeenText = new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      cur.online = true;
+      localStorage.setItem(PRESENCE_KEY, JSON.stringify(cur));
+      setInterval(() => {
+        const now = getPresence();
+        now.lastSeenText = new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        localStorage.setItem(PRESENCE_KEY, JSON.stringify(now));
+      }, 30000);
+    })();
+
     function refreshCommanderReport() {
       const p = loadUserProfile();
       const a = getAnalytics();
@@ -2628,28 +2650,6 @@
           '• 부대 전체(예시): 🟢 197명 접속 / ⚪ 3명 미접속 (2소대 2명, 3소대 1명)';
       }
     }
-
-    const PRESENCE_KEY = 'mil_presence_v1';
-    function getPresence() {
-      try {
-        const raw = localStorage.getItem(PRESENCE_KEY);
-        return raw ? JSON.parse(raw) : { visits: 1, lastSeenText: new Date().toLocaleTimeString('ko-KR') };
-      } catch (e) {
-        return { visits: 1, lastSeenText: new Date().toLocaleTimeString('ko-KR') };
-      }
-    }
-    (function trackPresence() {
-      const cur = getPresence();
-      cur.visits = (cur.visits || 0) + 1;
-      cur.lastSeenText = new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      cur.online = true;
-      localStorage.setItem(PRESENCE_KEY, JSON.stringify(cur));
-      setInterval(() => {
-        const now = getPresence();
-        now.lastSeenText = new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        localStorage.setItem(PRESENCE_KEY, JSON.stringify(now));
-      }, 30000);
-    })();
 
     function exportCommanderCsv() {
       const p = loadUserProfile();
