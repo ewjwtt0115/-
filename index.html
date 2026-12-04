@@ -4446,7 +4446,7 @@
           sky = 'sky-night';
         }
         window.__currentSkyClass = sky;
-        document.body.className = 'tab-' + currentTab + ' ' + sky;
+        document.body.className = 'tab-' + currentTab + ' ' + sky + (window.__lockedGrandRoom ? ' grand-room' : '');
       }
       // === 탭 전환 ===
       let currentTab = sessionStorage.getItem('fam_active_tab') || 'dashboard';
@@ -4455,7 +4455,7 @@
       function switchTab(tabName) {
         currentTab = tabName;
         sessionStorage.setItem('fam_active_tab', tabName);
-        document.body.className = 'tab-' + tabName + ' ' + (window.__currentSkyClass || 'sky-day');
+        document.body.className = 'tab-' + tabName + ' ' + (window.__currentSkyClass || 'sky-day') + (window.__lockedGrandRoom ? ' grand-room' : '');
         document.querySelectorAll('.tab-pill').forEach(b => {
           b.classList.toggle('active', b.dataset.tab === tabName);
         });
@@ -5522,10 +5522,13 @@
         urlRoomParam = new URLSearchParams(window.location.search).get('room') || '';
       } catch (e) {}
       var lockedGrandRoom = (urlRoomParam === 'daejeon' || urlRoomParam === 'anyang') ? urlRoomParam : '';
+      window.__lockedGrandRoom = lockedGrandRoom;
       var activeChatRoom = lockedGrandRoom || lsGet('fam_chat_room', 'home') || 'home';
       if (['home', 'daejeon', 'anyang'].indexOf(activeChatRoom) === -1) activeChatRoom = 'home';
       if (lockedGrandRoom) {
+        currentTab = 'chat';
         document.body.classList.add('grand-room');
+        switchTab('chat');
       }
 
       function getChatRoomStorageKey() {
