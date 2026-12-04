@@ -668,6 +668,279 @@
         font-size: 17px;
       }
     }
+
+    /* Call of Duty 스타일 AR 전술 HUD */
+    .ar-stage {
+      position: relative;
+      width: 100%;
+      height: 430px;
+      border-radius: 16px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(28, 62, 38, 0.45), rgba(8, 14, 10, 0.92)),
+        repeating-linear-gradient(0deg, rgba(80, 220, 120, 0.04) 0px, rgba(80, 220, 120, 0.04) 1px, transparent 1px, transparent 28px),
+        repeating-linear-gradient(90deg, rgba(80, 220, 120, 0.04) 0px, rgba(80, 220, 120, 0.04) 1px, transparent 1px, transparent 28px);
+      border: 2px solid #598a49;
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.75);
+      user-select: none;
+      touch-action: manipulation;
+      cursor: crosshair;
+    }
+
+    .ar-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+      filter: contrast(1.08) saturate(0.85);
+    }
+
+    .ar-scanlines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 3px, rgba(0, 255, 110, 0.04) 4px);
+    }
+
+    .ar-hud-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .ar-radar {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: rgba(8, 22, 14, 0.78);
+      border: 2px solid rgba(116, 240, 152, 0.7);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 14px rgba(80, 220, 120, 0.28);
+    }
+
+    .ar-radar-sweep {
+      position: absolute;
+      inset: 0;
+      background: conic-gradient(from 0deg, rgba(90, 255, 140, 0.42) 0deg, rgba(90, 255, 140, 0) 75deg);
+      animation: radarSpin 2.4s linear infinite;
+    }
+
+    @keyframes radarSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .ar-radar-dot {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ff4d4d;
+      box-shadow: 0 0 6px #ff4d4d;
+    }
+
+    .ar-score-hud {
+      background: rgba(10, 18, 12, 0.8);
+      border: 1.5px solid rgba(240, 195, 80, 0.65);
+      border-radius: 10px;
+      padding: 7px 12px;
+      color: #e9f5e6;
+      text-align: right;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .ar-score-big {
+      font-size: 19px;
+      font-weight: 900;
+      color: #f6c954;
+      line-height: 1.15;
+    }
+
+    .ar-crosshair {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 56px;
+      height: 56px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0.75;
+    }
+
+    .ar-crosshair::before,
+    .ar-crosshair::after {
+      content: '';
+      position: absolute;
+      background: rgba(116, 255, 160, 0.85);
+    }
+
+    .ar-crosshair::before {
+      left: 50%;
+      top: 0;
+      width: 2px;
+      height: 100%;
+      transform: translateX(-50%);
+    }
+
+    .ar-crosshair::after {
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      transform: translateY(-50%);
+    }
+
+    .ar-target {
+      position: absolute;
+      z-index: 5;
+      transform: translate(-50%, -50%);
+      background: rgba(16, 24, 18, 0.84);
+      border: 2px solid #ff5252;
+      border-radius: 12px;
+      padding: 7px 11px;
+      color: #fff;
+      text-align: center;
+      cursor: crosshair;
+      box-shadow: 0 0 18px rgba(255, 68, 68, 0.45);
+      transition: transform 0.1s ease;
+    }
+
+    .ar-target.supply {
+      border-color: #f6c954;
+      box-shadow: 0 0 18px rgba(246, 201, 84, 0.45);
+    }
+
+    .ar-target:active {
+      transform: translate(-50%, -50%) scale(0.88);
+    }
+
+    .ar-target-icon {
+      font-size: 26px;
+      line-height: 1.1;
+    }
+
+    .ar-target-label {
+      font-size: 11px;
+      font-weight: 900;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .ar-hitmarker {
+      position: absolute;
+      z-index: 6;
+      pointer-events: none;
+      color: #ffea61;
+      font-size: 15px;
+      font-weight: 900;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+      transform: translate(-50%, -50%);
+      animation: hitPop 0.55s ease-out forwards;
+    }
+
+    @keyframes hitPop {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.9); }
+      100% { opacity: 0; transform: translate(-50%, -95%) scale(1.15); }
+    }
+
+    .ar-hud-bottom {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      z-index: 6;
+      flex-wrap: wrap;
+    }
+
+    .ar-weapon-box {
+      background: rgba(10, 18, 12, 0.84);
+      border: 1px solid rgba(116, 240, 152, 0.45);
+      border-radius: 10px;
+      padding: 6px 12px;
+      color: #a7f3be;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .ar-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ar-compass {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(10, 18, 12, 0.78);
+      border: 1px solid rgba(116, 240, 152, 0.45);
+      border-radius: 999px;
+      padding: 4px 14px;
+      color: #a7f3be;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .ar-killfeed {
+      position: absolute;
+      top: 66px;
+      right: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: flex-end;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .ar-kill-item {
+      background: rgba(12, 18, 14, 0.82);
+      border-right: 3px solid #f6c954;
+      color: #f4f7ef;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .ar-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .ar-btn-cam {
+      background: #c88a1e;
+      color: #fff;
+    }
+
+    .ar-btn-sim {
+      background: #2c7a43;
+      color: #fff;
+    }
   </style>
 </head>
 <body>
@@ -705,6 +978,7 @@
       <button class="tab-btn active" data-tab="home">🏠 대시보드</button>
       <button class="tab-btn" data-tab="news">📰 안보 뉴스 · 인지전</button>
       <button class="tab-btn" data-tab="quiz">⚔️ 퀴즈 배틀</button>
+      <button class="tab-btn" data-tab="ar">🎯 AR 전술 작전</button>
       <button class="tab-btn" data-tab="dex">📖 호국·장비 도감</button>
       <button class="tab-btn" data-tab="talk">💬 소대 톡</button>
     </nav>
@@ -844,6 +1118,46 @@
             <button class="quiz-opt" onclick="answerQuiz(3)">④ 대외 고립주의와 동맹 전면 폐기</button>
           </div>
           <div class="quiz-feedback" id="quizFeedback"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-2. AR 전술 작전 (CoD/배틀 스타일 · 카메라 미사용 보안 모드) -->
+    <section id="tab-ar" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">🎯 전술 시뮬레이션 작전 · 인지전 위협 요격</div>
+          <span class="badge badge-gold">군 보안 준수 · 카메라 미사용 가상 HUD</span>
+        </div>
+
+        <div class="ar-stage" id="arStage">
+          <div class="ar-scanlines"></div>
+
+          <div class="ar-compass">NW · 315° ··· N · 000° ··· NE · 045°</div>
+
+          <div class="ar-hud-top">
+            <div class="ar-radar">
+              <div class="ar-radar-sweep"></div>
+              <div class="ar-radar-dot" style="top:24%; left:62%;"></div>
+              <div class="ar-radar-dot" style="top:65%; left:30%;"></div>
+              <div class="ar-radar-dot" style="top:42%; left:72%; background:#f6c954; box-shadow:0 0 6px #f6c954;"></div>
+            </div>
+            <div class="ar-score-hud">
+              <div>SCORE <span class="ar-score-big" id="arScore">0</span></div>
+              <div id="arStreak">연속 요격: 0 · 남은 시간: 30s</div>
+            </div>
+          </div>
+
+          <div class="ar-killfeed" id="arKillfeed"></div>
+          <div class="ar-crosshair"></div>
+          <div id="arTargetsLayer"></div>
+
+          <div class="ar-hud-bottom">
+            <div class="ar-weapon-box" id="arStatusText">MODE: TACTICAL SIM (NO-CAM) · 작전 대기 중</div>
+            <div class="ar-controls">
+              <button class="ar-btn ar-btn-sim" onclick="startArMission()">🎯 전술 작전 출격 (30초)</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1008,6 +1322,112 @@
     }
     tickClock();
     setInterval(tickClock, 15000);
+
+    // CoD/배틀 스타일 전술 시뮬레이션 작전 (카메라 미사용 군 보안 모드)
+    let arScore = 0;
+    let arStreak = 0;
+    let arTimeLeft = 30;
+    let arTimer = null;
+    let arSpawner = null;
+
+    const AR_ENEMIES = [
+      { icon: '🛸', label: '가짜뉴스 드론', xp: 100, supply: false },
+      { icon: '👾', label: '딥페이크 교란기', xp: 120, supply: false },
+      { icon: '💣', label: '사이버 심리전', xp: 150, supply: false },
+      { icon: '📦', label: '호국영웅 보급', xp: 200, supply: true }
+    ];
+
+    function playShotBeep(isSupply) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = isSupply ? 'triangle' : 'square';
+        osc.frequency.setValueAtTime(isSupply ? 660 : 220, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(isSupply ? 990 : 75, ctx.currentTime + 0.09);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.1);
+      } catch (e) {}
+    }
+
+    function startArMission() {
+      clearInterval(arTimer);
+      clearInterval(arSpawner);
+      arScore = 0;
+      arStreak = 0;
+      arTimeLeft = 30;
+      document.getElementById('arTargetsLayer').innerHTML = '';
+      document.getElementById('arKillfeed').innerHTML = '';
+      document.getElementById('arScore').textContent = '0';
+
+      const status = document.getElementById('arStatusText');
+      status.textContent = 'MODE: TACTICAL SIM (NO-CAM) · 표적 터치 요격!';
+
+      spawnArTarget();
+      spawnArTarget();
+
+      arSpawner = setInterval(() => {
+        if (document.getElementById('arTargetsLayer').children.length < 4) {
+          spawnArTarget();
+        }
+      }, 1050);
+
+      arTimer = setInterval(() => {
+        arTimeLeft -= 1;
+        document.getElementById('arStreak').textContent = '연속 요격: ' + arStreak + ' · 남은 시간: ' + arTimeLeft + 's';
+        if (arTimeLeft <= 0) {
+          clearInterval(arTimer);
+          clearInterval(arSpawner);
+          document.getElementById('arTargetsLayer').innerHTML = '';
+          status.textContent = 'MISSION COMPLETE! 최종 점수 ' + arScore + '점 (경험치 반영됨)';
+        }
+      }, 1000);
+    }
+
+    function spawnArTarget() {
+      const layer = document.getElementById('arTargetsLayer');
+      const item = AR_ENEMIES[Math.floor(Math.random() * AR_ENEMIES.length)];
+      const el = document.createElement('div');
+      el.className = 'ar-target' + (item.supply ? ' supply' : '');
+      const x = 16 + Math.random() * 68;
+      const y = 26 + Math.random() * 48;
+      el.style.left = x + '%';
+      el.style.top = y + '%';
+      el.innerHTML = '<div class="ar-target-icon">' + item.icon + '</div><div class="ar-target-label">' + item.label + '</div>';
+
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        playShotBeep(item.supply);
+        arScore += item.xp;
+        arStreak += 1;
+        document.getElementById('arScore').textContent = arScore;
+        document.getElementById('arStreak').textContent = '연속 요격: ' + arStreak + ' · 남은 시간: ' + arTimeLeft + 's';
+        updateXp(25);
+
+        const feed = document.getElementById('arKillfeed');
+        const k = document.createElement('div');
+        k.className = 'ar-kill-item';
+        k.textContent = (item.supply ? '보급 획득: ' : '요격: ') + item.label + ' +' + item.xp;
+        feed.prepend(k);
+        while (feed.children.length > 3) feed.removeChild(feed.lastChild);
+
+        const hit = document.createElement('div');
+        hit.className = 'ar-hitmarker';
+        hit.style.left = x + '%';
+        hit.style.top = y + '%';
+        hit.textContent = '✕ +' + item.xp;
+        document.getElementById('arStage').appendChild(hit);
+        setTimeout(() => hit.remove(), 550);
+        el.remove();
+      });
+
+      layer.appendChild(el);
+      setTimeout(() => { if (el.parentNode) el.remove(); }, 3400);
+    }
   </script>
 </body>
 </html>
