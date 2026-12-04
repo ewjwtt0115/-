@@ -3823,7 +3823,7 @@
 
       const BGM_TRACKS = [
         {
-          id: 'jingle', title: '🎄 징글벨', cat: '캐럴', wave: 'triangle', tempo: 210,
+          id: 'jingle', title: '🎄 징글벨', cat: '캐럴', wave: 'sine', tempo: 265,
           notes: [
             ['E5',1],['E5',1],['E5',2], ['E5',1],['E5',1],['E5',2],
             ['E5',1],['G5',1],['C5',1.5],['D5',0.5],['E5',3], [null,1],
@@ -3861,7 +3861,7 @@
           ]
         },
         {
-          id: 'bears', title: '🐻 곰 세 마리', cat: '동요', wave: 'triangle', tempo: 220,
+          id: 'bears', title: '🐻 곰 세 마리', cat: '동요', wave: 'sine', tempo: 260,
           notes: [
             ['C5',1],['C5',0.5],['C5',0.5],['C5',1],['C5',1],
             ['E5',1],['G5',0.5],['G5',0.5],['E5',1],['C5',1],
@@ -3874,7 +3874,7 @@
           ]
         },
         {
-          id: 'rudolph', title: '🦌 루돌프 사슴코', cat: '캐럴', wave: 'triangle', tempo: 210,
+          id: 'rudolph', title: '🦌 루돌프 사슴코', cat: '캐럴', wave: 'sine', tempo: 260,
           notes: [
             ['G4',1],['A4',0.5],['G4',0.5],['E4',1],['C5',1],['A4',1],['G4',2],
             ['G4',0.5],['A4',0.5],['G4',0.5],['A4',0.5],['G4',1],['C5',1],['B4',3],
@@ -3883,7 +3883,7 @@
           ]
         },
         {
-          id: 'santaclaus', title: '🎅 울면 안 돼', cat: '캐럴', wave: 'triangle', tempo: 205,
+          id: 'santaclaus', title: '🎅 울면 안 돼', cat: '캐럴', wave: 'sine', tempo: 250,
           notes: [
             ['G4',0.5],['E4',0.5],['F4',0.5],['G4',1],['G4',1],['G4',0.5],['A4',0.5],['B4',0.5],['C5',1],['C5',2],
             ['E4',0.5],['F4',0.5],['G4',1],['G4',1],['G4',0.5],['A4',0.5],['G4',0.5],['F4',1],['F4',2],
@@ -3909,7 +3909,7 @@
           ]
         },
         {
-          id: 'elephant', title: '🐘 코끼리 아저씨', cat: '아기동요', wave: 'triangle', tempo: 225,
+          id: 'elephant', title: '🐘 코끼리 아저씨', cat: '아기동요', wave: 'sine', tempo: 260,
           notes: [
             ['G4',1],['G4',0.5],['E4',0.5],['G4',1],['E4',1], ['G4',1],['A4',1],['G4',2],
             ['E4',1],['E4',0.5],['C4',0.5],['E4',1],['C4',1], ['D4',1],['E4',1],['D4',2],
@@ -3918,7 +3918,7 @@
           ]
         },
         {
-          id: 'schoolbell', title: '🔔 학교종이 땡땡땡', cat: '아기동요', wave: 'triangle', tempo: 230,
+          id: 'schoolbell', title: '🔔 학교종이 땡땡땡', cat: '아기동요', wave: 'sine', tempo: 260,
           notes: [
             ['G4',1],['G4',1],['A4',1],['A4',1], ['G4',1],['G4',1],['E4',2],
             ['G4',1],['G4',1],['E4',1],['E4',1], ['D4',3],[null,1],
@@ -3927,7 +3927,7 @@
           ]
         },
         {
-          id: 'santokki', title: '🐰 산토끼', cat: '아기동요', wave: 'triangle', tempo: 215,
+          id: 'santokki', title: '🐰 산토끼', cat: '아기동요', wave: 'sine', tempo: 250,
           notes: [
             ['G4',1.5],['E4',0.5],['E4',1],['G4',1], ['E4',1],['C4',2],
             ['D4',1.5],['E4',0.5],['D4',1],['C4',1], ['E4',1],['G4',2],
@@ -3936,7 +3936,7 @@
           ]
         },
         {
-          id: 'tadpole', title: '🐸 올챙이와 개구리', cat: '동요', wave: 'triangle', tempo: 195,
+          id: 'tadpole', title: '🐸 올챙이와 개구리', cat: '동요', wave: 'sine', tempo: 235,
           notes: [
             ['C5',1],['C5',0.5],['C5',0.5],['A4',1],['G4',1], ['E4',1],['G4',1],['C5',2],
             ['D5',1],['D5',0.5],['D5',0.5],['C5',1],['A4',1], ['G4',3],[null,1],
@@ -3954,7 +3954,7 @@
           ]
         },
         {
-          id: 'adventure', title: '🎮 모험의 시작 (8비트)', cat: '게임', wave: 'triangle', tempo: 185,
+          id: 'adventure', title: '✨ 반짝반짝 모험 오르골', cat: '오르골', wave: 'sine', tempo: 240,
           notes: [
             ['C5',1],['E5',1],['G5',1],['E5',1],['A5',1.5],['G5',0.5],['E5',2],
             ['F5',1],['D5',1],['G5',1],['E5',1],['C5',2],[null,1],['G4',1],
@@ -4030,13 +4030,16 @@
             var gain = audioCtx.createGain();
             osc.type = track.wave || 'sine';
             osc.frequency.setValueAtTime(NOTE_FREQ[noteName], audioCtx.currentTime);
-            var vol = track.wave === 'sine' ? 0.09 : 0.055;
-            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (durMs / 1000) * 0.92);
+            var isBell = (track.wave || 'sine') === 'sine';
+            var vol = isBell ? 0.11 : 0.055;
+            var ringSec = isBell ? (durMs / 1000) * 1.45 : (durMs / 1000) * 0.92;
+            gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + ringSec);
             osc.connect(gain);
             gain.connect(audioCtx.destination);
             osc.start();
-            osc.stop(audioCtx.currentTime + (durMs / 1000) * 0.95);
+            osc.stop(audioCtx.currentTime + ringSec + 0.03);
           }
           bgmStepTimer = setTimeout(nextNote, durMs);
         }
