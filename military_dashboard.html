@@ -1242,6 +1242,44 @@
       accent-color: #2c5e3b;
       cursor: pointer;
     }
+
+    /* 특별 교육자료 3종 */
+    .letter-box {
+      background: #fdfaf0;
+      border: 1.5px solid #d6c7a1;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12.8px;
+      line-height: 1.55;
+      color: #2f2818;
+      margin-bottom: 10px;
+    }
+    .timer-pill {
+      font-size: 13px;
+      font-weight: 900;
+      color: #b9382c;
+      background: #fde4e1;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .econ-item {
+      background: #ffffff;
+      border: 1px solid #d5ddd0;
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 7px;
+    }
+    .econ-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--accent-navy);
+      margin-bottom: 2px;
+    }
+    .econ-desc {
+      font-size: 12px;
+      color: var(--ink-soft);
+      line-height: 1.4;
+    }
   </style>
 </head>
 <body>
@@ -1280,6 +1318,7 @@
       <button class="tab-btn" data-tab="sim">🎮 딜레마 · 라이브 투표</button>
       <button class="tab-btn" data-tab="ar">🎯 AR 전술 작전</button>
       <button class="tab-btn" data-tab="block">🌍 실사 현장 체감</button>
+      <button class="tab-btn" data-tab="special">💌 특별 교육자료</button>
       <button class="tab-btn" data-tab="news">📰 안보 뉴스 · 현장 뷰</button>
       <button class="tab-btn" data-tab="quiz">⚔️ 퀴즈 배틀</button>
       <button class="tab-btn" data-tab="dex">📖 도감</button>
@@ -1460,6 +1499,65 @@
 
         <div class="fact-result show" id="mcStoryText" style="margin-top:8px;">
           💡 가운데 슬라이더를 좌우로 밀어보며 전쟁과 평화의 대비를 확인하고, 사진 위 3개의 📍 현장 포인트를 눌러보세요!
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-4. 특별 교육자료 3종 (20살 편지 · 60초 타임어택 · 안보와 내 일상) -->
+    <section id="tab-special" class="tab-panel">
+      <div class="grid-3">
+        <!-- 1) 그날의 20살 · 학도병의 편지 -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">✉️ 그날의 20살 · 학도병 편지</div>
+            <span class="badge badge-gold">공감형</span>
+          </div>
+          <div class="letter-box">
+            <b>“어머니, 저는 지금 전우들과 함께 고지를 지키고 있습니다. 두렵기도 하지만, 동생이 마음껏 공부할 수 있는 내일을 지키기 위해 물러서지 않겠습니다.”</b>
+            <div style="margin-top:6px; font-size:11.5px; color:#6e5e3b;">— 1950년 포항 전투 참전 20세 학도병의 기록 각색</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <input class="chat-input" id="letterInput" type="text" placeholder="내가 그 나이였다면? 한 줄 소감" style="padding:7px 10px; font-size:12px;" />
+            <button class="btn-primary" style="padding:7px 12px; font-size:12px;" onclick="saveLetterNote()">기록</button>
+          </div>
+          <div class="fact-result" id="letterSaved" style="margin-top:8px;"></div>
+        </div>
+
+        <!-- 2) 60초 비상상황 초동대처 타임어택 -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">⏱️ 60초 초동대처 타임어택</div>
+            <span class="timer-pill" id="taTimer">60s</span>
+          </div>
+          <div style="font-size:12.5px; font-weight:700; margin-bottom:8px; line-height:1.45;" id="taQuestion">
+            [상황] 영내 통신 장애와 동시에 SNS에 “전역 연기” 가짜뉴스가 퍼지고, 공습경보가 울렸다! 가장 먼저 해야 할 행동은?
+          </div>
+          <div class="dilemma-choices" id="taChoices">
+            <button class="dilemma-btn" style="font-size:12px; padding:8px 10px;" onclick="answerTimeAttack(false)">① 개인 폰으로 가족·동기에게 SNS 내용부터 물어본다</button>
+            <button class="dilemma-btn" style="font-size:12px; padding:8px 10px;" onclick="answerTimeAttack(true)">② 방독면·전투장구류 착용 후 지휘통제실/간부 지시에 따라 대피·경계한다</button>
+            <button class="dilemma-btn" style="font-size:12px; padding:8px 10px;" onclick="answerTimeAttack(false)">③ 소문을 잠재우기 위해 내가 직접 SNS에 반박 글을 올린다</button>
+          </div>
+          <div class="fact-result" id="taResult" style="margin-top:8px;"></div>
+        </div>
+
+        <!-- 3) 전역 후 내가 돌아갈 대한민국 · 안보와 내 일상 -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">🇰🇷 안보와 내 일상 · 경제 팩트</div>
+            <span class="badge badge-navy">현실 체감</span>
+          </div>
+          <div class="econ-item">
+            <div class="econ-title">1. 반도체 · 수출입 99.7% 해상 수송로</div>
+            <div class="econ-desc">대한민국 무역의 대부분은 바다를 통합니다. 해·공군 안보가 곧 내 일자리와 기업 경쟁력을 지킵니다.</div>
+          </div>
+          <div class="econ-item">
+            <div class="econ-title">2. 국가 신용등급과 환율 · 물가 안정</div>
+            <div class="econ-desc">확고한 군사 대비태세는 외국인 투자와 금융 시장 안정의 전제 조건입니다.</div>
+          </div>
+          <div class="econ-item" style="margin-bottom:0;">
+            <div class="econ-title">3. 전력망 · 통신망 사이버 방어</div>
+            <div class="econ-desc">전역 후 내가 쓸 은행, 교통, 의료 시스템 모두 24시간 사이버 안보 위에서 돌아갑니다.</div>
+          </div>
         </div>
       </div>
     </section>
@@ -1970,6 +2068,46 @@
       setTimeout(() => slideRealCompare(document.getElementById('realSlider').value), 50);
     });
     window.addEventListener('resize', () => slideRealCompare(document.getElementById('realSlider').value));
+
+    // 특별 교육자료 인터랙션
+    function saveLetterNote() {
+      const inp = document.getElementById('letterInput');
+      const res = document.getElementById('letterSaved');
+      if (!inp.value.trim()) return;
+      res.textContent = '✉️ 내 소감 기록 완료: “' + inp.value.trim() + '” (+100 XP)';
+      res.classList.add('show');
+      inp.value = '';
+      updateXp(100);
+    }
+
+    let taSeconds = 60;
+    let taInterval = null;
+    document.querySelector('[data-tab="special"]').addEventListener('click', () => {
+      if (taInterval) return;
+      taInterval = setInterval(() => {
+        if (!document.getElementById('tab-special').classList.contains('active')) return;
+        if (taSeconds > 0) {
+          taSeconds -= 1;
+          document.getElementById('taTimer').textContent = taSeconds + 's';
+        }
+      }, 1000);
+    });
+
+    function answerTimeAttack(isCorrect) {
+      const res = document.getElementById('taResult');
+      res.classList.add('show');
+      if (isCorrect) {
+        clearInterval(taInterval);
+        res.style.background = '#dcf3e2';
+        res.style.color = '#195629';
+        res.textContent = '✅ 정확합니다! (' + (60 - taSeconds) + '초 만에 초동대처 완료 · +150 XP)';
+        updateXp(150);
+      } else {
+        res.style.background = '#fde4e1';
+        res.style.color = '#8c2319';
+        res.textContent = '⚠️ 위험! 비상상황 시 개인 SNS 활동은 중단하고 즉시 전투장구 착용·지휘체계에 따라야 합니다.';
+      }
+    }
   </script>
 </body>
 </html>
