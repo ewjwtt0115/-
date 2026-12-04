@@ -14,15 +14,15 @@
       --camo-olive: #34442b;
       --camo-khaki: #536141;
       --camo-sand: #7c7a58;
-      --card-bg: rgba(247, 248, 244, 0.94);
-      --card-border: rgba(45, 58, 38, 0.28);
-      --ink: #1a2218;
-      --ink-soft: #4c5747;
-      --accent-green: #2c5e3b;
+      --card-bg: #ffffff;
+      --card-border: rgba(31, 51, 34, 0.36);
+      --ink: #111912;
+      --ink-soft: #334235;
+      --accent-green: #1e5631;
       --accent-gold: #c88a1e;
-      --accent-navy: #1f3a52;
+      --accent-navy: #1b3650;
       --accent-red: #b9382c;
-      --shadow: 0 10px 26px rgba(14, 20, 12, 0.34);
+      --shadow: 0 12px 28px rgba(10, 16, 10, 0.42);
     }
 
     * {
@@ -385,15 +385,17 @@
     }
 
     .kpi-val {
-      font-size: 18px;
+      font-size: 24px;
       font-weight: 900;
       color: var(--accent-green);
+      letter-spacing: -0.02em;
     }
 
     .kpi-lbl {
-      font-size: 11px;
+      font-size: 12px;
+      font-weight: 700;
       color: var(--ink-soft);
-      margin-top: 2px;
+      margin-top: 3px;
     }
 
     /* 소대 랭킹 */
@@ -1330,6 +1332,62 @@
       grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
+
+    /* 전체 가시화 강화 */
+    .tab-nav {
+      flex-wrap: wrap;
+      gap: 6px !important;
+    }
+    .tab-btn {
+      padding: 8px 11px !important;
+      font-size: 12.5px !important;
+      font-weight: 700 !important;
+    }
+    .tab-btn.active {
+      background: #1e5631 !important;
+      color: #ffffff !important;
+      border-color: #f0c96e !important;
+      box-shadow: 0 4px 12px rgba(240, 201, 110, 0.35) !important;
+    }
+    .card-title {
+      font-size: 16.5px !important;
+      font-weight: 900 !important;
+      color: #111912 !important;
+    }
+    .badge {
+      font-size: 11.5px !important;
+      font-weight: 800 !important;
+    }
+    .unit-eval-row {
+      background: #f6f9f5;
+      border: 1.5px solid #cbd9c8;
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 7px;
+    }
+    .unit-eval-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+    .presence-pill-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .pres-pill {
+      flex: 1;
+      text-align: center;
+      padding: 7px 8px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 900;
+    }
+    .pres-on { background: #dcf3e2; color: #14532d; border: 1.5px solid #86efac; }
+    .pres-off { background: #fee2e2; color: #991b1b; border: 1.5px solid #fca5a5; }
   </style>
 </head>
 <body>
@@ -1904,18 +1962,27 @@
               <div class="kpi-lbl">부대 전체 이수율</div>
             </div>
           </div>
-          <div style="font-size:12px; font-weight:900; margin-bottom:6px; color:var(--accent-navy);">🏅 부대별 교육평가 현황 (1중대 기준)</div>
-          <div class="econ-item" style="display:flex; justify-content:space-between; align-items:center;">
-            <div><b>1소대</b> · 65/65명 이수 (100%)</div>
-            <span class="badge badge-gold">평균 94.1점 · S등급</span>
+          <div style="font-size:13px; font-weight:900; margin-bottom:7px; color:var(--accent-navy);">🏅 부대별 교육평가 현황 (1중대 기준)</div>
+          <div class="unit-eval-row">
+            <div class="unit-eval-top">
+              <span>1소대 · 65/65명 이수 (100%)</span>
+              <span class="badge badge-gold">94.1점 · S등급</span>
+            </div>
+            <div class="vote-bar-bg"><div class="vote-bar-fill a" style="width:94.1%"></div></div>
           </div>
-          <div class="econ-item" style="display:flex; justify-content:space-between; align-items:center;">
-            <div><b>2소대</b> · 68/70명 이수 (97%)</div>
-            <span class="badge badge-navy">평균 91.5점 · S등급</span>
+          <div class="unit-eval-row">
+            <div class="unit-eval-top">
+              <span>2소대 · 68/70명 이수 (97%)</span>
+              <span class="badge badge-navy">91.5점 · S등급</span>
+            </div>
+            <div class="vote-bar-bg"><div class="vote-bar-fill a" style="width:91.5%"></div></div>
           </div>
-          <div class="econ-item" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0;">
-            <div><b>3소대</b> · 64/65명 이수 (98%)</div>
-            <span class="badge badge-navy">평균 89.8점 · A+등급</span>
+          <div class="unit-eval-row" style="margin-bottom:0;">
+            <div class="unit-eval-top">
+              <span>3소대 · 64/65명 이수 (98%)</span>
+              <span class="badge badge-navy">89.8점 · A+등급</span>
+            </div>
+            <div class="vote-bar-bg"><div class="vote-bar-fill a" style="width:89.8%"></div></div>
           </div>
         </div>
 
@@ -2644,10 +2711,11 @@
       if (presEl) {
         const pr = getPresence();
         presEl.innerHTML =
-          '<b>🟢 실시간 접속 유무 현황 (Heartbeat)</b><br>' +
-          '• 현재 기기 상태: <b style="color:#1b6b33;">● 접속 중 (Online)</b> · 누적 ' + pr.visits + '회 접속<br>' +
-          '• 최근 활동 시각: ' + pr.lastSeenText + '<br>' +
-          '• 부대 전체(예시): 🟢 197명 접속 / ⚪ 3명 미접속 (2소대 2명, 3소대 1명)';
+          '<div class="presence-pill-row">' +
+            '<div class="pres-pill pres-on">🟢 접속 197명 (98.5%)</div>' +
+            '<div class="pres-pill pres-off">⚪ 미접속 3명 (2소대 2 · 3소대 1)</div>' +
+          '</div>' +
+          '<div style="font-size:12px; font-weight:700; color:#14532d;">• 현재 기기: ● 접속 중 (누적 ' + pr.visits + '회 · 최근 ' + pr.lastSeenText + ')</div>';
       }
     }
 
