@@ -6036,6 +6036,7 @@
       ];
       var activePokedexKid = null;
       var activePokedexGen = 1;
+      var activePokedexOwnedOnly = false;
 
       function renderPokedexTab() {
         var box = document.getElementById('pokedexTabCard');
@@ -6055,6 +6056,7 @@
         var kidBtns = kids.map(function (k) {
           return '<button class="filter-chip ' + (k.id === kid.id ? 'active' : '') + '" data-pkid="' + k.id + '">' + (k.emoji || '🐣') + ' ' + k.name + '</button>';
         }).join('');
+        var ownedToggleBtn = '<button class="filter-chip ' + (activePokedexOwnedOnly ? 'active' : '') + '" id="pokedexOwnedOnlyBtn" style="' + (activePokedexOwnedOnly ? 'background:#fcc419;color:#1c2331;border-color:var(--ink);' : '') + '">✨ 모은 포켓몬만 (' + dex.length + ')</button>';
 
         var genBtns = POKEDEX_GENS.map(function (g) {
           var cnt = 0;
@@ -6062,33 +6064,55 @@
           for (var n = g.start; n <= g.end; n++) {
             if (dexSet[n]) cnt++;
           }
-          var act = g.gen === activePokedexGen;
+          var act = !activePokedexOwnedOnly && (g.gen === activePokedexGen);
           return '<button class="filter-chip ' + (act ? 'active' : '') + '" data-pgen="' + g.gen + '" style="flex:1;min-width:0;margin:0 2px;padding:6px 4px;font-size:11.5px;white-space:nowrap;text-align:center;">' + g.label + ' (' + cnt + '/' + tot + ')</button>';
         }).join('');
 
         var cells = '';
         var genOwned = 0;
         var genTot = genObj.end - genObj.start + 1;
-        for (var num = genObj.start; num <= genObj.end; num++) {
-          var owned = !!dexSet[num];
-          if (owned) genOwned++;
-          cells += '<div class="pokedex-cell ' + (owned ? 'owned' : 'locked') + '"' + (owned ? (' data-dex-kid="' + kid.id + '" data-dex-num="' + num + '" style="cursor:pointer;"') : '') + '>' +
-            pokeHtml(num) +
-            '<span>' + (owned ? (num + '. ' + pokeName(num)) : ('No.' + num)) + '</span>' +
-          '</div>';
+        if (activePokedexOwnedOnly) {
+          var sortedDex = dex.slice().sort(function (a, b) { return a - b; });
+          for (var si = 0; si < sortedDex.length; si++) {
+            var snum = sortedDex[si];
+            cells += '<div class="pokedex-cell owned" data-dex-kid="' + kid.id + '" data-dex-num="' + snum + '" style="cursor:pointer;">' +
+              pokeHtml(snum) +
+              '<span>' + snum + '. ' + pokeName(snum) + '</span>' +
+            '</div>';
+          }
+          if (!cells) {
+            cells = '<div style="grid-column:1/-1;text-align:center;padding:36px 12px;color:var(--ink-soft);font-size:14px;">아직 잡은 포켓몬이 없어요! 스티커를 모아 알을 부화시켜 보세요 🥚</div>';
+          }
+        } else {
+          for (var num = genObj.start; num <= genObj.end; num++) {
+            var owned = !!dexSet[num];
+            if (owned) genOwned++;
+            cells += '<div class="pokedex-cell ' + (owned ? 'owned' : 'locked') + '"' + (owned ? (' data-dex-kid="' + kid.id + '" data-dex-num="' + num + '" style="cursor:pointer;"') : '') + '>' +
+              pokeHtml(num) +
+              '<span>' + (owned ? (num + '. ' + pokeName(num)) : ('No.' + num)) + '</span>' +
+            '</div>';
+          }
         }
 
         box.innerHTML =
           '<div class="card-head">' +
             '<div class="card-title">📖 전국 포켓몬 도감 · ' + kid.name + '</div>' +
-            '<span class="count-pill">전체 ' + dex.length + ' / 1025 · ' + genObj.label + ' ' + genOwned + '/' + genTot + '</span>' +
+            '<span class="count-pill">전체 ' + dex.length + ' / 1025' + (activePokedexOwnedOnly ? ' · 모은 도감' : (' · ' + genObj.label + ' ' + genOwned + '/' + genTot)) + '</span>' +
           '</div>' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:8px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">' +
             '<div class="chip-row" style="margin:0;">' + kidBtns + '</div>' +
+            '<div>' + ownedToggleBtn + '</div>' +
           '</div>' +
           '<div class="chip-row" style="margin-bottom:10px;display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;">' + genBtns + '</div>' +
           '<div class="pokedex-grid" style="max-height:540px;">' + cells + '</div>';
 
+        var ownBtn = document.getElementById('pokedexOwnedOnlyBtn');
+        if (ownBtn) {
+          onTap(ownBtn, function () {
+            activePokedexOwnedOnly = !activePokedexOwnedOnly;
+            renderPokedexTab();
+          });
+        }
         box.querySelectorAll('[data-pkid]').forEach(function (b) {
           onTap(b, function () {
             activePokedexKid = b.getAttribute('data-pkid');
@@ -6097,6 +6121,7 @@
         });
         box.querySelectorAll('[data-pgen]').forEach(function (b) {
           onTap(b, function () {
+            activePokedexOwnedOnly = false;
             activePokedexGen = parseInt(b.getAttribute('data-pgen'), 10);
             renderPokedexTab();
           });
