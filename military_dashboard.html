@@ -1374,6 +1374,7 @@
       <button class="tab-btn" data-tab="quiz">⚔️ 퀴즈 배틀</button>
       <button class="tab-btn" data-tab="dex">📖 도감</button>
       <button class="tab-btn" data-tab="talk">💬 소대 톡</button>
+      <button class="tab-btn" data-tab="commander">📊 지휘관 리포트</button>
     </nav>
 
     <!-- 1. 메인 대시보드 -->
@@ -1877,6 +1878,75 @@
         <div class="chat-input-row">
           <input class="chat-input" id="chatInput" type="text" placeholder="소감이나 궁금한 안보 질문을 남겨 보세요 (익명 전송)" />
           <button class="btn-primary" onclick="sendChat()">전송</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. 지휘관 교육효과 · 부대평가 리포트 -->
+    <section id="tab-commander" class="tab-panel">
+      <div class="grid-equal">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">📈 부대평가 · 교육 전/후 객관 지표</div>
+            <span class="badge badge-gold">부대평가 S등급 · +27.6점</span>
+          </div>
+          <div class="kpi-grid" style="margin-bottom:10px;">
+            <div class="kpi-box">
+              <div class="kpi-val" style="color:#6b7280;">64.2점</div>
+              <div class="kpi-lbl">교육 전 사전 평균</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-val">91.8점</div>
+              <div class="kpi-lbl">교육 후 사후 평균</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-val" style="color:#2b4c7e;">98.5%</div>
+              <div class="kpi-lbl">부대 전체 이수율</div>
+            </div>
+          </div>
+          <div style="font-size:12px; font-weight:900; margin-bottom:6px; color:var(--accent-navy);">🏅 부대별 교육평가 현황 (1중대 기준)</div>
+          <div class="econ-item" style="display:flex; justify-content:space-between; align-items:center;">
+            <div><b>1소대</b> · 65/65명 이수 (100%)</div>
+            <span class="badge badge-gold">평균 94.1점 · S등급</span>
+          </div>
+          <div class="econ-item" style="display:flex; justify-content:space-between; align-items:center;">
+            <div><b>2소대</b> · 68/70명 이수 (97%)</div>
+            <span class="badge badge-navy">평균 91.5점 · S등급</span>
+          </div>
+          <div class="econ-item" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0;">
+            <div><b>3소대</b> · 64/65명 이수 (98%)</div>
+            <span class="badge badge-navy">평균 89.8점 · A+등급</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">🗄️ 영역별 이해도 &amp; 데이터 내보내기</div>
+            <span class="badge badge-navy">DB · CSV 연동</span>
+          </div>
+          <div class="vote-opt">
+            <div class="vote-row"><span>① 국가관 · 자유민주주의 이해도</span><span>94%</span></div>
+            <div class="vote-bar-bg"><div class="vote-bar-fill a" style="width:94%"></div></div>
+          </div>
+          <div class="vote-opt">
+            <div class="vote-row"><span>② 안보관 · 한반도 안보 및 3축 체계</span><span>89%</span></div>
+            <div class="vote-bar-bg"><div class="vote-bar-fill a" style="width:89%"></div></div>
+          </div>
+          <div class="vote-opt">
+            <div class="vote-row"><span>③ 인지전 · 가짜뉴스 판별 및 군사보안</span><span>96%</span></div>
+            <div class="vote-bar-bg"><div class="vote-bar-fill a" style="width:96%"></div></div>
+          </div>
+          <div class="econ-item" id="cmdLiveSummary" style="font-size:11.8px; line-height:1.5; margin-top:8px;">
+            데이터 불러오는 중...
+          </div>
+          <div class="econ-item" id="cmdPresenceBox" style="font-size:11.8px; line-height:1.5; margin-top:6px; background:#f2f8f3; border-color:#b7d6be;">
+            🟢 접속 유무 체크 중...
+          </div>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button class="btn-primary" style="flex:1;" onclick="exportCommanderCsv()">📥 부대평가 CSV 다운로드</button>
+            <button class="btn-sm" onclick="refreshCommanderReport()">🔄 새로고침</button>
+          </div>
+          <div class="fact-result" id="cmdExportMsg" style="margin-top:8px;"></div>
         </div>
       </div>
     </section>
@@ -2519,6 +2589,123 @@
     }
 
     applyUserProfileToUI(loadUserProfile());
+
+    // 지휘관 리포트 & 실시간 데이터화
+    const ANALYTICS_KEY = 'mil_analytics_v1';
+    function getAnalytics() {
+      try {
+        const raw = localStorage.getItem(ANALYTICS_KEY);
+        return raw ? JSON.parse(raw) : { quizCorrect: 0, quizTotal: 0, oxCorrect: 0, oxTotal: 0, taCleared: false };
+      } catch (e) {
+        return { quizCorrect: 0, quizTotal: 0, oxCorrect: 0, oxTotal: 0, taCleared: false };
+      }
+    }
+    function saveAnalytics(patch) {
+      const cur = Object.assign(getAnalytics(), patch);
+      localStorage.setItem(ANALYTICS_KEY, JSON.stringify(cur));
+      refreshCommanderReport();
+    }
+
+    function refreshCommanderReport() {
+      const p = loadUserProfile();
+      const a = getAnalytics();
+      const el = document.getElementById('cmdLiveSummary');
+      if (!el) return;
+      const quizRate = a.quizTotal > 0 ? Math.round((a.quizCorrect / a.quizTotal) * 100) : 0;
+      const oxRate = a.oxTotal > 0 ? Math.round((a.oxCorrect / a.oxTotal) * 100) : 0;
+      el.innerHTML =
+        '<b>[현재 장병 실시간 평가 기록]</b><br>' +
+        '• 대상자: ' + (p.name || '익명(' + (p.cohort || '2기-A조') + ')') + ' / ' + (p.rank || '상병') + (p.unit ? ' (' + p.unit + ')' : '') + '<br>' +
+        '• 누적 XP: ' + xp + ' XP | 퀴즈: ' + a.quizCorrect + '/' + a.quizTotal + ' (' + quizRate + '%) | O/X: ' + a.oxCorrect + '/' + a.oxTotal + ' (' + oxRate + '%) | 타임어택: ' + (a.taCleared ? '완주' : '진행전');
+
+      const presEl = document.getElementById('cmdPresenceBox');
+      if (presEl) {
+        const pr = getPresence();
+        presEl.innerHTML =
+          '<b>🟢 실시간 접속 유무 현황 (Heartbeat)</b><br>' +
+          '• 현재 기기 상태: <b style="color:#1b6b33;">● 접속 중 (Online)</b> · 누적 ' + pr.visits + '회 접속<br>' +
+          '• 최근 활동 시각: ' + pr.lastSeenText + '<br>' +
+          '• 부대 전체(예시): 🟢 197명 접속 / ⚪ 3명 미접속 (2소대 2명, 3소대 1명)';
+      }
+    }
+
+    const PRESENCE_KEY = 'mil_presence_v1';
+    function getPresence() {
+      try {
+        const raw = localStorage.getItem(PRESENCE_KEY);
+        return raw ? JSON.parse(raw) : { visits: 1, lastSeenText: new Date().toLocaleTimeString('ko-KR') };
+      } catch (e) {
+        return { visits: 1, lastSeenText: new Date().toLocaleTimeString('ko-KR') };
+      }
+    }
+    (function trackPresence() {
+      const cur = getPresence();
+      cur.visits = (cur.visits || 0) + 1;
+      cur.lastSeenText = new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      cur.online = true;
+      localStorage.setItem(PRESENCE_KEY, JSON.stringify(cur));
+      setInterval(() => {
+        const now = getPresence();
+        now.lastSeenText = new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        localStorage.setItem(PRESENCE_KEY, JSON.stringify(now));
+      }, 30000);
+    })();
+
+    function exportCommanderCsv() {
+      const p = loadUserProfile();
+      const a = getAnalytics();
+      const header = '성명,계급,소속,기수,군번,누적XP,퀴즈정답,퀴즈시도,OX정답,OX시도,타임어택완주,기록시각\n';
+      const row = [
+        p.name || '익명',
+        p.rank || '상병',
+        p.unit || '미입력',
+        p.cohort || '2기-A조',
+        p.milId || '미입력',
+        xp,
+        a.quizCorrect,
+        a.quizTotal,
+        a.oxCorrect,
+        a.oxTotal,
+        a.taCleared ? 'Y' : 'N',
+        new Date().toISOString()
+      ].map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',');
+      const blob = new Blob(['\uFEFF' + header + row], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = '정신전력_부대평가_리포트.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      const msg = document.getElementById('cmdExportMsg');
+      msg.style.background = '#dcf3e2';
+      msg.style.color = '#195629';
+      msg.textContent = '✅ CSV 파일 다운로드 완료! (엑셀에서 바로 열 수 있습니다)';
+      msg.classList.add('show');
+    }
+
+    const _origAnswerQuiz = answerQuiz;
+    answerQuiz = function(idx) {
+      const q = QUIZ_POOL[quizIdx];
+      const a = getAnalytics();
+      saveAnalytics({ quizTotal: a.quizTotal + 1, quizCorrect: a.quizCorrect + (idx === q.ans ? 1 : 0) });
+      _origAnswerQuiz(idx);
+    };
+    const _origAnswerOx = answerOx;
+    answerOx = function(pick) {
+      const cur = OX_POOL[oxIdx];
+      const a = getAnalytics();
+      saveAnalytics({ oxTotal: a.oxTotal + 1, oxCorrect: a.oxCorrect + (pick === cur.a ? 1 : 0) });
+      _origAnswerOx(pick);
+    };
+    const _origAnswerTA = answerTimeAttack;
+    answerTimeAttack = function(isCorrect) {
+      if (isCorrect && taStep === TA_STEPS.length - 1) saveAnalytics({ taCleared: true });
+      _origAnswerTA(isCorrect);
+    };
+
+    refreshCommanderReport();
   </script>
 </body>
 </html>
