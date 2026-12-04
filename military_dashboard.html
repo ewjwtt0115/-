@@ -1506,15 +1506,19 @@
     <!-- 3-4. 특별 교육자료 3종 (20살 편지 · 60초 타임어택 · 안보와 내 일상) -->
     <section id="tab-special" class="tab-panel">
       <div class="grid-3">
-        <!-- 1) 그날의 20살 · 학도병의 편지 -->
+        <!-- 1) 그날의 20살 · 학도병·영웅의 편지 (3편 전환) -->
         <div class="card">
           <div class="card-head">
-            <div class="card-title">✉️ 그날의 20살 · 학도병 편지</div>
-            <span class="badge badge-gold">공감형</span>
+            <div class="card-title">✉️ 그날의 20살 · 영웅의 편지</div>
+            <span class="badge badge-gold" id="letterBadge">1 / 3편</span>
           </div>
           <div class="letter-box">
-            <b>“어머니, 저는 지금 전우들과 함께 고지를 지키고 있습니다. 두렵기도 하지만, 동생이 마음껏 공부할 수 있는 내일을 지키기 위해 물러서지 않겠습니다.”</b>
-            <div style="margin-top:6px; font-size:11.5px; color:#6e5e3b;">— 1950년 포항 전투 참전 20세 학도병의 기록 각색</div>
+            <b id="letterBody">“어머니, 저는 지금 전우들과 함께 고지를 지키고 있습니다. 두렵기도 하지만, 동생이 마음껏 공부할 수 있는 내일을 지키기 위해 물러서지 않겠습니다.”</b>
+            <div id="letterAuthor" style="margin-top:6px; font-size:11.5px; color:#6e5e3b;">— 1950년 포항 전투 참전 20세 학도병의 기록 각색</div>
+          </div>
+          <div style="display:flex; gap:6px; margin-bottom:8px;">
+            <button class="btn-sm" style="flex:1;" onclick="changeLetter(-1)">◀ 이전 편지</button>
+            <button class="btn-sm" style="flex:1;" onclick="changeLetter(1)">다음 편지 ▶</button>
           </div>
           <div style="display:flex; gap:6px;">
             <input class="chat-input" id="letterInput" type="text" placeholder="내가 그 나이였다면? 한 줄 소감" style="padding:7px 10px; font-size:12px;" />
@@ -1523,14 +1527,14 @@
           <div class="fact-result" id="letterSaved" style="margin-top:8px;"></div>
         </div>
 
-        <!-- 2) 60초 비상상황 초동대처 타임어택 -->
+        <!-- 2) 60초 비상상황 초동대처 타임어택 (3단계) -->
         <div class="card">
           <div class="card-head">
             <div class="card-title">⏱️ 60초 초동대처 타임어택</div>
-            <span class="timer-pill" id="taTimer">60s</span>
+            <span class="timer-pill" id="taTimer">60s · 1/3</span>
           </div>
           <div style="font-size:12.5px; font-weight:700; margin-bottom:8px; line-height:1.45;" id="taQuestion">
-            [상황] 영내 통신 장애와 동시에 SNS에 “전역 연기” 가짜뉴스가 퍼지고, 공습경보가 울렸다! 가장 먼저 해야 할 행동은?
+            [상황 1] 영내 통신 장애와 동시에 SNS에 “전역 연기” 가짜뉴스가 퍼지고, 공습경보가 울렸다! 가장 먼저 해야 할 행동은?
           </div>
           <div class="dilemma-choices" id="taChoices">
             <button class="dilemma-btn" style="font-size:12px; padding:8px 10px;" onclick="answerTimeAttack(false)">① 개인 폰으로 가족·동기에게 SNS 내용부터 물어본다</button>
@@ -1557,6 +1561,32 @@
           <div class="econ-item" style="margin-bottom:0;">
             <div class="econ-title">3. 전력망 · 통신망 사이버 방어</div>
             <div class="econ-desc">전역 후 내가 쓸 은행, 교통, 의료 시스템 모두 24시간 사이버 안보 위에서 돌아갑니다.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4) 4대 핵심 정신전력 교육자료실 -->
+      <div class="card" style="margin-top:12px;">
+        <div class="card-head">
+          <div class="card-title">📚 정신전력 4대 핵심 교육자료실</div>
+          <span class="badge">국가관 · 안보관 · 군인정신 · 인지전</span>
+        </div>
+        <div class="grid-equal">
+          <div class="econ-item" style="margin-bottom:0;">
+            <div class="econ-title">① 국가관 · 자유민주적 기본질서</div>
+            <div class="econ-desc">대한민국 헌법이 보장하는 자유·인권·법치의 가치와, 산업화·민주화를 거쳐 이룬 오늘의 대한민국을 지키는 자부심.</div>
+          </div>
+          <div class="econ-item" style="margin-bottom:0;">
+            <div class="econ-title">② 안보관 · 한반도 안보 현실과 3축 체계</div>
+            <div class="econ-desc">북한의 핵·미사일·드론 도발에 맞선 한국형 3축 체계(킬체인·KAMD·KMPR)와 굳건한 한미동맹의 억제력.</div>
+          </div>
+          <div class="econ-item" style="margin-bottom:0;">
+            <div class="econ-title">③ 군인정신 · 위국헌신과 전우애</div>
+            <div class="econ-desc">충무공의 필사즉생에서 이어진 호국정신, 그리고 오늘 내 옆의 전우와 국민을 지키는 명예로운 사명감.</div>
+          </div>
+          <div class="econ-item" style="margin-bottom:0;">
+            <div class="econ-title">④ 인지전 · AI 시대 가짜뉴스 &amp; 보안</div>
+            <div class="econ-desc">딥페이크·허위정보로 군과 국민의 신뢰를 흔드는 인지전 수법을 꿰뚫어 보고, 영내·SNS 군사보안을 철저히 준수하는 자세.</div>
           </div>
         </div>
       </div>
@@ -1809,18 +1839,74 @@
       if (isOk) updateXp(150);
     }
 
-    // 퀴즈
+    // 퀴즈 (5문항 연속)
+    const QUIZ_POOL = [
+      {
+        step: 'Q1 / 5 · 국가관',
+        q: '대한민국 헌법이 지향하는 기본 가치이자, 우리 군이 수호해야 할 핵심 질서는 무엇일까요?',
+        opts: ['① 자유민주적 기본질서와 국민의 생명·재산', '② 특정 집단의 이익만을 위한 통제 질서', '③ 법치주의를 배제한 임의적 행정', '④ 대외 고립주의와 동맹 전면 폐기'],
+        ans: 0,
+        okMsg: '정답입니다! 우리 군의 사명은 자유민주적 기본질서를 수호하고 국민의 생명과 재산을 지키는 것입니다. (+200 XP)'
+      },
+      {
+        step: 'Q2 / 5 · 안보관',
+        q: '북한의 핵·미사일 위협에 대비한 우리 군의 「한국형 3축 체계」에 해당하지 않는 것은?',
+        opts: ['① 킬체인 (Kill Chain)', '② 한국형 미사일방어체계 (KAMD)', '③ 대량응징보복 (KMPR)', '④ 일방적 무장 해제 선언'],
+        ans: 3,
+        okMsg: '정답입니다! 킬체인·KAMD·KMPR 3축 체계로 도발을 억제하고 즉각 대응합니다. (+200 XP)'
+      },
+      {
+        step: 'Q3 / 5 · 인지전 대응',
+        q: '부대 훈련이나 비상 상황과 관련된 출처 불명 SNS 캡처가 돌 때 가장 올바른 행동은?',
+        opts: ['① 사실 확인 전 동기 방에 먼저 퍼 나른다', '② 공식 국방·부대 채널로 교차 확인하고 유포를 멈춘다', '③ 댓글로 부대 위치 정보를 적어 반박한다', '④ 캡처 이미지를 저장해 외부 커뮤니티에 올린다'],
+        ans: 1,
+        okMsg: '정답입니다! 출처 불명 정보는 공식 채널 확인 전 공유하지 않는 것이 인지전 방어의 핵심입니다. (+200 XP)'
+      },
+      {
+        step: 'Q4 / 5 · 군사보안',
+        q: '영내·훈련장 주변에서 스마트폰 사용 시 반드시 지켜야 할 보안 수칙은?',
+        opts: ['① 군사시설·작전지도·장비 배경 사진 촬영 및 SNS 업로드 금지', '② 야간에는 보안 앱을 꺼두고 자유롭게 촬영', '③ 부대 좌표가 나온 지도 화면을 단체방에 공개 공유', '④ 비인가 USB로 업무 자료 개인 보관'],
+        ans: 0,
+        okMsg: '정답입니다! 사소한 사진 한 장의 배경·위치정보도 적에게 노출될 수 있으므로 보안 수칙을 준수해야 합니다. (+200 XP)'
+      },
+      {
+        step: 'Q5 / 5 · 군인정신',
+        q: '안보가 나와 내 가족의 일상·경제와 연결되는 이유로 가장 옳은 것은?',
+        opts: ['① 안보는 군대 울타리 안에서만 의미가 있다', '② 수출입 해상로·사이버망·국가 신용도 등 국민 일상이 튼튼한 안보 위에서 유지된다', '③ 경제와 국방은 서로 아무 관련이 없다', '④ 평화는 저절로 유지되므로 대비가 필요 없다'],
+        ans: 1,
+        okMsg: '완벽합니다! 5문항을 모두 풀었어요. 튼튼한 안보가 곧 나와 내 가족의 오늘을 지킵니다. (+200 XP)'
+      }
+    ];
+    let quizIdx = 0;
+
+    function renderQuiz() {
+      const q = QUIZ_POOL[quizIdx];
+      document.getElementById('quizStep').textContent = q.step;
+      document.getElementById('quizQuestion').textContent = q.q;
+      const optsEl = document.getElementById('quizOptions');
+      optsEl.innerHTML = q.opts.map((t, i) => '<button class="quiz-opt" onclick="answerQuiz(' + i + ')">' + t + '</button>').join('');
+      const fb = document.getElementById('quizFeedback');
+      fb.className = 'quiz-feedback';
+      fb.textContent = '';
+    }
+
     function answerQuiz(idx) {
+      const q = QUIZ_POOL[quizIdx];
       const fb = document.getElementById('quizFeedback');
       fb.classList.add('show');
-      if (idx === 0) {
+      if (idx === q.ans) {
         fb.className = 'quiz-feedback show ok';
-        fb.textContent = '정답입니다! 우리 군의 사명은 자유민주적 기본질서를 수호하고 국민의 생명과 재산을 지키는 것입니다. (+200 XP)';
+        fb.innerHTML = q.okMsg + ' <button class="btn-sm" style="margin-left:8px;" onclick="nextQuiz()">다음 문제 ▶</button>';
         updateXp(200);
       } else {
         fb.className = 'quiz-feedback show no';
-        fb.textContent = '아쉬워요! 다시 한번 대한민국 헌법과 국군의 사명을 떠올려 볼까요?';
+        fb.textContent = '아쉬워요! 핵심 개념을 다시 떠올려 보고 다른 보기를 골라 보세요.';
       }
+    }
+
+    function nextQuiz() {
+      quizIdx = (quizIdx + 1) % QUIZ_POOL.length;
+      renderQuiz();
     }
 
     // 소대 톡
@@ -2069,7 +2155,29 @@
     });
     window.addEventListener('resize', () => slideRealCompare(document.getElementById('realSlider').value));
 
-    // 특별 교육자료 인터랙션
+    // 특별 교육자료 인터랙션 (편지 3편 · 60초 타임어택 3단계)
+    const LETTERS = [
+      {
+        body: '“어머니, 저는 지금 전우들과 함께 고지를 지키고 있습니다. 두렵기도 하지만, 동생이 마음껏 공부할 수 있는 내일을 지키기 위해 물러서지 않겠습니다.”',
+        author: '— 1950년 포항 전투 참전 20세 학도병의 기록 각색'
+      },
+      {
+        body: '“전우의 손을 끝까지 놓지 않겠다는 약속, 바다 위 그 차가운 바람 속에서도 우리는 조국의 영해를 한 치도 내어주지 않았습니다.”',
+        author: '— 서해 수호 호국영웅들의 헌신을 기리며'
+      },
+      {
+        body: '“내가 지금 흘리는 땀방울이 내 가족의 평온한 저녁과 대한민국의 자유를 지키는 가장 단단한 방패임을 잊지 않겠습니다.”',
+        author: '— 2026 최전선을 지키는 20대 대한민국 장병의 다짐'
+      }
+    ];
+    let letterIdx = 0;
+    function changeLetter(delta) {
+      letterIdx = (letterIdx + delta + LETTERS.length) % LETTERS.length;
+      document.getElementById('letterBadge').textContent = (letterIdx + 1) + ' / ' + LETTERS.length + '편';
+      document.getElementById('letterBody').textContent = LETTERS[letterIdx].body;
+      document.getElementById('letterAuthor').textContent = LETTERS[letterIdx].author;
+    }
+
     function saveLetterNote() {
       const inp = document.getElementById('letterInput');
       const res = document.getElementById('letterSaved');
@@ -2080,6 +2188,33 @@
       updateXp(100);
     }
 
+    const TA_STEPS = [
+      {
+        q: '[상황 1] 영내 통신 장애와 동시에 SNS에 “전역 연기” 가짜뉴스가 퍼지고, 공습경보가 울렸다! 가장 먼저 해야 할 행동은?',
+        opts: [
+          { t: '① 개인 폰으로 가족·동기에게 SNS 내용부터 물어본다', ok: false },
+          { t: '② 방독면·전투장구류 착용 후 지휘통제실/간부 지시에 따라 대피·경계한다', ok: true },
+          { t: '③ 소문을 잠재우기 위해 내가 직접 SNS에 반박 글을 올린다', ok: false }
+        ]
+      },
+      {
+        q: '[상황 2] 야간 경계 근무 중 영내 울타리 너머에서 불빛이 깜빡이는 미상 드론을 발견했다! 올바른 초동 조치는?',
+        opts: [
+          { t: '① 즉시 지휘통제실(상황실)에 방향·고도·시각을 보고하고 감시를 유지한다', ok: true },
+          { t: '② 폰을 꺼내 동영상으로 찍어 동기 단톡방에 먼저 올린다', ok: false },
+          { t: '③ 새일 수도 있으니 교대 시간까지 기다렸다가 말한다', ok: false }
+        ]
+      },
+      {
+        q: '[상황 3] 모르는 번호로 “부대 긴급 공지 파일” 링크가 문자로 왔다. 어떻게 해야 할까?',
+        opts: [
+          { t: '① 급한 공지일 수 있으니 바로 눌러서 설치한다', ok: false },
+          { t: '② 동기들에게도 링크를 전달해 확인해 보라고 한다', ok: false },
+          { t: '③ 절대 클릭하지 않고 스미싱 의심 신고 및 부대 공식 공지를 확인한다', ok: true }
+        ]
+      }
+    ];
+    let taStep = 0;
     let taSeconds = 60;
     let taInterval = null;
     document.querySelector('[data-tab="special"]').addEventListener('click', () => {
@@ -2088,24 +2223,41 @@
         if (!document.getElementById('tab-special').classList.contains('active')) return;
         if (taSeconds > 0) {
           taSeconds -= 1;
-          document.getElementById('taTimer').textContent = taSeconds + 's';
+          document.getElementById('taTimer').textContent = taSeconds + 's · ' + (taStep + 1) + '/3';
         }
       }, 1000);
     });
+
+    function renderTimeAttack() {
+      const cur = TA_STEPS[taStep];
+      document.getElementById('taTimer').textContent = taSeconds + 's · ' + (taStep + 1) + '/3';
+      document.getElementById('taQuestion').textContent = cur.q;
+      document.getElementById('taChoices').innerHTML = cur.opts.map(o =>
+        '<button class="dilemma-btn" style="font-size:12px; padding:8px 10px;" onclick="answerTimeAttack(' + o.ok + ')">' + o.t + '</button>'
+      ).join('');
+    }
 
     function answerTimeAttack(isCorrect) {
       const res = document.getElementById('taResult');
       res.classList.add('show');
       if (isCorrect) {
-        clearInterval(taInterval);
-        res.style.background = '#dcf3e2';
-        res.style.color = '#195629';
-        res.textContent = '✅ 정확합니다! (' + (60 - taSeconds) + '초 만에 초동대처 완료 · +150 XP)';
         updateXp(150);
+        if (taStep < TA_STEPS.length - 1) {
+          taStep += 1;
+          renderTimeAttack();
+          res.style.background = '#dcf3e2';
+          res.style.color = '#195629';
+          res.textContent = '✅ 정확합니다! 다음 상황으로 넘어갑니다. (+150 XP)';
+        } else {
+          clearInterval(taInterval);
+          res.style.background = '#dcf3e2';
+          res.style.color = '#195629';
+          res.textContent = '🏆 3단계 초동대처 완주 성공! (' + (60 - taSeconds) + '초 소요 · +150 XP)';
+        }
       } else {
         res.style.background = '#fde4e1';
         res.style.color = '#8c2319';
-        res.textContent = '⚠️ 위험! 비상상황 시 개인 SNS 활동은 중단하고 즉시 전투장구 착용·지휘체계에 따라야 합니다.';
+        res.textContent = '⚠️ 위험! 군사보안과 지휘체계 원칙을 다시 확인해 보세요.';
       }
     }
   </script>
