@@ -2286,6 +2286,55 @@
       font-size: 15px !important;
       white-space: nowrap !important;
     }
+    .story-pip-box {
+      position: fixed;
+      right: 16px;
+      bottom: 66px;
+      width: 310px;
+      max-width: calc(100vw - 24px);
+      background: #fffdf5;
+      border: 3px solid #1e293b;
+      border-radius: 18px;
+      box-shadow: 0 6px 0 #1e293b, 0 12px 24px rgba(0,0,0,0.22);
+      z-index: 95;
+      display: none;
+      overflow: hidden;
+    }
+    .story-pip-box.open { display: block; }
+    .story-pip-head {
+      background: #fef08a;
+      border-bottom: 2.5px solid #1e293b;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .story-pip-body { padding: 10px 12px; }
+    .story-pip-box.minimized .story-pip-body { display: none; }
+    .story-pip-scene {
+      background: #e0f2fe;
+      border: 2px solid #1e293b;
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .story-pip-emoji { font-size: 38px; line-height: 1.15; margin-bottom: 4px; }
+    .story-pip-line {
+      font-size: 14px;
+      font-weight: 500;
+      color: #1e293b;
+      line-height: 1.45;
+      min-height: 42px;
+    }
+    .story-pip-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+    }
       min-height: 590px;
       padding: 24px 28px;
       border-radius: 22px;
@@ -3349,8 +3398,36 @@
       </div>
       <button class="bgm-btn" id="btnBgm">🎵 브금 켜기</button>
       <button class="bgm-btn" id="btnBgmList" style="background:#fef08a;color:#1e293b;margin-left:5px;">🎶 목록</button>
+      <button class="bgm-btn" id="btnStoryPip" style="background:#e0f2fe;color:#1e293b;margin-left:5px;">📖 동화</button>
     </div>
   </footer>
+
+  <!-- 미니 동화 플로팅 창 (탭 이동해도 계속 재생) -->
+  <div class="story-pip-box" id="storyPipBox">
+    <div class="story-pip-head">
+      <span>📖 미니 동화 극장</span>
+      <div>
+        <button class="mini-btn" id="btnStoryMin" style="padding:2px 7px;font-size:12px;margin-right:4px;">접기</button>
+        <button class="mini-btn" id="btnStoryClose" style="padding:2px 7px;font-size:12px;background:#fee2e2;">✕</button>
+      </div>
+    </div>
+    <div class="story-pip-body">
+      <select class="retro-select" id="storySelect" style="width:100%;font-size:13.5px;padding:6px 8px;margin-bottom:8px;"></select>
+      <div class="story-pip-scene">
+        <div class="story-pip-emoji" id="storyPipEmoji">🐷</div>
+        <div class="story-pip-line" id="storyPipLine">동화를 고르고 재생 버튼을 눌러 보세요!</div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--ink-soft);margin-bottom:4px;">
+        <span id="storyPipProgress">0 / 0</span>
+        <span id="storyPipStatus">대기 중</span>
+      </div>
+      <div class="story-pip-controls">
+        <button class="mini-btn" id="btnStoryPrev" style="padding:6px 10px;">⏮ 이전</button>
+        <button class="primary-btn" id="btnStoryPlay" style="padding:6px 16px;font-size:14px;">▶ 읽어주기</button>
+        <button class="mini-btn" id="btnStoryNext" style="padding:6px 10px;">⏭ 다음</button>
+      </div>
+    </div>
+  </div>
 
   <!-- 등원 도우미 오버레이 -->
     <!-- 밤 화면 오버레이 (22:00 ~ 07:00) -->
@@ -7538,6 +7615,209 @@
       tickClock();
       setInterval(tickClock, 1000);
       startRealtimeSync();
+
+      // === 미니 동화 플로팅 창 (PiP 스타일, 탭 전환 무관 재생) ===
+      (function () {
+        var STORIES = [
+          {
+            title: '🐷 아기 돼지 삼형제',
+            lines: [
+              { e: '🐷🐷🐷', t: '옛날 옛날에 귀여운 아기 돼지 삼형제가 엄마와 함께 살았어요.' },
+              { e: '🌾', t: '첫째 돼지는 빠르고 쉽게 짚으로 집을 뚝딱 지었어요.' },
+              { e: '🪵', t: '둘째 돼지는 나무를 차곡차곡 쌓아 튼튼한 나무집을 지었어요.' },
+              { e: '🧱', t: '막내 돼지는 땀을 뻘뻘 흘리며 단단한 벽돌집을 정성껏 지었어요.' },
+              { e: '🐺💨', t: '어느 날 배고픈 늑대가 나타나 후 하고 불자 짚집과 나무집이 날아갔어요!' },
+              { e: '🏠✨', t: '삼형제는 막내의 벽돌집으로 달려가 함께 힘을 모아 안전하게 지냈답니다!' }
+            ]
+          },
+          {
+            title: '🐢 토끼와 거북이',
+            lines: [
+              { e: '🐰🐢', t: '달리기가 빠른 토끼가 느림보 거북이에게 달리기 시합을 하자고 했어요.' },
+              { e: '🏃💨', t: '출발 소리와 함께 토끼는 깡충깡충 순식간에 저 멀리 앞서 나갔어요.' },
+              { e: '😴🌳', t: '토끼는 거북이가 한참 뒤일 거라 생각하고 큰 나무 아래에서 낮잠을 잤어요.' },
+              { e: '🐢💧', t: '그 사이 거북이는 멈추지 않고 한 걸음씩 꾸준히 앞으로 걸어갔어요.' },
+              { e: '🏁🎉', t: '토끼가 눈을 떴을 땐 이미 거북이가 결승선을 통과한 뒤였답니다!' }
+            ]
+          },
+          {
+            title: '🌞 해와 달이 된 오누이',
+            lines: [
+              { e: '👩‍👧‍👦', t: '깊은 산골에 다정한 엄마와 오누이가 사이좋게 살고 있었어요.' },
+              { e: '🐯🍡', t: '어느 날 떡을 팔고 돌아오던 엄마를 호랑이가 뒤쫓아 집까지 왔어요.' },
+              { e: '🌳🙏', t: '오누이는 큰 나무 위로 올라가 하늘에 동아줄을 내려 달라고 빌었어요.' },
+              { e: '✨🪢', t: '하늘에서 내려온 튼튼한 새 동아줄을 타고 오누이는 무사히 하늘로 올라갔어요.' },
+              { e: '☀️🌙', t: '누나는 따뜻한 해가 되고, 동생은 은은한 달이 되어 밤하늘을 비춰 주었답니다!' }
+            ]
+          },
+          {
+            title: '🐦 은혜 갚은 까치',
+            lines: [
+              { e: '🏹🐍', t: '착한 나그네가 길을 가다 뱀에게 잡힐 뻔한 아기 까치를 구해 주었어요.' },
+              { e: '🌙🏚️', t: '그날 밤, 나그네는 산속 외딴집에서 잠을 자다 큰 뱀을 만났어요.' },
+              { e: '🔔🔔', t: '새벽 종이 세 번 울리면 풀어 주겠다는 뱀의 말에 모두 숨을 죽였죠.' },
+              { e: '🐦💥', t: '바로 그때 낮에 구해 준 까치가 날아와 머리로 종을 세 번 크게 울리고 쓰러졌어요.' },
+              { e: '💖🌈', t: '덕분에 목숨을 구한 나그네는 까치의 은혜를 평생 잊지 않고 고마워했답니다!' }
+            ]
+          },
+          {
+            title: '🎃 흥부와 놀부',
+            lines: [
+              { e: '🕊️🩹', t: '마음씨 착한 흥부는 다리가 부러진 제비를 정성껏 치료해 주었어요.' },
+              { e: '🌱🎃', t: '이듬해 봄, 제비가 물어다 준 박씨를 심자 커다란 박이 주렁주렁 열렸어요.' },
+              { e: '💎🍚', t: '착한 흥부가 박을 타자 반짝이는 보물과 맛있는 쌀이 가득 쏟아졌어요!' },
+              { e: '😈💥', t: '욕심쟁이 놀부는 제비 다리를 일부러 부러뜨렸다가 박 속에서 도깨비가 나왔어요.' },
+              { e: '🤝😊', t: '놀부는 잘못을 뉘우치고, 흥부와 함께 사이좋고 착하게 살았답니다!' }
+            ]
+          },
+          {
+            title: '⭐ 밤하늘 포켓몬 꿈나라',
+            lines: [
+              { e: '🌙✨', t: '해가 지고 반짝이는 별이 뜨면 포켓몬 마을에도 조용한 밤이 찾아와요.' },
+              { e: '⚡💛', t: '피카츄는 푹신한 이불을 덮고 하품하며 내일 모험할 꿈을 꿔요.' },
+              { e: '💧😴', t: '꼬부기와 파이리도 양치를 깨끗이 하고 눈을 스르르 감아요.' },
+              { e: '🔮🌌', t: '커다란 뮤츠도 밤하늘을 바라보며 친구들이 잘 자도록 지켜 준대요.' },
+              { e: '🛌💤', t: '우리 은우와 진우도 포근한 이불 속에서 예쁜 꿈 꾸며 잘 자요!' }
+            ]
+          }
+        ];
+
+        var pipBox = document.getElementById('storyPipBox');
+        var btnOpen = document.getElementById('btnStoryPip');
+        var btnMin = document.getElementById('btnStoryMin');
+        var btnClose = document.getElementById('btnStoryClose');
+        var sel = document.getElementById('storySelect');
+        var emojiEl = document.getElementById('storyPipEmoji');
+        var lineEl = document.getElementById('storyPipLine');
+        var progEl = document.getElementById('storyPipProgress');
+        var statEl = document.getElementById('storyPipStatus');
+        var btnPrev = document.getElementById('btnStoryPrev');
+        var btnPlay = document.getElementById('btnStoryPlay');
+        var btnNext = document.getElementById('btnStoryNext');
+        if (!pipBox || !sel) return;
+
+        STORIES.forEach(function (st, idx) {
+          var opt = document.createElement('option');
+          opt.value = String(idx);
+          opt.textContent = st.title;
+          sel.appendChild(opt);
+        });
+
+        var curStoryIdx = 0;
+        var curLineIdx = 0;
+        var isReading = false;
+        var readTimer = null;
+
+        function renderScene() {
+          var st = STORIES[curStoryIdx] || STORIES[0];
+          var item = st.lines[curLineIdx] || st.lines[0];
+          emojiEl.textContent = item.e;
+          lineEl.textContent = item.t;
+          progEl.textContent = (curLineIdx + 1) + ' / ' + st.lines.length;
+          statEl.textContent = isReading ? '읽는 중...' : '멈춤';
+          btnPlay.textContent = isReading ? '⏸ 멈춤' : '▶ 읽어주기';
+        }
+
+        function stopReading() {
+          isReading = false;
+          if (readTimer) { clearTimeout(readTimer); readTimer = null; }
+          try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+          renderScene();
+        }
+
+        function speakCurrentLine() {
+          if (!isReading) return;
+          var st = STORIES[curStoryIdx];
+          if (!st || curLineIdx >= st.lines.length) {
+            isReading = false;
+            curLineIdx = 0;
+            statEl.textContent = '동화 끝! 🌙';
+            btnPlay.textContent = '▶ 다시 듣기';
+            return;
+          }
+          renderScene();
+          var text = st.lines[curLineIdx].t;
+          var advanced = false;
+          function goNext() {
+            if (advanced || !isReading) return;
+            advanced = true;
+            curLineIdx++;
+            if (curLineIdx >= st.lines.length) {
+              isReading = false;
+              curLineIdx = 0;
+              statEl.textContent = '동화 끝! 🌙';
+              btnPlay.textContent = '▶ 다시 듣기';
+            } else {
+              readTimer = setTimeout(speakCurrentLine, 450);
+            }
+          }
+          try {
+            if (window.speechSynthesis) {
+              window.speechSynthesis.cancel();
+              var u = new SpeechSynthesisUtterance(text);
+              u.lang = 'ko-KR';
+              u.rate = 0.92;
+              u.pitch = 1.05;
+              u.onend = goNext;
+              u.onerror = function () { readTimer = setTimeout(goNext, 3500); };
+              window.speechSynthesis.speak(u);
+              readTimer = setTimeout(goNext, Math.max(4000, text.length * 160));
+              return;
+            }
+          } catch (e) {}
+          readTimer = setTimeout(goNext, 4200);
+        }
+
+        if (btnOpen) {
+          btnOpen.addEventListener('click', function () {
+            pipBox.classList.add('open');
+            pipBox.classList.remove('minimized');
+            if (btnMin) btnMin.textContent = '접기';
+            renderScene();
+          });
+        }
+        if (btnMin) {
+          btnMin.addEventListener('click', function () {
+            var isMin = pipBox.classList.toggle('minimized');
+            btnMin.textContent = isMin ? '펼치기' : '접기';
+          });
+        }
+        if (btnClose) {
+          btnClose.addEventListener('click', function () {
+            stopReading();
+            pipBox.classList.remove('open');
+          });
+        }
+        sel.addEventListener('change', function () {
+          stopReading();
+          curStoryIdx = parseInt(sel.value, 10) || 0;
+          curLineIdx = 0;
+          renderScene();
+        });
+        btnPlay.addEventListener('click', function () {
+          if (isReading) {
+            stopReading();
+          } else {
+            isReading = true;
+            speakCurrentLine();
+          }
+        });
+        btnPrev.addEventListener('click', function () {
+          var was = isReading;
+          stopReading();
+          curLineIdx = Math.max(0, curLineIdx - 1);
+          renderScene();
+          if (was) { isReading = true; speakCurrentLine(); }
+        });
+        btnNext.addEventListener('click', function () {
+          var was = isReading;
+          stopReading();
+          var st = STORIES[curStoryIdx];
+          curLineIdx = Math.min(st.lines.length - 1, curLineIdx + 1);
+          renderScene();
+          if (was) { isReading = true; speakCurrentLine(); }
+        });
+      })();
     })();
   </script>
 </body>
