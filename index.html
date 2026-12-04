@@ -2177,14 +2177,23 @@
       max-width: none !important;
       width: 100%;
     }
-    body.grand-room .hero-header,
+    body.grand-room .header-grid,
     body.grand-room .bottom-bar,
     body.grand-room .pixel-grass,
     body.grand-room #nightOverlay,
     body.grand-room #morningOverlay,
     body.grand-room #subtabSkyBg,
-    body.grand-room .tab-panel:not(#tab-chat) {
+    body.grand-room .tab-pill:not([data-tab="chat"]):not([data-tab="news"]),
+    body.grand-room .tab-panel:not(#tab-chat):not(#tab-news) {
       display: none !important;
+    }
+    body.grand-room .hero-header {
+      background: #ffffff !important;
+      border-bottom: 2px solid #e2e8f0 !important;
+      padding: 8px 12px !important;
+    }
+    body.grand-room .tab-bar {
+      margin-top: 0 !important;
     }
     body.grand-room {
       background: #f8fafc !important;
