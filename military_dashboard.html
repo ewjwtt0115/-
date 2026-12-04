@@ -941,6 +941,149 @@
       background: #2c7a43;
       color: #fff;
     }
+
+    /* 딜레마 시나리오 & 라이브 투표 & 도그태그 */
+    .dilemma-meters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .meter-box {
+      background: #ffffff;
+      border: 1px solid #d5ddd0;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .meter-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+    .meter-track {
+      height: 8px;
+      background: #e5ebe0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .meter-fill-sec { height: 100%; background: #2c7a43; transition: width 0.3s; }
+    .meter-fill-mor { height: 100%; background: #c88a1e; transition: width 0.3s; }
+
+    .dilemma-story {
+      background: #1b271a;
+      color: #f2f6ec;
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+    .dilemma-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .dilemma-btn {
+      text-align: left;
+      background: #ffffff;
+      border: 1.5px solid #cfd8c9;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dilemma-btn:hover { border-color: var(--accent-green); background: #edf5ea; }
+
+    .vote-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .vote-opt-btn {
+      width: 100%;
+      text-align: left;
+      background: #ffffff;
+      border: 1.5px solid #cfd8c9;
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .vote-opt-btn:hover { border-color: var(--accent-navy); }
+    .vote-opt-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+    .vote-track {
+      height: 11px;
+      background: #e5ebe0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .vote-fill-a { height: 100%; background: linear-gradient(90deg, #1f3a52, #3b6f9c); transition: width 0.4s; }
+    .vote-fill-b { height: 100%; background: linear-gradient(90deg, #b9382c, #e06b5e); transition: width 0.4s; }
+
+    /* 디지털 도그태그(인식표) */
+    .dogtag-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 10px;
+    }
+    .dt-chip {
+      border: 1.5px solid #c6d0be;
+      background: #ffffff;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dt-chip.selected {
+      background: #2c5e3b;
+      color: #fff;
+      border-color: #2c5e3b;
+    }
+    .dogtag-plate {
+      background: linear-gradient(135deg, #cfd6d2, #9aa49e 45%, #d9dfdb);
+      border: 2px solid #6b756f;
+      border-radius: 18px;
+      padding: 12px 16px;
+      color: #1c2420;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 6px 14px rgba(0,0,0,0.22);
+      position: relative;
+    }
+    .dogtag-hole {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #2a3726;
+      border: 2px solid #758079;
+      position: absolute;
+      top: 12px;
+      right: 14px;
+    }
+    .dogtag-title {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #36413b;
+    }
+    .dogtag-values {
+      font-size: 14px;
+      font-weight: 900;
+      margin-top: 4px;
+      letter-spacing: -0.02em;
+    }
   </style>
 </head>
 <body>
@@ -976,10 +1119,11 @@
     <!-- 상단 탭 -->
     <nav class="tab-nav">
       <button class="tab-btn active" data-tab="home">🏠 대시보드</button>
-      <button class="tab-btn" data-tab="news">📰 안보 뉴스 · 인지전</button>
-      <button class="tab-btn" data-tab="quiz">⚔️ 퀴즈 배틀</button>
+      <button class="tab-btn" data-tab="sim">🎮 딜레마 · 라이브 투표</button>
       <button class="tab-btn" data-tab="ar">🎯 AR 전술 작전</button>
-      <button class="tab-btn" data-tab="dex">📖 호국·장비 도감</button>
+      <button class="tab-btn" data-tab="news">📰 안보 뉴스</button>
+      <button class="tab-btn" data-tab="quiz">⚔️ 퀴즈 배틀</button>
+      <button class="tab-btn" data-tab="dex">📖 도감</button>
       <button class="tab-btn" data-tab="talk">💬 소대 톡</button>
     </nav>
 
@@ -1050,26 +1194,80 @@
             <div class="quote-text">“안보는 거창한 구호가 아니라, 내 가족과 전우의 평범한 오늘을 지키는 가장 확실한 약속이다.”</div>
           </div>
 
-          <div class="card-head" style="margin-top:12px; margin-bottom:8px;">
-            <div class="card-title" style="font-size:14.5px;">🏆 우리 중대 소대별 참여율</div>
-            <span class="badge badge-navy">실시간 집계</span>
+          <div class="card-head" style="margin-top:8px; margin-bottom:4px;">
+            <div class="card-title" style="font-size:14.5px;">🪪 내가 지키는 가치 · 디지털 인식표</div>
+            <span class="badge badge-gold" id="dtCount">3개 선택됨</span>
           </div>
-          <div class="rank-list">
-            <div class="rank-row">
-              <span class="rank-name">1소대</span>
-              <div class="rank-track"><div class="rank-bar" style="width:91%"></div></div>
-              <span class="rank-pct">91%</span>
+          <div class="dogtag-chips" id="dtChips">
+            <button class="dt-chip selected" onclick="toggleDogtag(this)">👨‍👩‍👧‍👦 우리 가족</button>
+            <button class="dt-chip selected" onclick="toggleDogtag(this)">🏘️ 내 고향 일상</button>
+            <button class="dt-chip selected" onclick="toggleDogtag(this)">🤝 전우의 안전</button>
+            <button class="dt-chip" onclick="toggleDogtag(this)">🇰🇷 자유민주주의</button>
+            <button class="dt-chip" onclick="toggleDogtag(this)">🚀 전역 후 내 꿈</button>
+          </div>
+          <div class="dogtag-plate">
+            <div class="dogtag-hole"></div>
+            <div class="dogtag-title">ROK ARMY · PERSONAL GUARD TAG (2기-A조)</div>
+            <div class="dogtag-values" id="dtPreview">내가 지키는 것: 우리 가족 · 내 고향 일상 · 전우의 안전</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1-2. 위기 상황 딜레마 & 강당 200명 실시간 라이브 투표 -->
+    <section id="tab-sim" class="tab-panel">
+      <div class="grid-equal">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">🎮 위기 상황 딜레마 선택 게임</div>
+            <span class="badge badge-gold" id="dilStepBadge">상황 1 / 2</span>
+          </div>
+          <div class="dilemma-meters">
+            <div class="meter-box">
+              <div class="meter-head"><span>🛡️ 부대 보안력</span><span id="secVal">80%</span></div>
+              <div class="meter-track"><div class="meter-fill-sec" id="secBar" style="width:80%"></div></div>
             </div>
-            <div class="rank-row">
-              <span class="rank-name">2소대 (나)</span>
-              <div class="rank-track"><div class="rank-bar" style="width:84%; background:linear-gradient(90deg,#c88a1e,#e5b94c)"></div></div>
-              <span class="rank-pct">84%</span>
+            <div class="meter-box">
+              <div class="meter-head"><span>🔥 전우 신뢰·사기</span><span id="morVal">75%</span></div>
+              <div class="meter-track"><div class="meter-fill-mor" id="morBar" style="width:75%"></div></div>
             </div>
-            <div class="rank-row">
-              <span class="rank-name">3소대</span>
-              <div class="rank-track"><div class="rank-bar" style="width:76%"></div></div>
-              <span class="rank-pct">76%</span>
-            </div>
+          </div>
+          <div class="dilemma-story" id="dilStory">
+            [상황 1] 휴가 중 동기 단톡방에 “오늘 밤 우리 사단 비상 출동 대기 걸렸다”는 출처 불명 캡처가 올라왔다. 동기들이 사실이냐며 술렁인다. 나의 선택은?
+          </div>
+          <div class="dilemma-choices" id="dilChoices">
+            <button class="dilemma-btn" onclick="pickDilemma(0)">① “어 나도 들은 듯?” 하고 다른 방에도 공유한다</button>
+            <button class="dilemma-btn" onclick="pickDilemma(1)">② “비공식 캡처는 낚시일 수 있으니 부대 공식 공지 전까진 멈추자”고 알린다</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">📊 강당 200명 실시간 라이브 투표</div>
+            <span class="badge badge-navy" id="voteTotalBadge">현재 198 / 200명 참여</span>
+          </div>
+          <div style="font-size:14px; font-weight:900; line-height:1.45; margin-bottom:4px;">
+            Q. 현대전(미래전)에서 우리 군이 더 경계해야 할 위협은 무엇이라고 생각하나요?
+          </div>
+          <div style="font-size:12px; color:var(--ink-soft);">투표 시 강당 메인 스크린과 소대 대항전 그래프가 즉시 업데이트됩니다.</div>
+          <div class="vote-bar-wrap">
+            <button class="vote-opt-btn" onclick="castVote('A')">
+              <div class="vote-opt-top">
+                <span>A. SNS 가짜뉴스·AI 딥페이크 등 ‘인지전·사이버 위협’</span>
+                <span id="votePctA">61% (121명)</span>
+              </div>
+              <div class="vote-track"><div class="vote-fill-a" id="voteBarA" style="width:61%"></div></div>
+            </button>
+            <button class="vote-opt-btn" onclick="castVote('B')">
+              <div class="vote-opt-top">
+                <span>B. 미사일·드론·포격 등 ‘직접적 물리적 도발’</span>
+                <span id="votePctB">39% (77명)</span>
+              </div>
+              <div class="vote-track"><div class="vote-fill-b" id="voteBarB" style="width:39%"></div></div>
+            </button>
+          </div>
+          <div class="fact-result show" id="voteNotice" style="margin-top:12px;">
+            💡 2소대는 현재 A안(인지전·사이버 위협) 선택 비율이 가장 높습니다!
           </div>
         </div>
       </div>
@@ -1427,6 +1625,100 @@
 
       layer.appendChild(el);
       setTimeout(() => { if (el.parentNode) el.remove(); }, 3400);
+    }
+
+    // 디지털 인식표(도그태그) 선택
+    function toggleDogtag(btn) {
+      const chips = Array.from(document.querySelectorAll('#dtChips .dt-chip'));
+      if (btn.classList.contains('selected')) {
+        if (chips.filter(c => c.classList.contains('selected')).length <= 1) return;
+        btn.classList.remove('selected');
+      } else {
+        if (chips.filter(c => c.classList.contains('selected')).length >= 3) {
+          const first = chips.find(c => c.classList.contains('selected'));
+          if (first) first.classList.remove('selected');
+        }
+        btn.classList.add('selected');
+      }
+      const picked = chips.filter(c => c.classList.contains('selected')).map(c => c.textContent.replace(/^[^\s]+\s/, ''));
+      document.getElementById('dtCount').textContent = picked.length + '개 선택됨';
+      document.getElementById('dtPreview').textContent = '내가 지키는 것: ' + picked.join(' · ');
+    }
+
+    // 위기 상황 딜레마 선택 게임
+    let dilStep = 1;
+    let secScore = 80;
+    let morScore = 75;
+    function pickDilemma(choiceIdx) {
+      const story = document.getElementById('dilStory');
+      const choices = document.getElementById('dilChoices');
+      const badge = document.getElementById('dilStepBadge');
+      if (dilStep === 1) {
+        if (choiceIdx === 0) {
+          secScore = Math.max(20, secScore - 25);
+          morScore = Math.max(30, morScore - 15);
+          story.textContent = '⚠️ [결과] 확인되지 않은 정보가 퍼지며 부대 보안 점검이 강화됐습니다! 다음 상황: 초병 근무 중 영내 주변에 정체불명 드론이 떠 있다.';
+        } else {
+          secScore = Math.min(100, secScore + 15);
+          morScore = Math.min(100, morScore + 10);
+          updateXp(100);
+          story.textContent = '✅ [최고의 선택] 가짜뉴스 확산을 막고 전우들의 동요를 잠재웠습니다! 다음 상황: 초병 근무 중 영내 주변에 미상 드론이 포착됐다.';
+        }
+        dilStep = 2;
+        badge.textContent = '상황 2 / 2';
+        choices.innerHTML =
+          '<button class="dilemma-btn" onclick="pickDilemma(0)">① 일단 개인 폰으로 사진부터 찍어 SNS에 올린다</button>' +
+          '<button class="dilemma-btn" onclick="pickDilemma(1)">② 즉시 지휘통제실에 보고하고 시선·경로를 추적한다</button>';
+      } else {
+        if (choiceIdx === 0) {
+          secScore = Math.max(10, secScore - 30);
+          story.textContent = '🚨 [작전 경고] 군사보안 위반 위험! 경계 작전 중 임의 촬영·업로드는 적에게 정보를 노출할 수 있습니다.';
+        } else {
+          secScore = Math.min(100, secScore + 10);
+          morScore = Math.min(100, morScore + 15);
+          updateXp(150);
+          story.textContent = '🏆 [작전 성공!] 신속한 보고와 보안 준수로 부대와 전우를 완벽히 지켜냈습니다. (+150 XP)';
+        }
+        badge.textContent = '작전 종료';
+        choices.innerHTML = '<button class="dilemma-btn" onclick="resetDilemma()">🔄 처음부터 다시 시뮬레이션하기</button>';
+      }
+      document.getElementById('secVal').textContent = secScore + '%';
+      document.getElementById('morVal').textContent = morScore + '%';
+      document.getElementById('secBar').style.width = secScore + '%';
+      document.getElementById('morBar').style.width = morScore + '%';
+    }
+    function resetDilemma() {
+      dilStep = 1; secScore = 80; morScore = 75;
+      document.getElementById('secVal').textContent = '80%';
+      document.getElementById('morVal').textContent = '75%';
+      document.getElementById('secBar').style.width = '80%';
+      document.getElementById('morBar').style.width = '75%';
+      document.getElementById('dilStepBadge').textContent = '상황 1 / 2';
+      document.getElementById('dilStory').textContent = '[상황 1] 휴가 중 동기 단톡방에 “오늘 밤 우리 사단 비상 출동 대기 걸렸다”는 출처 불명 캡처가 올라왔다. 동기들이 사실이냐며 술렁인다. 나의 선택은?';
+      document.getElementById('dilChoices').innerHTML =
+        '<button class="dilemma-btn" onclick="pickDilemma(0)">① “어 나도 들은 듯?” 하고 다른 방에도 공유한다</button>' +
+        '<button class="dilemma-btn" onclick="pickDilemma(1)">② “비공식 캡처는 낚시일 수 있으니 부대 공식 공지 전까진 멈추자”고 알린다</button>';
+    }
+
+    // 강당 200명 실시간 라이브 투표
+    let voteA = 121;
+    let voteB = 77;
+    let hasVoted = false;
+    function castVote(side) {
+      if (!hasVoted) {
+        if (side === 'A') voteA += 1; else voteB += 1;
+        hasVoted = true;
+        updateXp(80);
+      }
+      const total = voteA + voteB;
+      const pctA = Math.round((voteA / total) * 100);
+      const pctB = 100 - pctA;
+      document.getElementById('voteTotalBadge').textContent = '현재 ' + total + ' / 200명 참여';
+      document.getElementById('votePctA').textContent = pctA + '% (' + voteA + '명)';
+      document.getElementById('votePctB').textContent = pctB + '% (' + voteB + '명)';
+      document.getElementById('voteBarA').style.width = pctA + '%';
+      document.getElementById('voteBarB').style.width = pctB + '%';
+      document.getElementById('voteNotice').textContent = '✅ 투표 반영 완료! 강당 메인 스크린에 내 의견이 실시간 반영되었습니다. (+80 XP)';
     }
   </script>
 </body>
