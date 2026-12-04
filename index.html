@@ -4216,7 +4216,7 @@
             return '<button class="mission-btn ' + (isDone ? 'done' : '') + '" data-bmid="' + m.id + '">' +
               '<span class="mission-icon">' + m.icon + '</span>' +
               '<span style="flex:1;text-align:left;">' + m.label + '</span>' +
-              '<span style="font-size:20px;font-weight:900;padding:4px 14px;border-radius:999px;border:2px solid ' + (isDone ? '#15803d' : '#1e293b') + ';background:' + (isDone ? '#bbf7d0' : '#ffffff') + ';color:' + (isDone ? '#14532d' : '#1e293b') + ';">' + (isDone ? '완료!' : '터치') + '</span>' +
+              (isDone ? '<span style="font-size:20px;font-weight:900;padding:4px 14px;border-radius:999px;border:2px solid #15803d;background:#bbf7d0;color:#14532d;">완료!</span>' : '') +
             '</button>';
           }).join('');
           grid.querySelectorAll('[data-bmid]').forEach(function (btn) {
