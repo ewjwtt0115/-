@@ -4077,6 +4077,13 @@
         if (!AC) return;
         if (!audioCtx) audioCtx = new AC();
         if (audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume();
+        try {
+          var sil = audioCtx.createBuffer(1, 1, 22050);
+          var src = audioCtx.createBufferSource();
+          src.buffer = sil;
+          src.connect(audioCtx.destination);
+          src.start(0);
+        } catch (e) {}
         var track = BGM_TRACKS[bgmCurIdx];
         var step = 0;
         var verse = 1;
@@ -4109,22 +4116,38 @@
           var pair = track.notes[step++];
           var noteName = pair[0];
           var beats = pair[1] || 1;
-          var durMs = Math.round(beats * track.tempo);
+          var durMs = Math.round(beats * (track.tempo * 1.18));
           if (noteName && NOTE_FREQ[noteName]) {
+            var baseFreq = NOTE_FREQ[noteName];
+            var nowT = audioCtx.currentTime;
+            var ringSec = (durMs / 1000) * 2.1;
+            var hiScale = baseFreq > 800 ? 0.75 : 1;
+
+            // 메인 오르골/피아노 음
             var osc = audioCtx.createOscillator();
             var gain = audioCtx.createGain();
-            osc.type = track.wave || 'sine';
-            osc.frequency.setValueAtTime(NOTE_FREQ[noteName], audioCtx.currentTime);
-            var isBell = (track.wave || 'sine') === 'sine';
-            var vol = isBell ? 0.11 : 0.055;
-            var ringSec = isBell ? (durMs / 1000) * 1.45 : (durMs / 1000) * 0.92;
-            gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-            gain.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + 0.015);
-            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + ringSec);
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(baseFreq, nowT);
+            gain.gain.setValueAtTime(0.001, nowT);
+            gain.gain.linearRampToValueAtTime(0.095 * hiScale, nowT + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.0008, nowT + ringSec);
             osc.connect(gain);
             gain.connect(audioCtx.destination);
-            osc.start();
-            osc.stop(audioCtx.currentTime + ringSec + 0.03);
+            osc.start(nowT);
+            osc.stop(nowT + ringSec + 0.05);
+
+            // 한 옥타브 아래 따뜻한 화음 (서정적 울림)
+            var subOsc = audioCtx.createOscillator();
+            var subGain = audioCtx.createGain();
+            subOsc.type = 'sine';
+            subOsc.frequency.setValueAtTime(baseFreq * 0.5, nowT);
+            subGain.gain.setValueAtTime(0.001, nowT);
+            subGain.gain.linearRampToValueAtTime(0.032, nowT + 0.04);
+            subGain.gain.exponentialRampToValueAtTime(0.0005, nowT + ringSec * 1.15);
+            subOsc.connect(subGain);
+            subGain.connect(audioCtx.destination);
+            subOsc.start(nowT);
+            subOsc.stop(nowT + ringSec * 1.15 + 0.05);
           }
           bgmStepTimer = setTimeout(nextNote, durMs);
         }
