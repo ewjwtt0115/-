@@ -1399,7 +1399,7 @@
         <div>
           <div class="brand-title">
             장병 정신전력 대시보드
-            <span class="anon-tag" id="headerAnonTag">익명코드 · 2기-A조</span>
+            <span class="anon-tag" id="headerAnonTag" style="display:none;"></span>
           </div>
           <div class="brand-sub">오늘도 내가 지키는 자유와 일상 · 참여형 안보·국가관 플랫폼</div>
         </div>
@@ -2053,7 +2053,7 @@
       </div>
       <div class="profile-grid2">
         <div class="profile-field">
-          <label>기수 / 교육 조 (익명코드)</label>
+          <label>기수 / 교육 조</label>
           <input class="profile-input" id="profCohort" placeholder="예: 2기-A조" />
         </div>
         <div class="profile-field">
@@ -2605,8 +2605,12 @@
     function applyUserProfileToUI(p) {
       const tag = document.getElementById('headerAnonTag');
       if (tag) {
-        const label = p.name ? (p.name + ' · ' + (p.cohort || '2기-A조')) : ('익명코드 · ' + (p.cohort || '2기-A조'));
-        tag.textContent = label;
+        if (p.name || p.unit) {
+          tag.style.display = 'inline-block';
+          tag.textContent = [p.unit, p.name].filter(Boolean).join(' · ');
+        } else {
+          tag.style.display = 'none';
+        }
       }
       const rankEl = document.getElementById('rankText');
       if (rankEl && p.rank) {
