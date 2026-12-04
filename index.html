@@ -5504,6 +5504,7 @@
         modalBackdrop.classList.remove('active');
       }
       modalBackdrop.addEventListener('click', (e) => {
+        if (Date.now() - (window._modalOpenedAt || 0) < 450) return;
         if (e.target === modalBackdrop && !window._battleModalOpen && !window._catchModalOpen) closeModal();
       });
 
@@ -6101,7 +6102,7 @@
           });
         });
         box.querySelectorAll('[data-dex-num]').forEach(function (c) {
-          onTap(c, function () {
+          c.addEventListener('click', function () {
             openPokemonDetailModal(c.getAttribute('data-dex-kid'), parseInt(c.getAttribute('data-dex-num'), 10));
           });
         });
@@ -6374,6 +6375,7 @@
           '<div style="display:flex;justify-content:center;margin-top:10px;">' +
             '<button class="mini-btn" id="closePokeDetailBtn" style="padding:8px 24px;font-size:15px;">닫기</button>' +
           '</div>';
+        window._modalOpenedAt = Date.now();
         bd.classList.add('active');
         document.getElementById('closePokeDetailBtn').addEventListener('click', function () {
           mc.style.maxWidth = '';
