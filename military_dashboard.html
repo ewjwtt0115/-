@@ -1090,6 +1090,70 @@
       margin-top: 4px;
       letter-spacing: -0.02em;
     }
+
+    /* 마인크래프트 스타일 블록 탐험 게임 */
+    .mc-wrap {
+      position: relative;
+      background: #141c14;
+      border: 2px solid #598a49;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .mc-canvas {
+      display: block;
+      width: 100%;
+      height: 360px;
+      background: #233024;
+    }
+    .mc-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: rgba(15, 22, 15, 0.92);
+      color: #e8f3e4;
+      font-size: 12.5px;
+      font-weight: 700;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mc-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: rgba(20, 28, 19, 0.95);
+      border-top: 1px solid rgba(255,255,255,0.1);
+      gap: 10px;
+    }
+    .dpad {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .dpad-btn {
+      width: 42px;
+      height: 38px;
+      border-radius: 8px;
+      border: 1.5px solid #6b8760;
+      background: #2a3a26;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .dpad-btn:active { background: #46693d; }
+    .mc-action-btn {
+      padding: 9px 15px;
+      border-radius: 9px;
+      border: none;
+      background: #c88a1e;
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -1127,6 +1191,7 @@
       <button class="tab-btn active" data-tab="home">🏠 대시보드</button>
       <button class="tab-btn" data-tab="sim">🎮 딜레마 · 라이브 투표</button>
       <button class="tab-btn" data-tab="ar">🎯 AR 전술 작전</button>
+      <button class="tab-btn" data-tab="block">🧱 3D 블록 탐험</button>
       <button class="tab-btn" data-tab="news">📰 안보 뉴스 · 현장 뷰</button>
       <button class="tab-btn" data-tab="quiz">⚔️ 퀴즈 배틀</button>
       <button class="tab-btn" data-tab="dex">📖 도감</button>
@@ -1274,6 +1339,32 @@
           </div>
           <div class="fact-result show" id="voteNotice" style="margin-top:12px;">
             💡 2소대는 현재 A안(인지전·사이버 위협) 선택 비율이 가장 높습니다!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-3. 마인크래프트 스타일 블록 탐험 게임 -->
+    <section id="tab-block" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">🧱 블록 월드 안보 탐험 · 전쟁의 참상과 평화</div>
+          <span class="badge badge-gold" id="mcProgressBadge">조사 완료: 0 / 3곳</span>
+        </div>
+        <div class="mc-wrap">
+          <div class="mc-hud">
+            <span id="mcStoryText">방향키(WASD)나 아래 버튼으로 장병 캐릭터를 움직여 3곳의 현장 블록을 조사하세요!</span>
+            <span style="color:#f6c954;">좌측: 전쟁 피해 구역 · 우측: 수호 평화 구역</span>
+          </div>
+          <canvas id="mcCanvas" class="mc-canvas" width="900" height="360"></canvas>
+          <div class="mc-controls">
+            <div class="dpad">
+              <button class="dpad-btn" onclick="moveHero(-1,0)">◀</button>
+              <button class="dpad-btn" onclick="moveHero(0,-1)">▲</button>
+              <button class="dpad-btn" onclick="moveHero(0,1)">▼</button>
+              <button class="dpad-btn" onclick="moveHero(1,0)">▶</button>
+            </div>
+            <button class="mc-action-btn" onclick="jumpAndInspect()">⬆️ 점프 &amp; 현장 조사</button>
           </div>
         </div>
       </div>
@@ -1763,6 +1854,161 @@
       document.getElementById('voteBarB').style.width = pctB + '%';
       document.getElementById('voteNotice').textContent = '✅ 투표 반영 완료! 강당 메인 스크린에 내 의견이 실시간 반영되었습니다. (+80 XP)';
     }
+
+    // 마인크래프트 스타일 블록 탐험 게임
+    const mcCanvas = document.getElementById('mcCanvas');
+    const mcCtx = mcCanvas.getContext('2d');
+    const hero = { x: 450, y: 210, dir: 1, step: 0, jumpY: 0, vy: 0 };
+    const mcSpots = [
+      { id: 1, x: 150, y: 185, done: false, title: '🏚️ 무너진 아파트 잔해', msg: '[전쟁 피해 구역] 평범한 주민들이 살던 아파트가 포격으로 무너졌습니다. 평화는 당연하지 않습니다.' },
+      { id: 2, x: 310, y: 260, done: false, title: '🏫 훼손된 초등학교', msg: '[전쟁 피해 구역] 아이들의 웃음소리가 멈춘 교실. 전쟁의 가장 큰 피해자는 평범한 일상입니다.' },
+      { id: 3, x: 740, y: 195, done: false, title: '🇰🇷 태극기 · GOP 초소', msg: '[수호 평화 구역] 오늘도 최전선을 지키는 장병 덕분에 우리의 가족과 일상이 안전합니다! (+200 XP)' }
+    ];
+
+    function moveHero(dx, dy) {
+      hero.x = Math.max(40, Math.min(860, hero.x + dx * 28));
+      hero.y = Math.max(95, Math.min(325, hero.y + dy * 24));
+      if (dx !== 0) hero.dir = dx > 0 ? 1 : -1;
+      hero.step += 1;
+      checkNearSpot();
+      drawMcWorld();
+    }
+
+    function jumpAndInspect() {
+      if (hero.jumpY === 0) hero.vy = -9;
+      checkNearSpot(true);
+    }
+
+    function checkNearSpot(forceMsg) {
+      let found = null;
+      mcSpots.forEach(s => {
+        const dist = Math.hypot(hero.x - s.x, hero.y - s.y);
+        if (dist < 62) found = s;
+      });
+      if (found) {
+        if (!found.done) {
+          found.done = true;
+          updateXp(100);
+          const doneCnt = mcSpots.filter(s => s.done).length;
+          document.getElementById('mcProgressBadge').textContent = '조사 완료: ' + doneCnt + ' / 3곳';
+        }
+        document.getElementById('mcStoryText').textContent = found.msg;
+      } else if (forceMsg) {
+        document.getElementById('mcStoryText').textContent = '주변에 조사할 현장 블록이 없어요. 표시된 구역 가까이 이동해 보세요!';
+      }
+    }
+
+    function drawBlock(x, y, w, h, topCol, sideCol) {
+      mcCtx.fillStyle = sideCol;
+      mcCtx.fillRect(x, y, w, h);
+      mcCtx.fillStyle = topCol;
+      mcCtx.fillRect(x, y - 8, w, 8);
+      mcCtx.strokeStyle = 'rgba(0,0,0,0.22)';
+      mcCtx.strokeRect(x, y - 8, w, h + 8);
+    }
+
+    function drawMcWorld() {
+      mcCtx.clearRect(0, 0, 900, 360);
+
+      // 좌측(폐허 잿빛 하늘/땅) vs 우측(평화 초록 땅)
+      mcCtx.fillStyle = '#2d2928';
+      mcCtx.fillRect(0, 0, 450, 88);
+      mcCtx.fillStyle = '#3a3633';
+      mcCtx.fillRect(0, 88, 450, 272);
+
+      mcCtx.fillStyle = '#3b6d8c';
+      mcCtx.fillRect(450, 0, 450, 88);
+      mcCtx.fillStyle = '#477a43';
+      mcCtx.fillRect(450, 88, 450, 272);
+
+      // 블록 타일 격자
+      mcCtx.strokeStyle = 'rgba(0,0,0,0.12)';
+      for (let gx = 0; gx < 900; gx += 45) {
+        mcCtx.beginPath(); mcCtx.moveTo(gx, 88); mcCtx.lineTo(gx, 360); mcCtx.stroke();
+      }
+      for (let gy = 88; gy < 360; gy += 36) {
+        mcCtx.beginPath(); mcCtx.moveTo(0, gy); mcCtx.lineTo(900, gy); mcCtx.stroke();
+      }
+
+      // 폐허 블록 건물들
+      drawBlock(95, 130, 80, 52, '#736c68', '#524c48');
+      drawBlock(125, 104, 38, 26, '#5c5552', '#3d3835');
+      drawBlock(270, 210, 74, 42, '#7a7069', '#59504a');
+
+      // 평화 구역 나무 & 초소 블록
+      drawBlock(695, 132, 86, 56, '#75916b', '#4d6646');
+      drawBlock(610, 220, 24, 38, '#7d5638', '#5c3c24');
+      drawBlock(594, 186, 56, 34, '#5fa852', '#3b7d31');
+      // 태극기 폴대
+      mcCtx.fillStyle = '#d9ded8';
+      mcCtx.fillRect(790, 95, 4, 85);
+      mcCtx.fillStyle = '#ffffff';
+      mcCtx.fillRect(794, 96, 32, 20);
+      mcCtx.fillStyle = '#c9342e';
+      mcCtx.fillRect(805, 102, 10, 4);
+      mcCtx.fillStyle = '#1f4e8c';
+      mcCtx.fillRect(805, 106, 10, 4);
+
+      // 조사 포인트 마커
+      mcSpots.forEach(s => {
+        mcCtx.fillStyle = s.done ? '#4caf50' : '#f6c954';
+        mcCtx.beginPath();
+        mcCtx.arc(s.x, s.y, 13, 0, Math.PI * 2);
+        mcCtx.fill();
+        mcCtx.fillStyle = '#141c14';
+        mcCtx.font = 'bold 12px sans-serif';
+        mcCtx.textAlign = 'center';
+        mcCtx.fillText(s.done ? '✓' : '!', s.x, s.y + 4);
+      });
+
+      // 마인크래프트 스타일 네모 장병 캐릭터
+      const hy = hero.y + hero.jumpY;
+      const swing = (hero.step % 2 === 0) ? 3 : -3;
+      // 그림자
+      mcCtx.fillStyle = 'rgba(0,0,0,0.35)';
+      mcCtx.fillRect(hero.x - 14, hero.y + 18, 28, 6);
+      // 다리
+      mcCtx.fillStyle = '#2d4029';
+      mcCtx.fillRect(hero.x - 10, hy + 2 + swing, 8, 16);
+      mcCtx.fillRect(hero.x + 2, hy + 2 - swing, 8, 16);
+      // 몸통(군복)
+      mcCtx.fillStyle = '#47613d';
+      mcCtx.fillRect(hero.x - 12, hy - 18, 24, 22);
+      // 팔
+      mcCtx.fillStyle = '#58754b';
+      mcCtx.fillRect(hero.x - 18, hy - 16 - swing, 6, 16);
+      mcCtx.fillRect(hero.x + 12, hy - 16 + swing, 6, 16);
+      // 얼굴 & 헬멧
+      mcCtx.fillStyle = '#f2c9a0';
+      mcCtx.fillRect(hero.x - 10, hy - 36, 20, 18);
+      mcCtx.fillStyle = '#33472c';
+      mcCtx.fillRect(hero.x - 12, hy - 42, 24, 10);
+      // 눈
+      mcCtx.fillStyle = '#1a1a1a';
+      const eyeOffset = hero.dir > 0 ? 2 : -4;
+      mcCtx.fillRect(hero.x - 3 + eyeOffset, hy - 29, 3, 4);
+      mcCtx.fillRect(hero.x + 3 + eyeOffset, hy - 29, 3, 4);
+    }
+
+    setInterval(() => {
+      if (hero.jumpY !== 0 || hero.vy !== 0) {
+        hero.jumpY += hero.vy;
+        hero.vy += 1.5;
+        if (hero.jumpY >= 0) { hero.jumpY = 0; hero.vy = 0; }
+        drawMcWorld();
+      }
+    }, 30);
+
+    window.addEventListener('keydown', (e) => {
+      if (!document.getElementById('tab-block').classList.contains('active')) return;
+      if (e.key === 'ArrowLeft' || e.key === 'a') moveHero(-1, 0);
+      if (e.key === 'ArrowRight' || e.key === 'd') moveHero(1, 0);
+      if (e.key === 'ArrowUp' || e.key === 'w') moveHero(0, -1);
+      if (e.key === 'ArrowDown' || e.key === 's') moveHero(0, 1);
+      if (e.key === ' ') { e.preventDefault(); jumpAndInspect(); }
+    });
+
+    drawMcWorld();
   </script>
 </body>
 </html>
