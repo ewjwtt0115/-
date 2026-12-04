@@ -4488,7 +4488,7 @@
         // 선택된 날짜 일정 + 추가 폼
         const selEvents = events.filter(ev => ev.date === selectedDateKey);
         const cfg = getConfig();
-        const whoOptions = ['공통'].concat(cfg.kids.map(function (k) { return k.name; }), cfg.parents)
+        const whoOptions = ['가족'].concat(cfg.kids.map(function (k) { return k.name; }), cfg.parents)
           .map(w => `<option value="${w}">${w}</option>`).join('');
 
         const selBox = document.getElementById('calSelectedBox');
@@ -4585,7 +4585,7 @@
 
       function renderTodoSection(filterElId, listElId, selectElId, countElId) {
         const cfg = getConfig();
-        const whoList = ['전체', '공통'].concat(cfg.kids.map(function (k) { return k.name; }), cfg.parents, ['장보기']);
+        const whoList = ['전체'].concat(cfg.kids.map(function (k) { return k.name; }), cfg.parents, ['장보기']);
         const todos = getTodos();
         const doneCount = todos.filter(t => t.done).length;
         if (countElId === 'dashTodoCount') {
@@ -6938,7 +6938,7 @@
         var bd = document.getElementById('modalBackdrop');
         var mc = document.getElementById('modalCard');
         var cfg = getConfig();
-        var whoOpts = ['공통'].concat(cfg.kids.map(function (k) { return k.name; })).concat(cfg.parents);
+        var whoOpts = ['가족'].concat(cfg.kids.map(function (k) { return k.name; })).concat(cfg.parents);
         mc.innerHTML =
           '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
             '<div style="font-size:18px;font-weight:900;">📅 ' + dateKey + ' (' + dows[dow] + ') 일정 추가</div>' +
@@ -6963,7 +6963,7 @@
           var title = (document.getElementById('schedTitleInp').value || '').trim();
           if (!title) return;
           var timeStr = (document.getElementById('schedTimeInp').value || '').trim();
-          var who = document.getElementById('schedWhoInp').value || '공통';
+          var who = document.getElementById('schedWhoInp').value || '가족';
           var rep = document.getElementById('schedRepeatChk').checked;
           if (rep) {
             var ws = getWeeklySched();
@@ -6983,7 +6983,7 @@
         var card = document.getElementById('scheduleTabCard');
         if (!card) return;
         var cfg = getConfig();
-        var whoList = ['전체', '공통'].concat(cfg.kids.map(function (k) { return k.name; })).concat(cfg.parents);
+        var whoList = ['전체'].concat(cfg.kids.map(function (k) { return k.name; })).concat(cfg.parents);
         var now = new Date();
         var sun = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay() + (schedWeekOffset * 7));
         var sat = new Date(sun.getFullYear(), sun.getMonth(), sun.getDate() + 6);
