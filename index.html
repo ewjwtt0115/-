@@ -2415,16 +2415,67 @@
 
     /* === 폰/태블릿 세로 모드(767px 이하) 겹침 방지 & 1열 정리 === */
     @media (max-width: 767px) {
+      body {
+        padding-bottom: 84px !important;
+      }
+      .main-wrap {
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+        padding-bottom: 84px !important;
+      }
       .tab-bar {
         display: flex;
-        flex-wrap: wrap;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
         justify-content: flex-start;
-        gap: 4px;
+        padding-bottom: 4px;
       }
       .tab-bar .tab-pill {
-        font-size: 12px !important;
-        padding: 6px 10px !important;
-        margin: 2px !important;
+        font-size: 13px !important;
+        padding: 7px 11px !important;
+        margin: 0 6px 0 0 !important;
+        white-space: nowrap !important;
+        flex: 0 0 auto !important;
+      }
+      body.tab-kids #kidsDetailGrid .card-head {
+        flex-wrap: wrap !important;
+      }
+      body.tab-kids #kidsDetailGrid .poke-avatar.lg {
+        width: 76px !important;
+        height: 76px !important;
+        border-radius: 16px !important;
+      }
+      body.tab-kids #kidsDetailGrid .card-title > div > div:first-child {
+        font-size: 21px !important;
+        line-height: 1.25 !important;
+        white-space: nowrap !important;
+      }
+      body.tab-kids #kidsDetailGrid .card-title > div > div:last-child {
+        font-size: 13.5px !important;
+      }
+      body.tab-kids #kidsDetailGrid .count-pill {
+        font-size: 12.5px !important;
+        padding: 4px 10px !important;
+        white-space: nowrap !important;
+      }
+      body.tab-kids #kidsDetailGrid .card > div:nth-child(2) {
+        font-size: 16px !important;
+        line-height: 1.75 !important;
+        padding: 10px 4px !important;
+      }
+      body.tab-kids #kidsDetailGrid .card > div:last-child {
+        flex-direction: column !important;
+      }
+      body.tab-kids #kidsDetailGrid .card .primary-btn,
+      body.tab-kids #kidsDetailGrid .card .mini-btn {
+        width: 100% !important;
+        padding: 12px 14px !important;
+        font-size: 16px !important;
+        margin-left: 0 !important;
+      }
+      body.tab-kids #kidsDetailGrid .card .mini-btn {
+        margin-top: 8px !important;
       }
       .header-grid, .dash-grid, .village-layout,
       body.tab-kids #kidsDetailGrid,
