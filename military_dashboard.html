@@ -220,6 +220,12 @@
       gap: 12px;
     }
 
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
     .card {
       background: var(--card-bg);
       border: 1.5px solid var(--card-border);
@@ -658,7 +664,7 @@
     }
 
     @media (max-width: 767px) {
-      .grid-2, .grid-equal, .quiz-opts {
+      .grid-2, .grid-equal, .grid-3, .quiz-opts {
         grid-template-columns: 1fr;
       }
       .dex-grid {
@@ -1121,7 +1127,7 @@
       <button class="tab-btn active" data-tab="home">🏠 대시보드</button>
       <button class="tab-btn" data-tab="sim">🎮 딜레마 · 라이브 투표</button>
       <button class="tab-btn" data-tab="ar">🎯 AR 전술 작전</button>
-      <button class="tab-btn" data-tab="news">📰 안보 뉴스</button>
+      <button class="tab-btn" data-tab="news">📰 안보 뉴스 · 현장 뷰</button>
       <button class="tab-btn" data-tab="quiz">⚔️ 퀴즈 배틀</button>
       <button class="tab-btn" data-tab="dex">📖 도감</button>
       <button class="tab-btn" data-tab="talk">💬 소대 톡</button>
@@ -1295,6 +1301,43 @@
             <button class="btn-sm" onclick="checkFact(this, true, '핵심 정리 완료! 첨단 전력과 함께 이를 운용하는 장병의 투철한 군인정신이 핵심입니다.')">핵심 요약 확인 완료 ✓</button>
           </div>
           <div class="fact-result" id="factResult2"></div>
+        </div>
+      </div>
+
+      <!-- 전쟁 참상 · 안보 현장 스트리트뷰 -->
+      <div class="card" style="margin-top:12px;">
+        <div class="card-head">
+          <div class="card-title">🗺️ 전쟁 참상 · 안보 현장 스트리트뷰 체감</div>
+          <span class="badge badge-gold">구글 스트리트뷰 · 네이버지도 바로 연결</span>
+        </div>
+        <div style="font-size:13px; color:var(--ink-soft); margin-bottom:10px; line-height:1.45;">
+          전쟁이 남긴 파괴된 일상과 분단의 현장을 사진 한 장이 아닌 <b>실제 360° 거리뷰</b>로 직접 둘러보며 평화와 안보의 가치를 체감합니다.
+        </div>
+        <div class="grid-3">
+          <div class="news-card" style="padding:12px;">
+            <span class="news-tag tag-psyops">🇺🇦 전쟁의 참상</span>
+            <div class="news-title" style="font-size:14px;">우크라이나 이르핀·부차 일대</div>
+            <div class="news-body" style="font-size:12px;">전쟁으로 무너진 도시와 일상의 흔적을 실제 거리뷰로 확인</div>
+            <a class="btn-sm" style="text-align:center; text-decoration:none; color:#1c2819; background:#fbe8c2; border-color:#c88a1e; margin-top:auto;" target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&amp;map_action=pano&amp;viewpoint=50.5208,30.2464">🌐 구글 스트리트뷰 열기</a>
+          </div>
+          <div class="news-card" style="padding:12px;">
+            <span class="news-tag tag-fact">🇰🇷 분단의 현장</span>
+            <div class="news-title" style="font-size:14px;">파주 임진각 · DMZ 일대</div>
+            <div class="news-body" style="font-size:12px;">분단의 최전선과 통일·안보 현장을 360° 거리뷰로 체험</div>
+            <div style="display:flex; gap:6px; margin-top:auto;">
+              <a class="btn-sm" style="flex:1; text-align:center; text-decoration:none; color:#1c2819;" target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&amp;map_action=pano&amp;viewpoint=37.8895,126.7405">🌐 구글뷰</a>
+              <a class="btn-sm" style="flex:1; text-align:center; text-decoration:none; color:#165c2e; background:#e3f2e6;" target="_blank" rel="noopener" href="https://map.naver.com/p/search/%EC%9E%84%EC%A7%84%EA%B0%81">🗺️ 네이버</a>
+            </div>
+          </div>
+          <div class="news-card" style="padding:12px;">
+            <span class="news-tag tag-fact">🏛️ 호국의 기억</span>
+            <div class="news-title" style="font-size:14px;">용산 전쟁기념관</div>
+            <div class="news-body" style="font-size:12px;">6·25 전쟁의 아픔과 호국영웅의 헌신을 기리는 공간</div>
+            <div style="display:flex; gap:6px; margin-top:auto;">
+              <a class="btn-sm" style="flex:1; text-align:center; text-decoration:none; color:#1c2819;" target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&amp;map_action=pano&amp;viewpoint=37.5365,126.9771">🌐 구글뷰</a>
+              <a class="btn-sm" style="flex:1; text-align:center; text-decoration:none; color:#165c2e; background:#e3f2e6;" target="_blank" rel="noopener" href="https://map.naver.com/p/search/%EC%A0%84%EC%9F%81%EA%B8%B0%EB%85%90%EA%B4%80">🗺️ 네이버</a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
