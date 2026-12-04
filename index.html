@@ -1953,6 +1953,40 @@
       padding: 16px;
       box-shadow: inset 0 4px 0 rgba(255,255,255,0.85);
     }
+    @-webkit-keyframes piggyCoinDrop {
+      0% { -webkit-transform: translateY(-20px) scale(1); opacity: 1; }
+      65% { -webkit-transform: translateY(44px) scale(0.95); opacity: 1; }
+      100% { -webkit-transform: translateY(58px) scale(0.6); opacity: 0; }
+    }
+    @keyframes piggyCoinDrop {
+      0% { transform: translateY(-20px) scale(1); opacity: 1; }
+      65% { transform: translateY(44px) scale(0.95); opacity: 1; }
+      100% { transform: translateY(58px) scale(0.6); opacity: 0; }
+    }
+    @-webkit-keyframes piggyBodyBounce {
+      0% { -webkit-transform: scale(1, 1); }
+      40% { -webkit-transform: scale(1, 1); }
+      60% { -webkit-transform: scale(1.07, 0.93); }
+      80% { -webkit-transform: scale(0.97, 1.04); }
+      100% { -webkit-transform: scale(1, 1); }
+    }
+    @keyframes piggyBodyBounce {
+      0% { transform: scale(1, 1); }
+      40% { transform: scale(1, 1); }
+      60% { transform: scale(1.07, 0.93); }
+      80% { transform: scale(0.97, 1.04); }
+      100% { transform: scale(1, 1); }
+    }
+    .piggy-anim-drop .piggy-coin-g {
+      -webkit-animation: piggyCoinDrop 0.65s ease-in forwards;
+      animation: piggyCoinDrop 0.65s ease-in forwards;
+    }
+    .piggy-anim-drop .piggy-body-g {
+      -webkit-transform-origin: 120px 160px;
+      transform-origin: 120px 160px;
+      -webkit-animation: piggyBodyBounce 0.7s ease-out;
+      animation: piggyBodyBounce 0.7s ease-out;
+    }
     .piggy-right-col {
       display: flex;
       flex-direction: column;
@@ -5655,6 +5689,32 @@
 
       // === 💰 저금통 탭 ===
       var activePiggyKid = null;
+      var piggyDropAnim = false;
+      function playPiggyCoinSound() {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          var ctx = new AC();
+          if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+          var notes = [
+            { f: 987.77, t: 0.00, d: 0.09 },
+            { f: 1318.51, t: 0.09, d: 0.28 }
+          ];
+          for (var i = 0; i < notes.length; i++) {
+            var n = notes[i];
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(n.f, ctx.currentTime + n.t);
+            gain.gain.setValueAtTime(0.16, ctx.currentTime + n.t);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + n.t + n.d);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + n.t);
+            osc.stop(ctx.currentTime + n.t + n.d);
+          }
+        } catch (e) {}
+      }
       function getPiggyBalance(kidId) {
         var v = parseInt(lsGet('fam_piggy_bal_' + kidId, '0'), 10);
         return isNaN(v) ? 0 : v;
@@ -5672,6 +5732,10 @@
         return Array.isArray(logs) ? logs : [];
       }
       function addPiggyEntry(kidId, delta, memo) {
+        if (delta > 0) {
+          piggyDropAnim = true;
+          playPiggyCoinSound();
+        }
         var cur = getPiggyBalance(kidId);
         var next = Math.max(0, cur + delta);
         lsSet('fam_piggy_bal_' + kidId, String(next));
@@ -5748,28 +5812,34 @@
               '</div>';
             }).join('');
 
+        var doDrop = piggyDropAnim;
+        piggyDropAnim = false;
         var piggySvg =
-          '<svg viewBox="0 0 240 220" width="240" height="220" xmlns="http://www.w3.org/2000/svg">' +
+          '<svg class="' + (doDrop ? 'piggy-anim-drop' : '') + '" viewBox="0 0 240 220" width="240" height="220" xmlns="http://www.w3.org/2000/svg">' +
             '<ellipse cx="120" cy="198" rx="76" ry="12" fill="rgba(30,41,59,0.12)" />' +
-            '<circle cx="120" cy="24" r="14" fill="#fde047" stroke="#1e293b" stroke-width="4" />' +
-            '<text x="120" y="29" text-anchor="middle" font-size="14" font-weight="900" fill="#1e293b">₩</text>' +
-            '<path d="M56 140 Q32 135 34 114 Q36 96 52 104" fill="none" stroke="#1e293b" stroke-width="6" stroke-linecap="round" />' +
-            '<path d="M56 140 Q32 135 34 114 Q36 96 52 104" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" />' +
-            '<rect x="74" y="166" width="24" height="28" rx="10" fill="#eab308" stroke="#1e293b" stroke-width="4.5" />' +
-            '<rect x="142" y="166" width="24" height="28" rx="10" fill="#eab308" stroke="#1e293b" stroke-width="4.5" />' +
-            '<path d="M74 84 L58 50 L94 68 Z" fill="#facc15" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round" />' +
-            '<path d="M162 84 L178 50 L142 68 Z" fill="#facc15" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round" />' +
-            '<ellipse cx="120" cy="126" rx="76" ry="58" fill="#fde047" stroke="#1e293b" stroke-width="5" />' +
-            '<ellipse cx="120" cy="110" rx="56" ry="34" fill="#fef9c3" opacity="0.7" />' +
-            '<text x="114" y="138" text-anchor="middle" font-size="32" font-weight="900" fill="#ca8a04" opacity="0.45">福</text>' +
-            '<rect x="96" y="72" width="48" height="9" rx="4.5" fill="#1e293b" />' +
-            '<ellipse cx="182" cy="128" rx="22" ry="17" fill="#facc15" stroke="#1e293b" stroke-width="4.5" />' +
-            '<ellipse cx="177" cy="128" rx="3.5" ry="5.5" fill="#1e293b" />' +
-            '<ellipse cx="189" cy="128" rx="3.5" ry="5.5" fill="#1e293b" />' +
-            '<circle cx="146" cy="108" r="6" fill="#1e293b" />' +
-            '<circle cx="148" cy="106" r="2" fill="#ffffff" />' +
-            '<ellipse cx="136" cy="128" rx="10" ry="6" fill="#fb923c" opacity="0.5" />' +
-            '<path d="M104 140 Q116 150 128 140" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round" />' +
+            '<g class="piggy-coin-g">' +
+              '<circle cx="120" cy="24" r="14" fill="#fde047" stroke="#1e293b" stroke-width="4" />' +
+              '<text x="120" y="29" text-anchor="middle" font-size="14" font-weight="900" fill="#1e293b">₩</text>' +
+            '</g>' +
+            '<g class="piggy-body-g">' +
+              '<path d="M56 140 Q32 135 34 114 Q36 96 52 104" fill="none" stroke="#1e293b" stroke-width="6" stroke-linecap="round" />' +
+              '<path d="M56 140 Q32 135 34 114 Q36 96 52 104" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" />' +
+              '<rect x="74" y="166" width="24" height="28" rx="10" fill="#eab308" stroke="#1e293b" stroke-width="4.5" />' +
+              '<rect x="142" y="166" width="24" height="28" rx="10" fill="#eab308" stroke="#1e293b" stroke-width="4.5" />' +
+              '<path d="M74 84 L58 50 L94 68 Z" fill="#facc15" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round" />' +
+              '<path d="M162 84 L178 50 L142 68 Z" fill="#facc15" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round" />' +
+              '<ellipse cx="120" cy="126" rx="76" ry="58" fill="#fde047" stroke="#1e293b" stroke-width="5" />' +
+              '<ellipse cx="120" cy="110" rx="56" ry="34" fill="#fef9c3" opacity="0.7" />' +
+              '<text x="114" y="138" text-anchor="middle" font-size="32" font-weight="900" fill="#ca8a04" opacity="0.45">福</text>' +
+              '<rect x="96" y="72" width="48" height="9" rx="4.5" fill="#1e293b" />' +
+              '<ellipse cx="182" cy="128" rx="22" ry="17" fill="#facc15" stroke="#1e293b" stroke-width="4.5" />' +
+              '<ellipse cx="177" cy="128" rx="3.5" ry="5.5" fill="#1e293b" />' +
+              '<ellipse cx="189" cy="128" rx="3.5" ry="5.5" fill="#1e293b" />' +
+              '<circle cx="146" cy="108" r="6" fill="#1e293b" />' +
+              '<circle cx="148" cy="106" r="2" fill="#ffffff" />' +
+              '<ellipse cx="136" cy="128" rx="10" ry="6" fill="#fb923c" opacity="0.5" />' +
+              '<path d="M104 140 Q116 150 128 140" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round" />' +
+            '</g>' +
             '<text x="34" y="64" font-size="18">✨</text>' +
             '<text x="192" y="68" font-size="16">✨</text>' +
           '</svg>';
