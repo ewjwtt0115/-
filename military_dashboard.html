@@ -2638,7 +2638,7 @@
       el.innerHTML =
         '<b>[현재 장병 실시간 평가 기록]</b><br>' +
         '• 대상자: ' + (p.name || '익명(' + (p.cohort || '2기-A조') + ')') + ' / ' + (p.rank || '상병') + (p.unit ? ' (' + p.unit + ')' : '') + '<br>' +
-        '• 누적 XP: ' + xp + ' XP | 퀴즈: ' + a.quizCorrect + '/' + a.quizTotal + ' (' + quizRate + '%) | O/X: ' + a.oxCorrect + '/' + a.oxTotal + ' (' + oxRate + '%) | 타임어택: ' + (a.taCleared ? '완주' : '진행전');
+        '• 누적 XP: ' + currentXp + ' XP | 퀴즈: ' + a.quizCorrect + '/' + a.quizTotal + ' (' + quizRate + '%) | O/X: ' + a.oxCorrect + '/' + a.oxTotal + ' (' + oxRate + '%) | 타임어택: ' + (a.taCleared ? '완주' : '진행전');
 
       const presEl = document.getElementById('cmdPresenceBox');
       if (presEl) {
@@ -2661,7 +2661,7 @@
         p.unit || '미입력',
         p.cohort || '2기-A조',
         p.milId || '미입력',
-        xp,
+        currentXp,
         a.quizCorrect,
         a.quizTotal,
         a.oxCorrect,
