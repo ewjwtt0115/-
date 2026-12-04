@@ -2264,7 +2264,7 @@
         <button class="tab-pill" data-tab="chat">💬 가족 톡</button>
         <button class="tab-pill" data-tab="stickers">⭐ 스티커</button>
         <button class="tab-pill" data-tab="pokedex">📖 도감</button>
-        <button class="tab-pill" data-tab="village">🏡 마을</button>
+        <button class="tab-pill" data-tab="village">🏡 포켓몬 마을</button>
         <button class="tab-pill" data-tab="morning">🐣 등원</button>
         <button class="tab-pill" data-tab="bedtime">🌙 잘 준비</button>
         <button class="tab-pill" data-tab="todos">✅ 할 일</button>
@@ -4802,7 +4802,7 @@
             if (dexSet[n]) cnt++;
           }
           var act = g.gen === activePokedexGen;
-          return '<button class="filter-chip ' + (act ? 'active' : '') + '" data-pgen="' + g.gen + '" style="margin:3px;">' + g.label + ' (' + cnt + '/' + tot + ')</button>';
+          return '<button class="filter-chip ' + (act ? 'active' : '') + '" data-pgen="' + g.gen + '" style="flex:1;min-width:0;margin:0 2px;padding:6px 4px;font-size:11.5px;white-space:nowrap;text-align:center;">' + g.label + ' (' + cnt + '/' + tot + ')</button>';
         }).join('');
 
         var cells = '';
@@ -4825,7 +4825,7 @@
           '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:8px;">' +
             '<div class="chip-row" style="margin:0;">' + kidBtns + '</div>' +
           '</div>' +
-          '<div class="chip-row" style="margin-bottom:10px;flex-wrap:wrap;">' + genBtns + '</div>' +
+          '<div class="chip-row" style="margin-bottom:10px;display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;">' + genBtns + '</div>' +
           '<div class="pokedex-grid" style="max-height:540px;">' + cells + '</div>';
 
         box.querySelectorAll('[data-pkid]').forEach(function (b) {
@@ -5253,7 +5253,7 @@
 
         var dex = getKidPokedex(kid.id, idx);
         var titleEl = document.getElementById('villageTitle');
-        if (titleEl) titleEl.textContent = '🎄 ' + kid.name + '의 크리스마스 마을 · ' + dex.length + '마리';
+        if (titleEl) titleEl.textContent = '🎄 ' + kid.name + '의 포켓몬 마을 · ' + dex.length + '마리';
 
         var mapEl = document.getElementById('villageMapBox');
         if (mapEl) {
