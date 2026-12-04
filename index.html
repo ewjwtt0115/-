@@ -2176,6 +2176,23 @@
     body.tab-chat #tab-chat .card {
       max-width: none !important;
       width: 100%;
+    }
+    body.grand-room .hero-header,
+    body.grand-room .bottom-bar,
+    body.grand-room .pixel-grass,
+    body.grand-room .tab-panel:not(#tab-chat) {
+      display: none !important;
+    }
+    body.grand-room #tab-chat {
+      display: block !important;
+    }
+    body.grand-room .main-wrap {
+      padding-top: 12px !important;
+      padding-bottom: 16px !important;
+    }
+    body.grand-room #tab-chat .card {
+      min-height: calc(100vh - 30px) !important;
+    }
       min-height: 590px;
       padding: 24px 28px;
       border-radius: 22px;
@@ -3094,8 +3111,15 @@
     <section id="tab-chat" class="tab-panel hidden">
       <div class="card">
         <div class="card-head">
-          <div class="card-title">💬 우리 가족 톡</div>
+          <div class="card-title" id="chatCardTitle">💬 우리 가족 톡</div>
           <div class="chip-row" id="chatSenderChips" style="margin:0;"></div>
+        </div>
+        <div id="chatRoomBar" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px;padding-bottom:8px;border-bottom:2px dashed #e2e8f0;">
+          <div class="chip-row" id="chatRoomChips" style="margin:0;"></div>
+          <div style="display:flex;align-items:center;margin-top:4px;">
+            <button class="mini-btn" id="copyDaejeonLinkBtn" style="font-size:12px;padding:5px 9px;margin-right:6px;background:#fef9c3;">🔗 대전 링크</button>
+            <button class="mini-btn" id="copyAnyangLinkBtn" style="font-size:12px;padding:5px 9px;background:#dcfce7;">🔗 안양 링크</button>
+          </div>
         </div>
         <div id="familyChatList" class="chat-msg-list"></div>
         <div class="chip-row" id="chatQuickReplies" style="margin:8px 0;">
@@ -5493,10 +5517,34 @@
       }
 
 
-      let chatSender = lsGet('fam_chat_sender', '') || (getConfig().parents[0] || '엄마');
+      var urlRoomParam = '';
+      try {
+        urlRoomParam = new URLSearchParams(window.location.search).get('room') || '';
+      } catch (e) {}
+      var lockedGrandRoom = (urlRoomParam === 'daejeon' || urlRoomParam === 'anyang') ? urlRoomParam : '';
+      var activeChatRoom = lockedGrandRoom || lsGet('fam_chat_room', 'home') || 'home';
+      if (['home', 'daejeon', 'anyang'].indexOf(activeChatRoom) === -1) activeChatRoom = 'home';
+      if (lockedGrandRoom) {
+        document.body.classList.add('grand-room');
+      }
+
+      function getChatRoomStorageKey() {
+        if (activeChatRoom === 'daejeon') return 'fam_chat_daejeon';
+        if (activeChatRoom === 'anyang') return 'fam_chat_anyang';
+        return 'fam_chat_msgs';
+      }
+
+      let chatSender = lsGet(lockedGrandRoom ? ('fam_chat_sender_' + lockedGrandRoom) : 'fam_chat_sender', '') || '';
       function getChatMsgs() {
-        const raw = lsGet('fam_chat_msgs', '');
+        const key = getChatRoomStorageKey();
+        const raw = lsGet(key, '');
         if (!raw) {
+          if (activeChatRoom === 'daejeon') {
+            return [{ id: 'c_dj_0', who: '은우', text: '이은예 할머니, 최다현 이모 안녕하세요! 🐥', time: '오늘' }];
+          }
+          if (activeChatRoom === 'anyang') {
+            return [{ id: 'c_ay_0', who: '은우', text: '안양 할머니, 할아버지 안녕하세요! 🐥', time: '오늘' }];
+          }
           return [
             { id: 'c1', who: getConfig().parents[0] || '엄마', text: '오늘 손 씻고 간식 먹자~ 🍎', time: '15:30' },
             { id: 'c2', who: (getConfig().kids[0] && getConfig().kids[0].name) || '은우', text: '👍 네!', time: '15:32' }
@@ -5515,12 +5563,47 @@
         if (audioData) entry.audio = audioData;
         if (imageData) entry.image = imageData;
         msgs.push(entry);
-        lsSet('fam_chat_msgs', JSON.stringify(msgs.slice(-30)));
+        lsSet(getChatRoomStorageKey(), JSON.stringify(msgs.slice(-30)));
         renderFamilyChat();
       }
       function renderFamilyChat() {
         const cfg = getConfig();
-        const members = cfg.kids.map(function (k) { return k.name; }).concat(cfg.parents || []);
+        const titleEl = document.getElementById('chatCardTitle');
+        const roomBar = document.getElementById('chatRoomBar');
+        const roomChips = document.getElementById('chatRoomChips');
+        const quickEl = document.getElementById('chatQuickReplies');
+        if (lockedGrandRoom) {
+          if (roomBar) roomBar.style.display = 'none';
+          if (titleEl) titleEl.textContent = lockedGrandRoom === 'daejeon' ? '💛 대전 가족 톡' : '💚 안양 가족 톡';
+        } else {
+          if (roomBar) roomBar.style.display = 'flex';
+          if (titleEl) {
+            titleEl.textContent = activeChatRoom === 'daejeon' ? '💛 대전 톡 (우리 집에서 보기)' : (activeChatRoom === 'anyang' ? '💚 안양 톡 (우리 집에서 보기)' : '💬 우리 가족 톡');
+          }
+          if (roomChips) {
+            var rooms = [
+              { id: 'home', label: '🏠 우리 집' },
+              { id: 'daejeon', label: '💛 대전 톡' },
+              { id: 'anyang', label: '💚 안양 톡' }
+            ];
+            roomChips.innerHTML = rooms.map(function (r) {
+              return '<button class="filter-chip ' + (r.id === activeChatRoom ? 'active' : '') + '" data-croom="' + r.id + '" style="margin-right:6px;">' + r.label + '</button>';
+            }).join('');
+            roomChips.querySelectorAll('[data-croom]').forEach(function (rb) {
+              rb.addEventListener('click', function () {
+                activeChatRoom = rb.getAttribute('data-croom');
+                lsSet('fam_chat_room', activeChatRoom);
+                renderFamilyChat();
+              });
+            });
+          }
+        }
+
+        const members = lockedGrandRoom === 'daejeon'
+          ? ['이은예 할머니', '최다현 이모']
+          : (lockedGrandRoom === 'anyang'
+            ? ['안양 할머니', '안양 할아버지']
+            : cfg.kids.map(function (k) { return k.name; }).concat(cfg.parents || []));
         if (members.indexOf(chatSender) === -1 && members.length) chatSender = members[0];
         const chipsEl = document.getElementById('chatSenderChips');
         if (chipsEl) {
@@ -5530,9 +5613,19 @@
           chipsEl.querySelectorAll('[data-chat-who]').forEach(btn => {
             onTap(btn, () => {
               chatSender = btn.dataset.chatWho;
-              lsSet('fam_chat_sender', chatSender);
+              lsSet(lockedGrandRoom ? ('fam_chat_sender_' + lockedGrandRoom) : 'fam_chat_sender', chatSender);
               renderFamilyChat();
             });
+          });
+        }
+        if (quickEl && lockedGrandRoom) {
+          quickEl.innerHTML =
+            '<button class="filter-chip" data-quick-msg="❤️ 사랑해~">❤️ 사랑해~</button>' +
+            '<button class="filter-chip" data-quick-msg="🥰 보고 싶구나">🥰 보고 싶구나</button>' +
+            '<button class="filter-chip" data-quick-msg="🍚 밥 잘 먹었니?">🍚 밥 잘 먹었니?</button>' +
+            '<button class="filter-chip" data-quick-msg="🌙 잘 자렴~">🌙 잘 자렴~</button>';
+          quickEl.querySelectorAll('[data-quick-msg]').forEach(function (qb) {
+            qb.addEventListener('click', function () { sendFamilyChat(qb.getAttribute('data-quick-msg')); });
           });
         }
         const listEl = document.getElementById('familyChatList');
@@ -5555,6 +5648,23 @@
           listEl.scrollTop = listEl.scrollHeight;
         }
       }
+      function copyRoomLink(roomKey, label) {
+        var base = window.location.origin + window.location.pathname;
+        var url = base + '?room=' + roomKey;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () {
+            speakPraise(label + ' 링크가 복사됐어요! 카톡으로 보내세요.');
+          }).catch(function () {
+            window.prompt(label + ' 링크를 복사해 주세요:', url);
+          });
+        } else {
+          window.prompt(label + ' 링크를 복사해 주세요:', url);
+        }
+      }
+      var btnCopyDj = document.getElementById('copyDaejeonLinkBtn');
+      var btnCopyAy = document.getElementById('copyAnyangLinkBtn');
+      if (btnCopyDj) btnCopyDj.addEventListener('click', function () { copyRoomLink('daejeon', '💛 대전 가족 톡'); });
+      if (btnCopyAy) btnCopyAy.addEventListener('click', function () { copyRoomLink('anyang', '💚 안양 가족 톡'); });
       document.querySelectorAll('[data-quick-msg]').forEach(btn => {
         onTap(btn, () => sendFamilyChat(btn.dataset.quickMsg));
       });
