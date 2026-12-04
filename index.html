@@ -2199,7 +2199,9 @@
       background: #f8fafc !important;
       background-image: none !important;
     }
-    body.grand-room #tab-chat {
+    body.grand-room #tab-chat:not(.hidden),
+    body.grand-room #tab-news:not(.hidden),
+    body.grand-room #tab-stickers:not(.hidden) {
       display: block !important;
     }
     body.grand-room .main-wrap {
