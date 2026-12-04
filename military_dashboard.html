@@ -1175,19 +1175,19 @@
       object-fit: cover;
       pointer-events: none;
     }
-    .real-top-clip {
-      position: absolute;
-      inset: 0;
-      width: 55%;
-      overflow: hidden;
-      border-right: 3px solid #f6c954;
-      box-shadow: 4px 0 18px rgba(0,0,0,0.6);
+    .real-img-top {
+      clip-path: inset(0 45% 0 0);
     }
-    .real-top-clip img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      max-width: none;
+    .real-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 55%;
+      width: 3px;
+      background: #f6c954;
+      box-shadow: 0 0 12px rgba(0,0,0,0.8);
+      z-index: 3;
+      pointer-events: none;
     }
     .real-label-left, .real-label-right {
       position: absolute;
@@ -1442,9 +1442,8 @@
 
         <div class="real-compare-wrap" id="realCompareWrap">
           <img class="real-img-base" src="peace_korea_real.jpg" alt="평화로운 대한민국 거리" />
-          <div class="real-top-clip" id="realTopClip">
-            <img id="realWarImg" src="war_ruins_real.jpg" alt="전쟁 피해 폐허 거리" />
-          </div>
+          <img class="real-img-top" id="realWarImg" src="war_ruins_real.jpg" alt="전쟁 피해 폐허 거리" />
+          <div class="real-divider" id="realDivider"></div>
           <div class="real-label-left">💥 전쟁 참상 (파괴된 일상)</div>
           <div class="real-label-right">🇰🇷 우리가 지키는 오늘의 평화</div>
 
@@ -1953,14 +1952,10 @@
     // 실사 현장 체감 비교 슬라이더 & 핀 조사
     const realDone = new Set();
     function slideRealCompare(val) {
-      const clip = document.getElementById('realTopClip');
-      const wrap = document.getElementById('realCompareWrap');
       const warImg = document.getElementById('realWarImg');
-      if (clip && wrap && warImg) {
-        clip.style.width = val + '%';
-        warImg.style.width = wrap.clientWidth + 'px';
-        warImg.style.height = wrap.clientHeight + 'px';
-      }
+      const div = document.getElementById('realDivider');
+      if (warImg) warImg.style.clipPath = 'inset(0 ' + (100 - val) + '% 0 0)';
+      if (div) div.style.left = val + '%';
     }
     function inspectRealSpot(btn, id, msg) {
       if (!realDone.has(id)) {
