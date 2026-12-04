@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     :root {
       --camo-dark: #1d261a;
@@ -1154,6 +1155,93 @@
       font-weight: 900;
       cursor: pointer;
     }
+
+    /* 실사 전쟁 참상 vs 평화 비교 뷰어 */
+    .real-compare-wrap {
+      position: relative;
+      width: 100%;
+      height: 410px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #598a49;
+      background: #141c14;
+      user-select: none;
+    }
+    .real-img-base, .real-img-top {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+    .real-top-clip {
+      position: absolute;
+      inset: 0;
+      width: 55%;
+      overflow: hidden;
+      border-right: 3px solid #f6c954;
+      box-shadow: 4px 0 18px rgba(0,0,0,0.6);
+    }
+    .real-top-clip img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      max-width: none;
+    }
+    .real-label-left, .real-label-right {
+      position: absolute;
+      top: 14px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .real-label-left {
+      left: 14px;
+      background: rgba(185, 56, 44, 0.9);
+      color: #fff;
+    }
+    .real-label-right {
+      right: 14px;
+      background: rgba(44, 94, 59, 0.92);
+      color: #fff;
+    }
+    .real-pin {
+      position: absolute;
+      z-index: 5;
+      transform: translate(-50%, -50%);
+      background: rgba(20, 26, 20, 0.88);
+      border: 2px solid #f6c954;
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+    }
+    .real-pin.done {
+      border-color: #4caf50;
+      background: rgba(25, 65, 35, 0.92);
+    }
+    .real-slider-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 10px;
+      background: #ffffff;
+      border: 1px solid #d5ddd0;
+      border-radius: 11px;
+      padding: 9px 14px;
+    }
+    .real-slider-bar input[type=range] {
+      flex: 1;
+      accent-color: #2c5e3b;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -1191,7 +1279,7 @@
       <button class="tab-btn active" data-tab="home">🏠 대시보드</button>
       <button class="tab-btn" data-tab="sim">🎮 딜레마 · 라이브 투표</button>
       <button class="tab-btn" data-tab="ar">🎯 AR 전술 작전</button>
-      <button class="tab-btn" data-tab="block">🧱 3D 블록 탐험</button>
+      <button class="tab-btn" data-tab="block">🌍 실사 현장 체감</button>
       <button class="tab-btn" data-tab="news">📰 안보 뉴스 · 현장 뷰</button>
       <button class="tab-btn" data-tab="quiz">⚔️ 퀴즈 배틀</button>
       <button class="tab-btn" data-tab="dex">📖 도감</button>
@@ -1344,28 +1432,35 @@
       </div>
     </section>
 
-    <!-- 3-3. 마인크래프트 스타일 블록 탐험 게임 -->
+    <!-- 3-3. 리얼 실사 현장 체감 (전쟁 참상 vs 평화 비교) -->
     <section id="tab-block" class="tab-panel">
       <div class="card">
         <div class="card-head">
-          <div class="card-title">🧱 블록 월드 안보 탐험 · 전쟁의 참상과 평화</div>
-          <span class="badge badge-gold" id="mcProgressBadge">조사 완료: 0 / 3곳</span>
+          <div class="card-title">🌍 리얼 실사 현장 체감 · 전쟁이 빼앗는 것, 우리가 지키는 것</div>
+          <span class="badge badge-gold" id="mcProgressBadge">현장 포인트 확인: 0 / 3곳</span>
         </div>
-        <div class="mc-wrap">
-          <div class="mc-hud">
-            <span id="mcStoryText">방향키(WASD)나 아래 버튼으로 장병 캐릭터를 움직여 3곳의 현장 블록을 조사하세요!</span>
-            <span style="color:#f6c954;">좌측: 전쟁 피해 구역 · 우측: 수호 평화 구역</span>
+
+        <div class="real-compare-wrap" id="realCompareWrap">
+          <img class="real-img-base" src="peace_korea_real.jpg" alt="평화로운 대한민국 거리" />
+          <div class="real-top-clip" id="realTopClip">
+            <img id="realWarImg" src="war_ruins_real.jpg" alt="전쟁 피해 폐허 거리" />
           </div>
-          <canvas id="mcCanvas" class="mc-canvas" width="900" height="360"></canvas>
-          <div class="mc-controls">
-            <div class="dpad">
-              <button class="dpad-btn" onclick="moveHero(-1,0)">◀</button>
-              <button class="dpad-btn" onclick="moveHero(0,-1)">▲</button>
-              <button class="dpad-btn" onclick="moveHero(0,1)">▼</button>
-              <button class="dpad-btn" onclick="moveHero(1,0)">▶</button>
-            </div>
-            <button class="mc-action-btn" onclick="jumpAndInspect()">⬆️ 점프 &amp; 현장 조사</button>
-          </div>
+          <div class="real-label-left">💥 전쟁 참상 (파괴된 일상)</div>
+          <div class="real-label-right">🇰🇷 우리가 지키는 오늘의 평화</div>
+
+          <button class="real-pin" style="left:22%; top:46%;" onclick="inspectRealSpot(this, 1, '🏚️ [무너진 주거지] 불과 며칠 전까지 가족이 웃고 쉬던 아파트가 포격 한 번에 잿더미가 됐습니다.')">📍 무너진 아파트</button>
+          <button class="real-pin" style="left:42%; top:74%;" onclick="inspectRealSpot(this, 2, '🚧 [멈춰 선 일상] 출근길과 아이들의 등굣길이던 아스팔트가 잔해로 뒤덮였습니다. 평화는 공짜가 아닙니다.')">📍 파괴된 도로</button>
+          <button class="real-pin" style="left:78%; top:55%;" onclick="inspectRealSpot(this, 3, '🛡️ [수호의 가치] 오늘 대한민국 거리가 이토록 평화로운 이유는 최전선 장병들의 헌신 덕분입니다! (+200 XP)')">📍 평화로운 일상</button>
+        </div>
+
+        <div class="real-slider-bar">
+          <span style="font-size:12.5px; font-weight:900; color:#b9382c;">💥 전쟁</span>
+          <input type="range" id="realSlider" min="0" max="100" value="55" oninput="slideRealCompare(this.value)" />
+          <span style="font-size:12.5px; font-weight:900; color:#2c5e3b;">🇰🇷 평화</span>
+        </div>
+
+        <div class="fact-result show" id="mcStoryText" style="margin-top:8px;">
+          💡 가운데 슬라이더를 좌우로 밀어보며 전쟁과 평화의 대비를 확인하고, 사진 위 3개의 📍 현장 포인트를 눌러보세요!
         </div>
       </div>
     </section>
@@ -1855,160 +1950,31 @@
       document.getElementById('voteNotice').textContent = '✅ 투표 반영 완료! 강당 메인 스크린에 내 의견이 실시간 반영되었습니다. (+80 XP)';
     }
 
-    // 마인크래프트 스타일 블록 탐험 게임
-    const mcCanvas = document.getElementById('mcCanvas');
-    const mcCtx = mcCanvas.getContext('2d');
-    const hero = { x: 450, y: 210, dir: 1, step: 0, jumpY: 0, vy: 0 };
-    const mcSpots = [
-      { id: 1, x: 150, y: 185, done: false, title: '🏚️ 무너진 아파트 잔해', msg: '[전쟁 피해 구역] 평범한 주민들이 살던 아파트가 포격으로 무너졌습니다. 평화는 당연하지 않습니다.' },
-      { id: 2, x: 310, y: 260, done: false, title: '🏫 훼손된 초등학교', msg: '[전쟁 피해 구역] 아이들의 웃음소리가 멈춘 교실. 전쟁의 가장 큰 피해자는 평범한 일상입니다.' },
-      { id: 3, x: 740, y: 195, done: false, title: '🇰🇷 태극기 · GOP 초소', msg: '[수호 평화 구역] 오늘도 최전선을 지키는 장병 덕분에 우리의 가족과 일상이 안전합니다! (+200 XP)' }
-    ];
-
-    function moveHero(dx, dy) {
-      hero.x = Math.max(40, Math.min(860, hero.x + dx * 28));
-      hero.y = Math.max(95, Math.min(325, hero.y + dy * 24));
-      if (dx !== 0) hero.dir = dx > 0 ? 1 : -1;
-      hero.step += 1;
-      checkNearSpot();
-      drawMcWorld();
-    }
-
-    function jumpAndInspect() {
-      if (hero.jumpY === 0) hero.vy = -9;
-      checkNearSpot(true);
-    }
-
-    function checkNearSpot(forceMsg) {
-      let found = null;
-      mcSpots.forEach(s => {
-        const dist = Math.hypot(hero.x - s.x, hero.y - s.y);
-        if (dist < 62) found = s;
-      });
-      if (found) {
-        if (!found.done) {
-          found.done = true;
-          updateXp(100);
-          const doneCnt = mcSpots.filter(s => s.done).length;
-          document.getElementById('mcProgressBadge').textContent = '조사 완료: ' + doneCnt + ' / 3곳';
-        }
-        document.getElementById('mcStoryText').textContent = found.msg;
-      } else if (forceMsg) {
-        document.getElementById('mcStoryText').textContent = '주변에 조사할 현장 블록이 없어요. 표시된 구역 가까이 이동해 보세요!';
+    // 실사 현장 체감 비교 슬라이더 & 핀 조사
+    const realDone = new Set();
+    function slideRealCompare(val) {
+      const clip = document.getElementById('realTopClip');
+      const wrap = document.getElementById('realCompareWrap');
+      const warImg = document.getElementById('realWarImg');
+      if (clip && wrap && warImg) {
+        clip.style.width = val + '%';
+        warImg.style.width = wrap.clientWidth + 'px';
+        warImg.style.height = wrap.clientHeight + 'px';
       }
     }
-
-    function drawBlock(x, y, w, h, topCol, sideCol) {
-      mcCtx.fillStyle = sideCol;
-      mcCtx.fillRect(x, y, w, h);
-      mcCtx.fillStyle = topCol;
-      mcCtx.fillRect(x, y - 8, w, 8);
-      mcCtx.strokeStyle = 'rgba(0,0,0,0.22)';
-      mcCtx.strokeRect(x, y - 8, w, h + 8);
+    function inspectRealSpot(btn, id, msg) {
+      if (!realDone.has(id)) {
+        realDone.add(id);
+        btn.classList.add('done');
+        updateXp(100);
+        document.getElementById('mcProgressBadge').textContent = '현장 포인트 확인: ' + realDone.size + ' / 3곳';
+      }
+      document.getElementById('mcStoryText').textContent = msg;
     }
-
-    function drawMcWorld() {
-      mcCtx.clearRect(0, 0, 900, 360);
-
-      // 좌측(폐허 잿빛 하늘/땅) vs 우측(평화 초록 땅)
-      mcCtx.fillStyle = '#2d2928';
-      mcCtx.fillRect(0, 0, 450, 88);
-      mcCtx.fillStyle = '#3a3633';
-      mcCtx.fillRect(0, 88, 450, 272);
-
-      mcCtx.fillStyle = '#3b6d8c';
-      mcCtx.fillRect(450, 0, 450, 88);
-      mcCtx.fillStyle = '#477a43';
-      mcCtx.fillRect(450, 88, 450, 272);
-
-      // 블록 타일 격자
-      mcCtx.strokeStyle = 'rgba(0,0,0,0.12)';
-      for (let gx = 0; gx < 900; gx += 45) {
-        mcCtx.beginPath(); mcCtx.moveTo(gx, 88); mcCtx.lineTo(gx, 360); mcCtx.stroke();
-      }
-      for (let gy = 88; gy < 360; gy += 36) {
-        mcCtx.beginPath(); mcCtx.moveTo(0, gy); mcCtx.lineTo(900, gy); mcCtx.stroke();
-      }
-
-      // 폐허 블록 건물들
-      drawBlock(95, 130, 80, 52, '#736c68', '#524c48');
-      drawBlock(125, 104, 38, 26, '#5c5552', '#3d3835');
-      drawBlock(270, 210, 74, 42, '#7a7069', '#59504a');
-
-      // 평화 구역 나무 & 초소 블록
-      drawBlock(695, 132, 86, 56, '#75916b', '#4d6646');
-      drawBlock(610, 220, 24, 38, '#7d5638', '#5c3c24');
-      drawBlock(594, 186, 56, 34, '#5fa852', '#3b7d31');
-      // 태극기 폴대
-      mcCtx.fillStyle = '#d9ded8';
-      mcCtx.fillRect(790, 95, 4, 85);
-      mcCtx.fillStyle = '#ffffff';
-      mcCtx.fillRect(794, 96, 32, 20);
-      mcCtx.fillStyle = '#c9342e';
-      mcCtx.fillRect(805, 102, 10, 4);
-      mcCtx.fillStyle = '#1f4e8c';
-      mcCtx.fillRect(805, 106, 10, 4);
-
-      // 조사 포인트 마커
-      mcSpots.forEach(s => {
-        mcCtx.fillStyle = s.done ? '#4caf50' : '#f6c954';
-        mcCtx.beginPath();
-        mcCtx.arc(s.x, s.y, 13, 0, Math.PI * 2);
-        mcCtx.fill();
-        mcCtx.fillStyle = '#141c14';
-        mcCtx.font = 'bold 12px sans-serif';
-        mcCtx.textAlign = 'center';
-        mcCtx.fillText(s.done ? '✓' : '!', s.x, s.y + 4);
-      });
-
-      // 마인크래프트 스타일 네모 장병 캐릭터
-      const hy = hero.y + hero.jumpY;
-      const swing = (hero.step % 2 === 0) ? 3 : -3;
-      // 그림자
-      mcCtx.fillStyle = 'rgba(0,0,0,0.35)';
-      mcCtx.fillRect(hero.x - 14, hero.y + 18, 28, 6);
-      // 다리
-      mcCtx.fillStyle = '#2d4029';
-      mcCtx.fillRect(hero.x - 10, hy + 2 + swing, 8, 16);
-      mcCtx.fillRect(hero.x + 2, hy + 2 - swing, 8, 16);
-      // 몸통(군복)
-      mcCtx.fillStyle = '#47613d';
-      mcCtx.fillRect(hero.x - 12, hy - 18, 24, 22);
-      // 팔
-      mcCtx.fillStyle = '#58754b';
-      mcCtx.fillRect(hero.x - 18, hy - 16 - swing, 6, 16);
-      mcCtx.fillRect(hero.x + 12, hy - 16 + swing, 6, 16);
-      // 얼굴 & 헬멧
-      mcCtx.fillStyle = '#f2c9a0';
-      mcCtx.fillRect(hero.x - 10, hy - 36, 20, 18);
-      mcCtx.fillStyle = '#33472c';
-      mcCtx.fillRect(hero.x - 12, hy - 42, 24, 10);
-      // 눈
-      mcCtx.fillStyle = '#1a1a1a';
-      const eyeOffset = hero.dir > 0 ? 2 : -4;
-      mcCtx.fillRect(hero.x - 3 + eyeOffset, hy - 29, 3, 4);
-      mcCtx.fillRect(hero.x + 3 + eyeOffset, hy - 29, 3, 4);
-    }
-
-    setInterval(() => {
-      if (hero.jumpY !== 0 || hero.vy !== 0) {
-        hero.jumpY += hero.vy;
-        hero.vy += 1.5;
-        if (hero.jumpY >= 0) { hero.jumpY = 0; hero.vy = 0; }
-        drawMcWorld();
-      }
-    }, 30);
-
-    window.addEventListener('keydown', (e) => {
-      if (!document.getElementById('tab-block').classList.contains('active')) return;
-      if (e.key === 'ArrowLeft' || e.key === 'a') moveHero(-1, 0);
-      if (e.key === 'ArrowRight' || e.key === 'd') moveHero(1, 0);
-      if (e.key === 'ArrowUp' || e.key === 'w') moveHero(0, -1);
-      if (e.key === 'ArrowDown' || e.key === 's') moveHero(0, 1);
-      if (e.key === ' ') { e.preventDefault(); jumpAndInspect(); }
+    document.querySelector('[data-tab="block"]').addEventListener('click', () => {
+      setTimeout(() => slideRealCompare(document.getElementById('realSlider').value), 50);
     });
-
-    drawMcWorld();
+    window.addEventListener('resize', () => slideRealCompare(document.getElementById('realSlider').value));
   </script>
 </body>
 </html>
