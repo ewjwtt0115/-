@@ -5543,7 +5543,7 @@
             return [{ id: 'c_dj_0', who: '은우', text: '이은예 할머니, 최다현 이모 안녕하세요! 🐥', time: '오늘' }];
           }
           if (activeChatRoom === 'anyang') {
-            return [{ id: 'c_ay_0', who: '은우', text: '안양 할머니, 할아버지 안녕하세요! 🐥', time: '오늘' }];
+            return [{ id: 'c_ay_0', who: '은우', text: '오범석 할아버지, 이명성 할머니, 오상혁 큰아빠, 박서연 큰엄마 안녕하세요! 🐥', time: '오늘' }];
           }
           return [
             { id: 'c1', who: getConfig().parents[0] || '엄마', text: '오늘 손 씻고 간식 먹자~ 🍎', time: '15:30' },
@@ -5602,7 +5602,7 @@
         const members = lockedGrandRoom === 'daejeon'
           ? ['이은예 할머니', '최다현 이모']
           : (lockedGrandRoom === 'anyang'
-            ? ['안양 할머니', '안양 할아버지']
+            ? ['오범석 할아버지', '이명성 할머니', '오상혁 큰아빠', '박서연 큰엄마']
             : cfg.kids.map(function (k) { return k.name; }).concat(cfg.parents || []));
         if (members.indexOf(chatSender) === -1 && members.length) chatSender = members[0];
         const chipsEl = document.getElementById('chatSenderChips');
