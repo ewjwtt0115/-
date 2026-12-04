@@ -2213,14 +2213,17 @@
       margin: 0 auto !important;
     }
     body.grand-room .hero-header {
-      padding: 6px 10px !important;
+      padding: max(10px, env(safe-area-inset-top)) 10px 8px !important;
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 30 !important;
     }
     body.grand-room .tab-bar {
       justify-content: center !important;
     }
     body.grand-room #tab-chat .card {
       padding: 12px !important;
-      min-height: calc(100vh - 74px) !important;
+      min-height: calc(100vh - 86px) !important;
       display: flex !important;
       flex-direction: column !important;
     }
@@ -2259,20 +2262,29 @@
       font-size: 13.5px !important;
       text-align: center !important;
     }
-    body.grand-room .chat-input-row {
+    body.grand-room #tab-chat .add-row {
+      display: flex !important;
       flex-wrap: wrap !important;
-      gap: 6px !important;
+      align-items: center !important;
       margin-top: 8px !important;
     }
-    body.grand-room #chatInput {
+    body.grand-room #familyChatMicBtn,
+    body.grand-room #familyChatDrawBtn {
+      font-size: 15px !important;
+      padding: 9px 12px !important;
+      margin-bottom: 8px !important;
+    }
+    body.grand-room #familyChatInput {
       min-width: 0 !important;
       flex: 1 1 60% !important;
       font-size: 15px !important;
       padding: 10px 12px !important;
+      margin-right: 6px !important;
     }
-    body.grand-room #btnSendChat {
+    body.grand-room #familyChatSendBtn {
       padding: 10px 16px !important;
       font-size: 15px !important;
+      white-space: nowrap !important;
     }
       min-height: 590px;
       padding: 24px 28px;
