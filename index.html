@@ -7476,6 +7476,102 @@
         return changed;
       }
 
+      var _chatNotifyReady = false;
+      var _lastSeenChatIds = {};
+      var _chatNotifyTimer = null;
+
+      function snapshotChatLastIds() {
+        var rooms = ['fam_chat_msgs', 'fam_chat_daejeon', 'fam_chat_anyang'];
+        var res = {};
+        for (var i = 0; i < rooms.length; i++) {
+          var rk = rooms[i];
+          try {
+            var arr = JSON.parse(localStorage.getItem(rk) || '[]');
+            if (Array.isArray(arr) && arr.length) {
+              var last = arr[arr.length - 1];
+              res[rk] = last && last.id ? String(last.id) : String(arr.length);
+            } else {
+              res[rk] = '';
+            }
+          } catch (_) {
+            res[rk] = '';
+          }
+        }
+        return res;
+      }
+
+      function showChatNotifyPopup(roomKey, msg) {
+        if (!msg) return;
+        var roomTitle = roomKey === 'fam_chat_daejeon' ? '대전 가족방' : (roomKey === 'fam_chat_anyang' ? '안양 가족방' : '우리 집 가족 톡');
+        var roomId = roomKey === 'fam_chat_daejeon' ? 'daejeon' : (roomKey === 'fam_chat_anyang' ? 'anyang' : 'home');
+        var bodyText = String(msg.text || '');
+        if (msg.img || bodyText.indexOf('data:image') === 0) bodyText = '🎨 그림을 보냈어요!';
+        else if (msg.audio || bodyText.indexOf('data:audio') === 0) bodyText = '🎤 목소리 메시지를 보냈어요!';
+        else if (bodyText.length > 42) bodyText = bodyText.slice(0, 42) + '…';
+
+        var existing = document.getElementById('chatNotifyPopup');
+        if (existing) existing.remove();
+        if (_chatNotifyTimer) clearTimeout(_chatNotifyTimer);
+
+        var el = document.createElement('div');
+        el.id = 'chatNotifyPopup';
+        el.style.cssText = 'position:fixed;top:max(14px, env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:99999;width:min(92vw, 420px);background:#fff9db;border:3px solid #1c2331;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,0.28);padding:12px 14px;display:flex;align-items:center;gap:10px;animation:popBounce .28s ease-out;';
+        el.innerHTML =
+          '<div style="font-size:24px;line-height:1;flex-shrink:0;">💬</div>' +
+          '<div style="flex:1;min-width:0;">' +
+            '<div style="font-size:12px;font-weight:900;color:#e67700;margin-bottom:2px;">' + roomTitle + ' · ' + (msg.sender || '가족') + '</div>' +
+            '<div style="font-size:14px;font-weight:700;color:#1c2331;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + bodyText.replace(/</g, '&lt;') + '</div>' +
+          '</div>' +
+          '<button id="chatNotifyGoBtn" style="background:#ffd43b;border:2px solid #1c2331;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:900;color:#1c2331;cursor:pointer;white-space:nowrap;">보러가기</button>' +
+          '<button id="chatNotifyCloseBtn" style="background:#fff;border:2px solid #1c2331;border-radius:10px;padding:6px 8px;font-size:12px;font-weight:800;color:#495057;cursor:pointer;white-space:nowrap;">닫기</button>';
+        document.body.appendChild(el);
+
+        document.getElementById('chatNotifyGoBtn').addEventListener('click', function () {
+          el.remove();
+          if (!lockedGrandRoom) {
+            activeChatRoom = roomId;
+            lsSet('fam_chat_room', roomId);
+          }
+          switchTab('chat');
+          renderFamilyChat();
+        });
+        document.getElementById('chatNotifyCloseBtn').addEventListener('click', function () {
+          el.remove();
+        });
+        _chatNotifyTimer = setTimeout(function () {
+          if (el && el.parentNode) el.remove();
+        }, 8000);
+      }
+
+      function checkIncomingChatAndNotify() {
+        var cur = snapshotChatLastIds();
+        if (!_chatNotifyReady) {
+          _lastSeenChatIds = cur;
+          _chatNotifyReady = true;
+          return;
+        }
+        var rooms = lockedGrandRoom
+          ? [lockedGrandRoom === 'daejeon' ? 'fam_chat_daejeon' : 'fam_chat_anyang']
+          : ['fam_chat_msgs', 'fam_chat_daejeon', 'fam_chat_anyang'];
+
+        for (var i = 0; i < rooms.length; i++) {
+          var rk = rooms[i];
+          if (cur[rk] && cur[rk] !== _lastSeenChatIds[rk]) {
+            try {
+              var arr = JSON.parse(localStorage.getItem(rk) || '[]');
+              var last = arr[arr.length - 1];
+              var roomId = rk === 'fam_chat_daejeon' ? 'daejeon' : (rk === 'fam_chat_anyang' ? 'anyang' : 'home');
+              var alreadyLooking = (currentTab === 'chat') && (activeChatRoom === roomId);
+              if (last && !alreadyLooking) {
+                showChatNotifyPopup(rk, last);
+                break;
+              }
+            } catch (_) {}
+          }
+        }
+        _lastSeenChatIds = cur;
+      }
+
       function syncPullAll() {
         fetch(SYNC_BASE + '.json')
           .then(function (r) { return r.json(); })
@@ -7502,6 +7598,9 @@
               renderMorningOverlay();
               renderBedtime();
               renderTidy();
+              checkIncomingChatAndNotify();
+            } else if (!_chatNotifyReady) {
+              checkIncomingChatAndNotify();
             }
           })
           .catch(function () {});
@@ -7519,6 +7618,7 @@
                 if (msg.path === '/') {
                   if (applyRemoteSnapshot(msg.data)) {
                     renderAll(); renderMorningOverlay(); renderBedtime(); renderTidy();
+                    checkIncomingChatAndNotify();
                   }
                 } else if (msg.path && msg.path.length > 1) {
                   const orig = fbOrigKey(msg.path.slice(1));
@@ -7532,6 +7632,7 @@
                     }
                     isApplyingRemote = false;
                     renderAll(); renderMorningOverlay(); renderBedtime(); renderTidy();
+                    checkIncomingChatAndNotify();
                   }
                 }
               } catch (_) {}
@@ -7552,6 +7653,7 @@
                   }
                   isApplyingRemote = false;
                   renderAll(); renderMorningOverlay(); renderBedtime(); renderTidy();
+                  checkIncomingChatAndNotify();
                 }
               } catch (_) {}
             });
