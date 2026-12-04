@@ -1280,6 +1280,56 @@
       color: var(--ink-soft);
       line-height: 1.4;
     }
+
+    /* 설정 모달 */
+    .profile-modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 24, 18, 0.62);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .profile-modal-bg.open {
+      display: flex;
+    }
+    .profile-modal-card {
+      background: #f8faf5;
+      border: 2px solid #2c5e3b;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      color: var(--ink);
+    }
+    .profile-field {
+      margin-bottom: 10px;
+    }
+    .profile-field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #3e4e41;
+      margin-bottom: 4px;
+    }
+    .profile-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1.5px solid #cbd6c6;
+      border-radius: 9px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #ffffff;
+      color: var(--ink);
+    }
+    .profile-grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
   </style>
 </head>
 <body>
@@ -1291,7 +1341,7 @@
         <div>
           <div class="brand-title">
             장병 정신전력 대시보드
-            <span class="anon-tag">익명코드 · 2기-A조</span>
+            <span class="anon-tag" id="headerAnonTag">익명코드 · 2기-A조</span>
           </div>
           <div class="brand-sub">오늘도 내가 지키는 자유와 일상 · 참여형 안보·국가관 플랫폼</div>
         </div>
@@ -1309,6 +1359,7 @@
           <div class="clock-time" id="clockTime">13:45</div>
           <div class="clock-date" id="clockDate">2026.12.04 (금)</div>
         </div>
+        <button class="btn-sm" id="btnOpenProfileSettings" onclick="openProfileModal()" style="background:rgba(255,255,255,0.16); color:#f4f7ef; border:1px solid rgba(255,255,255,0.32); font-weight:700; padding:7px 11px;">⚙️ 설정</button>
       </div>
     </header>
 
@@ -1831,6 +1882,60 @@
     </section>
   </div>
 
+  <!-- 개인정보 설정 모달 (추후 DB 연동 대비) -->
+  <div class="profile-modal-bg" id="profileModalBackdrop" onclick="if(event.target===this) closeProfileModal()">
+    <div class="profile-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div style="font-size:16px; font-weight:900; color:#1f3322;">⚙️ 장병 개인정보 설정</div>
+        <span class="badge badge-navy">DB 연동 대비</span>
+      </div>
+      <div style="font-size:11.5px; color:var(--ink-soft); margin-bottom:12px;">
+        현재는 브라우저에 안전하게 임시 저장되며, 추후 부대 DB 연동 시 식별 정보로 그대로 연결됩니다.
+      </div>
+      <div class="profile-grid2">
+        <div class="profile-field">
+          <label>성명 (또는 닉네임)</label>
+          <input class="profile-input" id="profName" placeholder="예: 김민수" />
+        </div>
+        <div class="profile-field">
+          <label>계급</label>
+          <select class="profile-input" id="profRank">
+            <option value="이병">이병</option>
+            <option value="일병">일병</option>
+            <option value="상병" selected>상병</option>
+            <option value="병장">병장</option>
+            <option value="하사">하사</option>
+            <option value="중사 이상">중사 이상</option>
+            <option value="장교 / 군무원">장교 / 군무원</option>
+          </select>
+        </div>
+      </div>
+      <div class="profile-field">
+        <label>소속 (부대 / 중대 / 소대)</label>
+        <input class="profile-input" id="profUnit" placeholder="예: 00사단 00여단 1중대 2소대" />
+      </div>
+      <div class="profile-grid2">
+        <div class="profile-field">
+          <label>기수 / 교육 조 (익명코드)</label>
+          <input class="profile-input" id="profCohort" placeholder="예: 2기-A조" />
+        </div>
+        <div class="profile-field">
+          <label>군번 / 식별 ID</label>
+          <input class="profile-input" id="profMilId" placeholder="예: 26-71001234" />
+        </div>
+      </div>
+      <div class="profile-field">
+        <label>전역 예정일 (선택)</label>
+        <input class="profile-input" id="profDischarge" type="date" />
+      </div>
+      <div class="fact-result" id="profileSaveMsg" style="margin-bottom:10px;"></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn-sm" onclick="closeProfileModal()">닫기</button>
+        <button class="btn-primary" onclick="saveUserProfile()">저장하기</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     let currentXp = 680;
 
@@ -2341,6 +2446,79 @@
       res.textContent = '🫡 다짐 등록 완료: “' + text + '” (+50 XP)';
       res.classList.add('show');
     }
+
+    // 장병 개인정보 설정 (추후 DB 연동 대비 JSON 스키마)
+    const PROFILE_KEY = 'mil_user_profile_v1';
+    function loadUserProfile() {
+      try {
+        const raw = localStorage.getItem(PROFILE_KEY);
+        return raw ? JSON.parse(raw) : {
+          name: '',
+          rank: '상병',
+          unit: '',
+          cohort: '2기-A조',
+          milId: '',
+          dischargeDate: ''
+        };
+      } catch (e) {
+        return { name: '', rank: '상병', unit: '', cohort: '2기-A조', milId: '', dischargeDate: '' };
+      }
+    }
+
+    function applyUserProfileToUI(p) {
+      const tag = document.getElementById('headerAnonTag');
+      if (tag) {
+        const label = p.name ? (p.name + ' · ' + (p.cohort || '2기-A조')) : ('익명코드 · ' + (p.cohort || '2기-A조'));
+        tag.textContent = label;
+      }
+      const rankEl = document.getElementById('rankText');
+      if (rankEl && p.rank) {
+        rankEl.textContent = '계급 Lv.3 · ' + p.rank;
+      }
+      const dtHead = document.querySelector('.dogtag-head');
+      if (dtHead) {
+        dtHead.textContent = 'ROK ARMY · PERSONAL GUARD TAG (' + (p.cohort || '2기-A조') + (p.unit ? ' · ' + p.unit : '') + ')';
+      }
+    }
+
+    function openProfileModal() {
+      const p = loadUserProfile();
+      document.getElementById('profName').value = p.name || '';
+      document.getElementById('profRank').value = p.rank || '상병';
+      document.getElementById('profUnit').value = p.unit || '';
+      document.getElementById('profCohort').value = p.cohort || '2기-A조';
+      document.getElementById('profMilId').value = p.milId || '';
+      document.getElementById('profDischarge').value = p.dischargeDate || '';
+      const msg = document.getElementById('profileSaveMsg');
+      msg.className = 'fact-result';
+      msg.textContent = '';
+      document.getElementById('profileModalBackdrop').classList.add('open');
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profileModalBackdrop').classList.remove('open');
+    }
+
+    function saveUserProfile() {
+      const profile = {
+        name: document.getElementById('profName').value.trim(),
+        rank: document.getElementById('profRank').value,
+        unit: document.getElementById('profUnit').value.trim(),
+        cohort: document.getElementById('profCohort').value.trim() || '2기-A조',
+        milId: document.getElementById('profMilId').value.trim(),
+        dischargeDate: document.getElementById('profDischarge').value,
+        updatedAt: new Date().toISOString()
+      };
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+      applyUserProfileToUI(profile);
+      const msg = document.getElementById('profileSaveMsg');
+      msg.style.background = '#dcf3e2';
+      msg.style.color = '#195629';
+      msg.textContent = '✅ 개인정보 저장 완료! 상단 헤더와 인식표에 반영되었습니다.';
+      msg.classList.add('show');
+    }
+
+    applyUserProfileToUI(loadUserProfile());
   </script>
 </body>
 </html>
