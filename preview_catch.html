@@ -207,7 +207,7 @@
     /* 안내 문구 */
     .catch-msg {
       position: absolute;
-      bottom: 138px;
+      bottom: 128px;
       left: 50%;
       -webkit-transform: translateX(-50%);
       transform: translateX(-50%);
@@ -469,13 +469,15 @@
     function spawnWild() {
       isThrowing = false;
       currentWild = Math.floor(Math.random() * 1025) + 1;
-      var meta = (window.POKE_META && window.POKE_META[currentWild]) ? window.POKE_META[currentWild] : { n: '포켓몬 #' + currentWild, r: 'normal' };
-      document.getElementById('wildName').textContent = meta.n;
+      var raw = (window.POKE_META && window.POKE_META[currentWild]) ? window.POKE_META[currentWild] : null;
+      var pName = raw ? raw[0] : ('포켓몬 #' + currentWild);
+      var pTier = raw ? raw[2] : 0;
+      document.getElementById('wildName').textContent = pName;
       var gradeEl = document.getElementById('wildGrade');
-      if (meta.r === 'legend' || meta.r === 'mythic') {
-        gradeEl.textContent = meta.r === 'mythic' ? '환상' : '전설';
+      if (pTier === 2) {
+        gradeEl.textContent = '전설';
         gradeEl.className = 'wild-badge legend';
-      } else if (meta.r === 'rare') {
+      } else if (pTier === 1) {
         gradeEl.textContent = '레어';
         gradeEl.className = 'wild-badge rare';
       } else {
@@ -559,8 +561,9 @@
             playTone(784, 0.11, 0.1);
             playTone(1046, 0.22, 0.25);
             msg.textContent = '✨ 딸깍! 잡았다!';
-            var meta = (window.POKE_META && window.POKE_META[currentWild]) ? window.POKE_META[currentWild] : { n: '포켓몬' };
-            document.getElementById('caughtSub').textContent = meta.n + '가 ' + currentKid + ' 도감에 들어왔어요!';
+            var raw2 = (window.POKE_META && window.POKE_META[currentWild]) ? window.POKE_META[currentWild] : null;
+            var pName2 = raw2 ? raw2[0] : '포켓몬';
+            document.getElementById('caughtSub').textContent = pName2 + '가 ' + currentKid + ' 도감에 들어왔어요!';
             document.getElementById('caughtBanner').className = 'caught-banner show';
             isThrowing = false;
           } else {
