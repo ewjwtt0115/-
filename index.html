@@ -6418,8 +6418,8 @@
           '</div>' +
           '<button class="primary-btn tap" id="saveSchedItemBtn" style="width:100%;">일정 저장</button>';
         bd.classList.add('active');
-        onTap(document.getElementById('closeSchedModalBtn'), function () { bd.classList.remove('active'); });
-        onTap(document.getElementById('saveSchedItemBtn'), function () {
+        document.getElementById('closeSchedModalBtn').addEventListener('click', function () { bd.classList.remove('active'); });
+        document.getElementById('saveSchedItemBtn').addEventListener('click', function () {
           var title = (document.getElementById('schedTitleInp').value || '').trim();
           if (!title) return;
           var timeStr = (document.getElementById('schedTimeInp').value || '').trim();
@@ -6523,7 +6523,7 @@
           onTap(btn, function () { schedWhoFilter = btn.getAttribute('data-sched-who'); renderScheduleTab(); });
         });
         card.querySelectorAll('[data-sched-add-dow]').forEach(function (btn) {
-          onTap(btn, function () {
+          btn.addEventListener('click', function () {
             openSchedAddModal(parseInt(btn.getAttribute('data-sched-add-dow'), 10), btn.getAttribute('data-sched-add-date'));
           });
         });
