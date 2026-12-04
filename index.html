@@ -5529,8 +5529,6 @@
       if (lockedGrandRoom) {
         currentTab = 'chat';
         document.body.classList.add('grand-room');
-        switchTab('chat');
-        renderFamilyChat();
       }
 
       function getChatRoomStorageKey() {
@@ -5539,7 +5537,7 @@
         return 'fam_chat_msgs';
       }
 
-      let chatSender = lsGet(lockedGrandRoom ? ('fam_chat_sender_' + lockedGrandRoom) : 'fam_chat_sender', '') || '';
+      var chatSender = lsGet(lockedGrandRoom ? ('fam_chat_sender_' + lockedGrandRoom) : 'fam_chat_sender', '') || '';
       function getChatMsgs() {
         const key = getChatRoomStorageKey();
         const raw = lsGet(key, '');
@@ -5670,6 +5668,10 @@
       var btnCopyAy = document.getElementById('copyAnyangLinkBtn');
       if (btnCopyDj) btnCopyDj.addEventListener('click', function () { copyRoomLink('daejeon', '💛 대전 가족 톡'); });
       if (btnCopyAy) btnCopyAy.addEventListener('click', function () { copyRoomLink('anyang', '💚 안양 가족 톡'); });
+      if (lockedGrandRoom) {
+        switchTab('chat');
+        renderFamilyChat();
+      }
       document.querySelectorAll('[data-quick-msg]').forEach(btn => {
         onTap(btn, () => sendFamilyChat(btn.dataset.quickMsg));
       });
