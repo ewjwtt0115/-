@@ -2467,6 +2467,244 @@
         font-size: 30px !important;
       }
     }
+    /* === 알 부화 후 포켓몬 잡기 모달 === */
+    .catch-stage {
+      position: relative;
+      height: 410px;
+      background: linear-gradient(180deg, #60a5fa 0%, #bae6fd 42%, #86efac 42%, #22c55e 100%);
+      border: 3px solid #1e293b;
+      border-radius: 18px;
+      overflow: hidden;
+      touch-action: none;
+    }
+    .catch-cloud {
+      position: absolute;
+      background: rgba(255,255,255,0.85);
+      border-radius: 999px;
+      height: 24px;
+    }
+    .catch-cloud.c1 { width: 88px; top: 20px; left: 9%; }
+    .catch-cloud.c2 { width: 110px; top: 38px; right: 12%; }
+    .wild-hud {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      -webkit-transform: translateX(-50%);
+      transform: translateX(-50%);
+      background: rgba(255,255,255,0.95);
+      border: 2.5px solid #1e293b;
+      border-radius: 16px;
+      padding: 6px 16px;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 3px 0 rgba(30,41,59,0.2);
+      z-index: 10;
+      white-space: nowrap;
+    }
+    .wild-name { font-size: 18px; font-weight: 900; color: #1e293b; margin-right: 8px; }
+    .wild-badge {
+      font-size: 12px; font-weight: 900; padding: 2px 8px; border-radius: 999px;
+      border: 2px solid #1e293b; background: #e0f2fe; margin-right: 6px;
+    }
+    .wild-badge.rare { background: #fef08a; }
+    .wild-badge.legend { background: #f3e8ff; color: #7e22ce; }
+    .wild-cp { font-size: 13px; font-weight: 900; color: #dc2626; }
+    .catch-target-zone {
+      position: absolute;
+      top: 42%;
+      left: 50%;
+      -webkit-transform: translate(-50%, -50%);
+      transform: translate(-50%, -50%);
+      width: 210px;
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+    }
+    .catch-target-shadow {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      width: 130px;
+      height: 26px;
+      margin-left: -65px;
+      background: rgba(15, 23, 42, 0.26);
+      border-radius: 50%;
+    }
+    .catch-ring-outer {
+      position: absolute;
+      width: 156px;
+      height: 156px;
+      border-radius: 50%;
+      border: 4px solid rgba(255,255,255,0.85);
+      pointer-events: none;
+    }
+    .catch-ring-inner {
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      border: 4.5px solid #22c55e;
+      -webkit-animation: catchRingShrink 2.0s linear infinite;
+      animation: catchRingShrink 2.0s linear infinite;
+      pointer-events: none;
+    }
+    @-webkit-keyframes catchRingShrink {
+      0% { -webkit-transform: scale(1); opacity: 0.95; }
+      100% { -webkit-transform: scale(0.22); opacity: 0.95; }
+    }
+    @keyframes catchRingShrink {
+      0% { transform: scale(1); opacity: 0.95; }
+      100% { transform: scale(0.22); opacity: 0.95; }
+    }
+    .wild-poke-wrap {
+      position: relative;
+      z-index: 6;
+      -webkit-animation: wildCatchIdle 1.8s ease-in-out infinite;
+      animation: wildCatchIdle 1.8s ease-in-out infinite;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    @-webkit-keyframes wildCatchIdle {
+      0%, 100% { -webkit-transform: translateY(0px); }
+      50% { -webkit-transform: translateY(-8px); }
+    }
+    @keyframes wildCatchIdle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .wild-poke-wrap.sucked {
+      -webkit-animation: none;
+      animation: none;
+      -webkit-transform: scale(0.05) translateY(-10px);
+      transform: scale(0.05) translateY(-10px);
+      opacity: 0;
+    }
+    .catch-msg {
+      position: absolute;
+      bottom: 112px;
+      left: 50%;
+      -webkit-transform: translateX(-50%);
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.85);
+      color: #ffffff;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 900;
+      white-space: nowrap;
+      z-index: 15;
+    }
+    .catch-ball-dock {
+      position: absolute;
+      bottom: 16px;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+    }
+    .pokeball-btn {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: 4.5px solid #1e293b;
+      position: relative;
+      cursor: pointer;
+      box-shadow: 0 6px 0 rgba(30,41,59,0.28);
+      background: #ffffff;
+      overflow: hidden;
+    }
+    .pokeball-top {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 50%;
+      background: #ef4444;
+      border-bottom: 4.5px solid #1e293b;
+    }
+    .pokeball-btn.super .pokeball-top, .catch-ball-wait.super .pokeball-top { background: #2563eb; }
+    .pokeball-btn.hyper .pokeball-top, .catch-ball-wait.hyper .pokeball-top { background: #1e293b; }
+    .pokeball-btn.hyper .pokeball-top:after, .catch-ball-wait.hyper .pokeball-top:after {
+      content: '';
+      position: absolute;
+      top: 7px; left: 12px; right: 12px; height: 8px;
+      background: #facc15;
+      border-radius: 5px;
+    }
+    .pokeball-core {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 24px; height: 24px;
+      margin-top: -12px; margin-left: -12px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 4.5px solid #1e293b;
+      z-index: 2;
+    }
+    .catch-ball-wait {
+      position: absolute;
+      top: 46%;
+      left: 50%;
+      width: 66px;
+      height: 66px;
+      margin-top: -33px;
+      margin-left: -33px;
+      border-radius: 50%;
+      border: 4px solid #1e293b;
+      background: #ffffff;
+      overflow: hidden;
+      z-index: 18;
+      display: none;
+    }
+    .catch-ball-wait.show { display: block; }
+    .catch-ball-wait .pokeball-top { border-bottom-width: 4px; }
+    .catch-ball-wait .pokeball-core { width: 20px; height: 20px; margin-top: -10px; margin-left: -10px; border-width: 4px; }
+    .catch-ball-wait.shake {
+      -webkit-animation: catchBallShake 0.55s ease-in-out;
+      animation: catchBallShake 0.55s ease-in-out;
+    }
+    .catch-ball-wait.caught .pokeball-core { background: #fde047; }
+    @-webkit-keyframes catchBallShake {
+      0%, 100% { -webkit-transform: rotate(0deg); }
+      25% { -webkit-transform: rotate(-22deg); }
+      75% { -webkit-transform: rotate(22deg); }
+    }
+    @keyframes catchBallShake {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-22deg); }
+      75% { transform: rotate(22deg); }
+    }
+    .ball-type-btn {
+      border: 2.5px solid #1e293b;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 900;
+      margin-right: 6px;
+      cursor: pointer;
+    }
+    .ball-type-btn.active {
+      background: #fef08a;
+      box-shadow: 0 2px 0 #1e293b;
+    }
+    .caught-banner {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      -webkit-transform: translate(-50%, -50%);
+      transform: translate(-50%, -50%);
+      background: #ffffff;
+      border: 3.5px solid #1e293b;
+      border-radius: 20px;
+      padding: 18px 24px;
+      text-align: center;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.35);
+      z-index: 30;
+      display: none;
+    }
+    .caught-banner.show { display: block; }
   </style>
   <script src="poke_meta.js?v=1"></script>
 
@@ -4598,7 +4836,7 @@
         modalBackdrop.classList.remove('active');
       }
       modalBackdrop.addEventListener('click', (e) => {
-        if (e.target === modalBackdrop && !window._battleModalOpen) closeModal();
+        if (e.target === modalBackdrop && !window._battleModalOpen && !window._catchModalOpen) closeModal();
       });
 
       onTap(document.getElementById('btnOpenSettings'), () => {
@@ -5126,21 +5364,205 @@
         st.prog = (st.prog || 0) + count;
         if (st.prog >= st.target) {
           var hatched = st.targetMon || fallbackMon || 25;
-          var kids = getConfig().kids;
-          var idx = Math.max(0, kids.findIndex(function (k) { return k.id === kidId; }));
-          var dex = getKidPokedex(kidId, idx);
-          if (dex.indexOf(hatched) === -1) {
-            dex.push(hatched);
-            lsSet('fam_kid_pokedex_' + kidId, dex);
-          }
           var nxt = pickEggByRarity();
           st = { num: (st.num || 1) + 1, prog: 0, target: nxt.target, rarity: nxt.rarity, targetMon: nxt.targetMon };
           lsSet('fam_kid_egg_' + kidId, JSON.stringify(st));
-          speakPraise('우와! 알에서 ' + getPokeMeta(hatched).name + '가 부화해서 마을에 왔어요!');
+          setTimeout(function () {
+            openPokemonCatchModal(kidId, hatched);
+          }, 120);
         } else {
           lsSet('fam_kid_egg_' + kidId, JSON.stringify(st));
         }
       }
+      window.openPokemonCatchModal = function (kidId, num) {
+        window._catchModalOpen = true;
+        var kids = getConfig().kids;
+        var idx = Math.max(0, kids.findIndex(function (k) { return k.id === kidId; }));
+        var kidName = kids[idx] ? kids[idx].name : '우리 아이';
+        var mt = getPokeMeta(num);
+        var rarText = mt.rarity === 2 ? '전설' : (mt.rarity === 1 ? '레어' : '일반');
+        var rarClass = mt.rarity === 2 ? 'legend' : (mt.rarity === 1 ? 'rare' : '');
+        var cpVal = 200 + (num % 17) * 85 + mt.rarity * 450;
+        var currentBall = 'normal';
+        var isThrowing = false;
+        var dragStartY = null;
+
+        var bd = document.getElementById('modalBackdrop');
+        var mc = document.getElementById('modalCard');
+        mc.style.maxWidth = '760px';
+        mc.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+            '<div style="font-size:18px;font-weight:900;">🥚 알이 부화했다! ' + kidName + '의 포켓몬 잡기!</div>' +
+            '<span class="count-pill">' + rarText + ' 알 부화</span>' +
+          '</div>' +
+          '<div class="catch-stage" id="catchStage">' +
+            '<div class="catch-cloud c1"></div>' +
+            '<div class="catch-cloud c2"></div>' +
+            '<div class="wild-hud">' +
+              '<span class="wild-name">' + mt.name + '</span>' +
+              '<span class="wild-badge ' + rarClass + '">' + rarText + '</span>' +
+              '<span class="wild-cp">CP ' + cpVal + '</span>' +
+            '</div>' +
+            '<div class="catch-target-zone">' +
+              '<div class="catch-target-shadow"></div>' +
+              '<div class="catch-ring-outer" id="catchRingOuter"></div>' +
+              '<div class="catch-ring-inner" id="catchRingInner"></div>' +
+              '<div class="wild-poke-wrap" id="catchPokeWrap">' +
+                '<div style="zoom:2.8;">' + pokeHtml(num, 'poke-avatar lg') + '</div>' +
+              '</div>' +
+              '<div class="catch-ball-wait" id="catchWaitBall">' +
+                '<div class="pokeball-top"></div>' +
+                '<div class="pokeball-core"></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="catch-msg" id="catchMsg">몬스터볼을 위로 휙 밀거나 터치해서 잡아 보세요!</div>' +
+            '<div class="catch-ball-dock" id="catchBallDock">' +
+              '<div class="pokeball-btn" id="catchThrowBall">' +
+                '<div class="pokeball-top"></div>' +
+                '<div class="pokeball-core"></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="caught-banner" id="caughtBanner">' +
+              '<div style="font-size:24px;font-weight:900;color:#16a34a;margin-bottom:6px;">🎉 신난다! 잡았다!</div>' +
+              '<div style="font-size:15px;font-weight:800;color:#1e293b;margin-bottom:12px;">' + mt.name + '가 ' + kidName + ' 도감에 들어왔어요!</div>' +
+              '<button class="mini-btn" id="catchDoneBtn" style="background:#22c55e;color:#fff;padding:8px 22px;font-size:15px;">마을로 데려가기 ▶</button>' +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;">' +
+            '<div style="display:flex;align-items:center;">' +
+              '<button class="ball-type-btn active" data-cball="normal">🔴 몬스터볼</button>' +
+              '<button class="ball-type-btn" data-cball="super">🔵 슈퍼볼</button>' +
+              '<button class="ball-type-btn" data-cball="hyper">⚫ 하이퍼볼</button>' +
+            '</div>' +
+            '<div style="font-size:12.5px;font-weight:800;color:var(--ink-soft);">부화한 포켓몬은 도망가지 않아요!</div>' +
+          '</div>';
+        bd.classList.add('active');
+
+        function playCatchTone(freq, delay, dur) {
+          try {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            var ctx = new AC();
+            if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+            gain.gain.setValueAtTime(0.14, ctx.currentTime + delay);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + delay);
+            osc.stop(ctx.currentTime + delay + dur);
+          } catch (e) {}
+        }
+
+        mc.querySelectorAll('[data-cball]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            if (isThrowing) return;
+            currentBall = b.getAttribute('data-cball');
+            mc.querySelectorAll('[data-cball]').forEach(function (x) { x.classList.remove('active'); });
+            b.classList.add('active');
+            var tb = document.getElementById('catchThrowBall');
+            var wb = document.getElementById('catchWaitBall');
+            tb.className = 'pokeball-btn' + (currentBall === 'normal' ? '' : ' ' + currentBall);
+            wb.className = 'catch-ball-wait' + (currentBall === 'normal' ? '' : ' ' + currentBall);
+            var ring = document.getElementById('catchRingInner');
+            ring.style.borderColor = currentBall === 'hyper' ? '#22c55e' : (currentBall === 'super' ? '#84cc16' : '#f59e0b');
+          });
+        });
+
+        function throwCatchBall() {
+          if (isThrowing || !window._catchModalOpen) return;
+          isThrowing = true;
+          var ballEl = document.getElementById('catchThrowBall');
+          var dock = document.getElementById('catchBallDock');
+          var msg = document.getElementById('catchMsg');
+          var pokeWrap = document.getElementById('catchPokeWrap');
+          var waitBall = document.getElementById('catchWaitBall');
+
+          playCatchTone(520, 0, 0.12);
+          msg.textContent = '휙! 날아간다!';
+          ballEl.style.webkitTransition = 'transform 0.45s cubic-bezier(0.2, 0.85, 0.35, 1)';
+          ballEl.style.transition = 'transform 0.45s cubic-bezier(0.2, 0.85, 0.35, 1)';
+          ballEl.style.webkitTransform = 'translateY(-195px) scale(0.75) rotate(360deg)';
+          ballEl.style.transform = 'translateY(-195px) scale(0.75) rotate(360deg)';
+
+          setTimeout(function () {
+            if (!window._catchModalOpen) return;
+            dock.style.display = 'none';
+            ballEl.style.webkitTransition = 'none';
+            ballEl.style.transition = 'none';
+            ballEl.style.webkitTransform = 'none';
+            ballEl.style.transform = 'none';
+            pokeWrap.className = 'wild-poke-wrap sucked';
+            document.getElementById('catchRingOuter').style.display = 'none';
+            document.getElementById('catchRingInner').style.display = 'none';
+            waitBall.className = 'catch-ball-wait show' + (currentBall === 'normal' ? '' : ' ' + currentBall);
+            msg.textContent = '쏙! 들어갔다...';
+          }, 450);
+
+          var shakes = 0;
+          function doShake() {
+            if (!window._catchModalOpen) return;
+            shakes++;
+            if (shakes <= 3) {
+              waitBall.classList.remove('shake');
+              void waitBall.offsetWidth;
+              waitBall.classList.add('shake');
+              playCatchTone(300 + shakes * 40, 0, 0.1);
+              msg.textContent = '흔들흔들... (' + shakes + '/3)';
+              setTimeout(doShake, 700);
+            } else {
+              var chance = currentBall === 'hyper' ? 0.96 : (currentBall === 'super' ? 0.85 : 0.75);
+              if (Math.random() < chance) {
+                waitBall.classList.add('caught');
+                playCatchTone(659, 0, 0.1);
+                playCatchTone(784, 0.11, 0.1);
+                playCatchTone(1046, 0.22, 0.25);
+                msg.textContent = '✨ 딸깍! 잡았다!';
+                var dex = getKidPokedex(kidId, idx);
+                if (dex.indexOf(num) === -1) {
+                  dex.push(num);
+                  lsSet('fam_kid_pokedex_' + kidId, dex);
+                }
+                document.getElementById('caughtBanner').className = 'caught-banner show';
+                speakPraise('우와! ' + kidName + '가 ' + mt.name + '를 잡았어요!');
+                isThrowing = false;
+              } else {
+                waitBall.className = 'catch-ball-wait' + (currentBall === 'normal' ? '' : ' ' + currentBall);
+                pokeWrap.className = 'wild-poke-wrap';
+                document.getElementById('catchRingOuter').style.display = 'block';
+                document.getElementById('catchRingInner').style.display = 'block';
+                dock.style.display = 'flex';
+                msg.textContent = '앗! 볼에서 빠져나왔다! 한 번 더 던져 봐요!';
+                isThrowing = false;
+              }
+            }
+          }
+          setTimeout(doShake, 850);
+        }
+
+        var ballBtn = document.getElementById('catchThrowBall');
+        ballBtn.addEventListener('touchstart', function (e) {
+          if (e.touches && e.touches[0]) dragStartY = e.touches[0].clientY;
+        }, false);
+        ballBtn.addEventListener('touchend', function (e) {
+          var endY = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientY : dragStartY;
+          if (dragStartY === null || (dragStartY - endY) > 18 || Math.abs(dragStartY - endY) <= 12) {
+            throwCatchBall();
+          }
+          dragStartY = null;
+        }, false);
+        ballBtn.addEventListener('click', function () {
+          throwCatchBall();
+        }, false);
+        document.getElementById('catchDoneBtn').addEventListener('click', function () {
+          window._catchModalOpen = false;
+          closeModal();
+          renderAll();
+        });
+      };
       window.openPokemonDetailModal = function (kidId, num) {
         var mt = getPokeMeta(num);
         var st = getPokeStats(num);
