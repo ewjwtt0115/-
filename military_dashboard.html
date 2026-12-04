@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>장병 정신전력 대시보드</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --camo-dark: #1d261a;
+      --camo-olive: #34442b;
+      --camo-khaki: #536141;
+      --camo-sand: #7c7a58;
+      --card-bg: rgba(247, 248, 244, 0.94);
+      --card-border: rgba(45, 58, 38, 0.28);
+      --ink: #1a2218;
+      --ink-soft: #4c5747;
+      --accent-green: #2c5e3b;
+      --accent-gold: #c88a1e;
+      --accent-navy: #1f3a52;
+      --accent-red: #b9382c;
+      --shadow: 0 10px 26px rgba(14, 20, 12, 0.34);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      /* 대한민국 국방 감성 디지털/우드랜드 카모플라주 SVG 패턴 배경 */
+      background-color: #243020;
+      background-image:
+        linear-gradient(180deg, rgba(16, 22, 14, 0.42) 0%, rgba(18, 24, 15, 0.56) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'%3E%3Crect width='320' height='320' fill='%232b3825'/%3E%3Cpath d='M0 40 C40 10, 95 20, 120 65 C140 100, 90 140, 45 130 C15 123, 0 95, 0 40 Z' fill='%231b2417'/%3E%3Cpath d='M150 0 C200 10, 245 45, 230 90 C215 130, 165 115, 135 80 C115 55, 120 12, 150 0 Z' fill='%23435336'/%3E%3Cpath d='M240 105 C285 95, 320 125, 320 175 C290 205, 240 195, 220 160 C205 132, 215 112, 240 105 Z' fill='%231b2417'/%3E%3Cpath d='M55 155 C105 140, 155 165, 160 215 C165 260, 110 275, 65 245 C30 222, 25 165, 55 155 Z' fill='%235b6545'/%3E%3Cpath d='M185 180 C235 165, 275 205, 265 255 C255 295, 195 305, 165 270 C140 240, 155 190, 185 180 Z' fill='%23435336'/%3E%3Cpath d='M0 245 C35 235, 75 265, 65 305 C55 320, 15 320, 0 320 Z' fill='%236d6b4c'/%3E%3Cpath d='M255 10 C295 0, 320 25, 320 70 C295 85, 260 70, 248 45 C240 28, 245 14, 255 10 Z' fill='%236d6b4c'/%3E%3Crect x='95' y='95' width='22' height='14' rx='4' fill='%236d6b4c' opacity='0.85'/%3E%3Crect x='205' y='132' width='26' height='16' rx='5' fill='%235b6545' opacity='0.85'/%3E%3Crect x='130' y='285' width='34' height='18' rx='6' fill='%231b2417' opacity='0.9'/%3E%3C/svg%3E");
+      background-size: 320px 320px;
+      padding: 14px 16px 24px;
+    }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 상단 헤더 */
+    .top-bar {
+      background: rgba(20, 28, 19, 0.88);
+      border: 1.5px solid rgba(200, 160, 70, 0.45);
+      border-radius: 16px;
+      padding: 12px 18px;
+      color: #f4f6ef;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .unit-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #c88a1e, #8d5c0b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .anon-tag {
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #e4e9dc;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: #c5cfb9;
+      margin-top: 2px;
+    }
+
+    .status-area {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .xp-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 6px 12px;
+      min-width: 170px;
+    }
+
+    .xp-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: #f3cf7a;
+      margin-bottom: 4px;
+    }
+
+    .xp-bar {
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .xp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #e0a82e, #66bb6a);
+      width: 68%;
+      transition: width 0.3s ease;
+    }
+
+    .clock-box {
+      text-align: right;
+    }
+
+    .clock-time {
+      font-size: 20px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .clock-date {
+      font-size: 11px;
+      color: #c5cfb9;
+    }
+
+    /* 탭 네비게이션 */
+    .tab-nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .tab-btn {
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      background: rgba(24, 33, 22, 0.78);
+      color: #e4eadc;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 9px 15px;
+      border-radius: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+    }
+
+    .tab-btn:hover {
+      background: rgba(45, 62, 40, 0.92);
+    }
+
+    .tab-btn.active {
+      background: #f5f6f0;
+      color: #1c2819;
+      border-color: #c88a1e;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.28);
+    }
+
+    /* 공통 카드 */
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 12px;
+    }
+
+    .grid-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 16px;
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #e1e8da;
+      color: #2c4327;
+    }
+
+    .badge-gold {
+      background: #fbe8c2;
+      color: #825305;
+    }
+
+    .badge-navy {
+      background: #dce8f2;
+      color: #193b57;
+    }
+
+    /* 미션 리스트 */
+    .mission-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mission-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ffffff;
+      border: 1.5px solid #d5ddd0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mission-item:hover {
+      border-color: var(--accent-green);
+    }
+
+    .mission-item.done {
+      background: #e3f2e6;
+      border-color: #4b945c;
+    }
+
+    .mission-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mission-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid #7e8c76;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .mission-item.done .mission-check {
+      background: #2c7a43;
+      border-color: #2c7a43;
+    }
+
+    .mission-text {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .mission-sub {
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      margin-top: 1px;
+    }
+
+    .mission-xp {
+      font-size: 12px;
+      font-weight: 900;
+      color: #9e6709;
+      background: #fdf0d5;
+      padding: 3px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    /* 오늘의 한 줄 가치 & 효과 KPI */
+    .quote-box {
+      background: linear-gradient(135deg, #1f3322, #2d432a);
+      color: #f4f7ef;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .quote-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #f0c96e;
+      margin-bottom: 4px;
+    }
+
+    .quote-text {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .kpi-box {
+      background: #ffffff;
+      border: 1px solid #d5ddd0;
+      border-radius: 10px;
+      padding: 9px 8px;
+      text-align: center;
+    }
+
+    .kpi-val {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--accent-green);
+    }
+
+    .kpi-lbl {
+      font-size: 11px;
+      color: var(--ink-soft);
+      margin-top: 2px;
+    }
+
+    /* 소대 랭킹 */
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .rank-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid #d5ddd0;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .rank-name {
+      font-size: 13px;
+      font-weight: 700;
+      width: 66px;
+    }
+
+    .rank-track {
+      flex: 1;
+      height: 10px;
+      background: #e5ebe0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .rank-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #3c6e47, #68a357);
+      border-radius: 999px;
+    }
+
+    .rank-pct {
+      font-size: 12px;
+      font-weight: 900;
+      width: 38px;
+      text-align: right;
+    }
+
+    /* 안보 뉴스 & 인지전 팩트체크 */
+    .news-card {
+      background: #ffffff;
+      border: 1.5px solid #d5ddd0;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .news-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      width: fit-content;
+    }
+
+    .tag-fact { background: #e1eef9; color: #164870; }
+    .tag-psyops { background: #fbe4e1; color: #9c2419; }
+
+    .news-title {
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1.35;
+    }
+
+    .news-body {
+      font-size: 13px;
+      color: var(--ink-soft);
+      line-height: 1.5;
+    }
+
+    .fact-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn-sm {
+      border: 1.5px solid #c6d0be;
+      background: #f6f8f4;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .btn-sm.correct {
+      background: #dcf3e2;
+      border-color: #35874b;
+      color: #1c592c;
+    }
+
+    .btn-sm.wrong {
+      background: #fde4e1;
+      border-color: #c24135;
+      color: #8c2319;
+    }
+
+    .fact-result {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #eef3ea;
+      display: none;
+    }
+
+    .fact-result.show {
+      display: block;
+    }
+
+    /* 퀴즈 배틀 */
+    .quiz-stage {
+      background: #ffffff;
+      border: 1.5px solid #d5ddd0;
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .quiz-q {
+      font-size: 16px;
+      font-weight: 900;
+      margin: 8px 0 14px;
+      line-height: 1.45;
+    }
+
+    .quiz-opts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .quiz-opt {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1.5px solid #cfd8c9;
+      background: #f8faf6;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--accent-green);
+      background: #edf5ea;
+    }
+
+    .quiz-feedback {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: #dcf3e2; color: #195629; }
+    .quiz-feedback.no { background: #fde4e1; color: #8c2319; }
+
+    /* 영웅·장비 도감 */
+    .dex-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .dex-card {
+      background: #ffffff;
+      border: 1.5px solid #cfd8c9;
+      border-radius: 13px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .dex-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-gold);
+    }
+
+    .dex-card.locked {
+      background: #e6eae2;
+      opacity: 0.72;
+    }
+
+    .dex-emoji {
+      font-size: 32px;
+      margin-bottom: 6px;
+    }
+
+    .dex-name {
+      font-size: 13.5px;
+      font-weight: 900;
+    }
+
+    .dex-sub {
+      font-size: 11px;
+      color: var(--ink-soft);
+      margin-top: 2px;
+    }
+
+    /* 소대 톡 */
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 250px;
+      overflow-y: auto;
+      padding: 4px 2px;
+      margin-bottom: 10px;
+    }
+
+    .chat-msg {
+      background: #ffffff;
+      border: 1px solid #d5ddd0;
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+
+    .chat-who {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: var(--accent-green);
+      margin-bottom: 2px;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chat-input {
+      flex: 1;
+      border: 1.5px solid #c6d0be;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    .btn-primary {
+      background: var(--accent-green);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    @media (max-width: 767px) {
+      .grid-2, .grid-equal, .quiz-opts {
+        grid-template-columns: 1fr;
+      }
+      .dex-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .brand-title {
+        font-size: 17px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 상단 바 -->
+    <header class="top-bar">
+      <div class="brand-area">
+        <div class="unit-badge">🎖️</div>
+        <div>
+          <div class="brand-title">
+            장병 정신전력 대시보드
+            <span class="anon-tag">익명코드 · 2기-A조</span>
+          </div>
+          <div class="brand-sub">오늘도 내가 지키는 자유와 일상 · 참여형 안보·국가관 플랫폼</div>
+        </div>
+      </div>
+
+      <div class="status-area">
+        <div class="xp-box">
+          <div class="xp-top">
+            <span id="rankText">계급 Lv.3 · 상병</span>
+            <span id="xpText">680 / 1000 XP</span>
+          </div>
+          <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+        </div>
+        <div class="clock-box">
+          <div class="clock-time" id="clockTime">13:45</div>
+          <div class="clock-date" id="clockDate">2026.12.04 (금)</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 상단 탭 -->
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="home">🏠 대시보드</button>
+      <button class="tab-btn" data-tab="news">📰 안보 뉴스 · 인지전</button>
+      <button class="tab-btn" data-tab="quiz">⚔️ 퀴즈 배틀</button>
+      <button class="tab-btn" data-tab="dex">📖 호국·장비 도감</button>
+      <button class="tab-btn" data-tab="talk">💬 소대 톡</button>
+    </nav>
+
+    <!-- 1. 메인 대시보드 -->
+    <section id="tab-home" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">🎯 오늘의 정신전력 미션</div>
+            <span class="badge badge-gold" id="missionCountBadge">1 / 3 완료</span>
+          </div>
+          <div class="mission-list" id="missionList">
+            <div class="mission-item done" data-xp="100">
+              <div class="mission-left">
+                <div class="mission-check">✓</div>
+                <div>
+                  <div class="mission-text">교육 전 사전 인식 체크 (익명 3문항)</div>
+                  <div class="mission-sub">국가관·안보관 사전 이해도 측정</div>
+                </div>
+              </div>
+              <span class="mission-xp">+100 XP</span>
+            </div>
+            <div class="mission-item" data-xp="150">
+              <div class="mission-left">
+                <div class="mission-check"></div>
+                <div>
+                  <div class="mission-text">오늘의 안보 뉴스 & 가짜뉴스 판별하기</div>
+                  <div class="mission-sub">인지전 대응 팩트체크 1건 완료</div>
+                </div>
+              </div>
+              <span class="mission-xp">+150 XP</span>
+            </div>
+            <div class="mission-item" data-xp="200">
+              <div class="mission-left">
+                <div class="mission-check"></div>
+                <div>
+                  <div class="mission-text">안보관·국가관 퀴즈 배틀 도전</div>
+                  <div class="mission-sub">정답 시 호국·장비 도감 카드 해금</div>
+                </div>
+              </div>
+              <span class="mission-xp">+200 XP</span>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-val" id="kpiAttend">12일</div>
+              <div class="kpi-lbl">연속 참여</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-val">92%</div>
+              <div class="kpi-lbl">사후 이해도</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-val">5 / 8</div>
+              <div class="kpi-lbl">수집한 도감</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">🧭 오늘의 핵심 가치</div>
+            <span class="badge">안보관 · 국가관</span>
+          </div>
+          <div class="quote-box">
+            <div class="quote-label">TODAY'S SPIRIT</div>
+            <div class="quote-text">“안보는 거창한 구호가 아니라, 내 가족과 전우의 평범한 오늘을 지키는 가장 확실한 약속이다.”</div>
+          </div>
+
+          <div class="card-head" style="margin-top:12px; margin-bottom:8px;">
+            <div class="card-title" style="font-size:14.5px;">🏆 우리 중대 소대별 참여율</div>
+            <span class="badge badge-navy">실시간 집계</span>
+          </div>
+          <div class="rank-list">
+            <div class="rank-row">
+              <span class="rank-name">1소대</span>
+              <div class="rank-track"><div class="rank-bar" style="width:91%"></div></div>
+              <span class="rank-pct">91%</span>
+            </div>
+            <div class="rank-row">
+              <span class="rank-name">2소대 (나)</span>
+              <div class="rank-track"><div class="rank-bar" style="width:84%; background:linear-gradient(90deg,#c88a1e,#e5b94c)"></div></div>
+              <span class="rank-pct">84%</span>
+            </div>
+            <div class="rank-row">
+              <span class="rank-name">3소대</span>
+              <div class="rank-track"><div class="rank-bar" style="width:76%"></div></div>
+              <span class="rank-pct">76%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 안보 뉴스 & 인지전 대응 -->
+    <section id="tab-news" class="tab-panel">
+      <div class="grid-equal">
+        <div class="news-card">
+          <span class="news-tag tag-psyops">🛡️ 인지전 팩트체크 훈련</span>
+          <div class="news-title">SNS에 퍼진 “특정 지역 훈련 전면 취소” 게시물, 진짜일까?</div>
+          <div class="news-body">최근 AI 합성 이미지와 출처 불명 공지문으로 장병·국민의 불안을 조장하는 인지전 사례가 늘고 있습니다. 아래 보기 중 올바른 대응을 고르세요.</div>
+          <div class="fact-btns">
+            <button class="btn-sm" onclick="checkFact(this, false, '출처가 불분명한 SNS 캡처는 조작 가능성이 높습니다. 공식 채널 확인 전 공유는 금물!')">바로 단톡방에 공유한다</button>
+            <button class="btn-sm" onclick="checkFact(this, true, '정답! 공식 국방·부대 공지 채널로 사실 여부를 교차 확인하는 것이 인지전 대응의 기본입니다. (+150 XP)')">공식 채널에서 교차 확인한다</button>
+          </div>
+          <div class="fact-result" id="factResult1"></div>
+        </div>
+
+        <div class="news-card">
+          <span class="news-tag tag-fact">🇰🇷 오늘의 국방 브리핑</span>
+          <div class="news-title">한국형 3축 체계 고도화 및 AI 기반 감시정찰 자산 확대</div>
+          <div class="news-body">변화하는 안보 환경에 대응해 우리 군은 첨단 유·무인 복합전투체계와 사이버·우주 영역의 방어 역량을 지속적으로 강화하고 있습니다.</div>
+          <div class="fact-btns">
+            <button class="btn-sm" onclick="checkFact(this, true, '핵심 정리 완료! 첨단 전력과 함께 이를 운용하는 장병의 투철한 군인정신이 핵심입니다.')">핵심 요약 확인 완료 ✓</button>
+          </div>
+          <div class="fact-result" id="factResult2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 퀴즈 배틀 -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">⚔️ 안보관·국가관 퀴즈 배틀</div>
+          <span class="badge badge-gold">강당 200명 실시간 참여 · 효과 측정</span>
+        </div>
+        <div class="quiz-stage">
+          <span class="badge badge-navy" id="quizStep">Q1 / 3 · 국가관</span>
+          <div class="quiz-q" id="quizQuestion">대한민국 헌법이 지향하는 기본 가치이자, 우리 군이 수호해야 할 핵심 질서는 무엇일까요?</div>
+          <div class="quiz-opts" id="quizOptions">
+            <button class="quiz-opt" onclick="answerQuiz(0)">① 자유민주적 기본질서와 국민의 생명·재산</button>
+            <button class="quiz-opt" onclick="answerQuiz(1)">② 특정 집단의 이익만을 위한 통제 질서</button>
+            <button class="quiz-opt" onclick="answerQuiz(2)">③ 법치주의를 배제한 임의적 행정</button>
+            <button class="quiz-opt" onclick="answerQuiz(3)">④ 대외 고립주의와 동맹 전면 폐기</button>
+          </div>
+          <div class="quiz-feedback" id="quizFeedback"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 호국·장비 도감 -->
+    <section id="tab-dex" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">📖 호국영웅 · 국군 전력 도감</div>
+          <span class="badge">미션·퀴즈 완료 시 자동 해금</span>
+        </div>
+        <div class="dex-grid">
+          <div class="dex-card" onclick="alert('No.01 충무공 이순신: 필사즉생의 정신으로 나라를 지킨 호국 영웅!')">
+            <div class="dex-emoji">⚔️</div>
+            <div class="dex-name">No.01 충무공 이순신</div>
+            <div class="dex-sub">호국영웅 · 해금됨</div>
+          </div>
+          <div class="dex-card" onclick="alert('No.02 안중근 의사: 동양평화와 조국 독립을 위해 헌신한 의병장!')">
+            <div class="dex-emoji">🕯️</div>
+            <div class="dex-name">No.02 안중근 의사</div>
+            <div class="dex-sub">독립영웅 · 해금됨</div>
+          </div>
+          <div class="dex-card" onclick="alert('No.03 K2 흑표 전차: 대한민국 육군의 주력 3.5세대 첨단 전차!')">
+            <div class="dex-emoji">🛡️</div>
+            <div class="dex-name">No.03 K2 흑표</div>
+            <div class="dex-sub">지상전력 · 해금됨</div>
+          </div>
+          <div class="dex-card" onclick="alert('No.04 KF-21 보라매: 대한민국 독자 기술로 개발한 초음속 전투기!')">
+            <div class="dex-emoji">✈️</div>
+            <div class="dex-name">No.04 KF-21 보라매</div>
+            <div class="dex-sub">공중전력 · 해금됨</div>
+          </div>
+          <div class="dex-card" onclick="alert('No.05 정조대왕함(이지스): 해상 3축 체계의 핵심 탄도탄 요격 구축함!')">
+            <div class="dex-emoji">🚢</div>
+            <div class="dex-name">No.05 정조대왕함</div>
+            <div class="dex-sub">해상전력 · 해금됨</div>
+          </div>
+          <div class="dex-card locked">
+            <div class="dex-emoji">🔒</div>
+            <div class="dex-name">No.06 유관순 열사</div>
+            <div class="dex-sub">퀴즈 배틀 1회 시 해금</div>
+          </div>
+          <div class="dex-card locked">
+            <div class="dex-emoji">🔒</div>
+            <div class="dex-name">No.07 K9 자주포</div>
+            <div class="dex-sub">인지전 팩트체크 시 해금</div>
+          </div>
+          <div class="dex-card locked">
+            <div class="dex-emoji">🔒</div>
+            <div class="dex-name">No.08 천궁-II</div>
+            <div class="dex-sub">주간 미션 100% 시 해금</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 소대 톡 -->
+    <section id="tab-talk" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">💬 2소대 정신전력 한마디 & 질문방</div>
+          <span class="badge">익명 질문 가능</span>
+        </div>
+        <div class="chat-box" id="chatBox">
+          <div class="chat-msg">
+            <div class="chat-who">정훈교관 (2026-12-04 13:20)</div>
+            오늘 강당 교육 시작 전, 각자 ‘사전 인식 체크’ 3문항 먼저 완료해 주세요!
+          </div>
+          <div class="chat-msg">
+            <div class="chat-who">2소대 김○○ 상병</div>
+            오늘 인지전 가짜뉴스 팩트체크 문제가 실제 SNS 사례라 기억에 잘 남았습니다!
+          </div>
+          <div class="chat-msg">
+            <div class="chat-who">2소대 박○○ 일병</div>
+            KF-21 보라매 도감 해금 완료했습니다 ㅎㅎ
+          </div>
+        </div>
+        <div class="chat-input-row">
+          <input class="chat-input" id="chatInput" type="text" placeholder="소감이나 궁금한 안보 질문을 남겨 보세요 (익명 전송)" />
+          <button class="btn-primary" onclick="sendChat()">전송</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let currentXp = 680;
+
+    function updateXp(delta) {
+      currentXp = Math.min(1000, currentXp + delta);
+      document.getElementById('xpText').textContent = currentXp + ' / 1000 XP';
+      document.getElementById('xpFill').style.width = Math.round((currentXp / 1000) * 100) + '%';
+    }
+
+    // 탭 전환
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // 미션 체크
+    document.querySelectorAll('.mission-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const wasDone = item.classList.contains('done');
+        item.classList.toggle('done');
+        item.querySelector('.mission-check').textContent = wasDone ? '' : '✓';
+        updateXp(wasDone ? -Number(item.dataset.xp) : Number(item.dataset.xp));
+        const doneCount = document.querySelectorAll('.mission-item.done').length;
+        document.getElementById('missionCountBadge').textContent = doneCount + ' / 3 완료';
+      });
+    });
+
+    // 팩트체크
+    function checkFact(btn, isOk, msg) {
+      const box = btn.closest('.news-card');
+      box.querySelectorAll('.btn-sm').forEach(b => b.classList.remove('correct', 'wrong'));
+      btn.classList.add(isOk ? 'correct' : 'wrong');
+      const res = box.querySelector('.fact-result');
+      res.textContent = msg;
+      res.classList.add('show');
+      if (isOk) updateXp(150);
+    }
+
+    // 퀴즈
+    function answerQuiz(idx) {
+      const fb = document.getElementById('quizFeedback');
+      fb.classList.add('show');
+      if (idx === 0) {
+        fb.className = 'quiz-feedback show ok';
+        fb.textContent = '정답입니다! 우리 군의 사명은 자유민주적 기본질서를 수호하고 국민의 생명과 재산을 지키는 것입니다. (+200 XP)';
+        updateXp(200);
+      } else {
+        fb.className = 'quiz-feedback show no';
+        fb.textContent = '아쉬워요! 다시 한번 대한민국 헌법과 국군의 사명을 떠올려 볼까요?';
+      }
+    }
+
+    // 소대 톡
+    function sendChat() {
+      const input = document.getElementById('chatInput');
+      const txt = input.value.trim();
+      if (!txt) return;
+      const box = document.getElementById('chatBox');
+      const div = document.createElement('div');
+      div.className = 'chat-msg';
+      div.innerHTML = '<div class="chat-who">익명 장병 (방금)</div>' + txt.replace(/</g, '&lt;');
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      input.value = '';
+    }
+
+    // 시계
+    function tickClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('clockTime').textContent = hh + ':' + mm;
+    }
+    tickClock();
+    setInterval(tickClock, 15000);
+  </script>
+</body>
+</html>
