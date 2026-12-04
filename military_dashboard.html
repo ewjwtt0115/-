@@ -1469,6 +1469,40 @@
           </div>
         </div>
       </div>
+
+      <!-- 추가 참여형 콘텐츠 2종: 스피드 O/X 콤보 & 전우 응원 릴레이 -->
+      <div class="grid-equal" style="margin-top:12px;">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">⚡ 스피드 안보 O/X 5연속 콤보</div>
+            <span class="badge badge-gold" id="oxBadge">1 / 5 · 0콤보</span>
+          </div>
+          <div style="font-size:13.5px; font-weight:900; line-height:1.45; margin-bottom:10px;" id="oxQuestion">
+            Q1. 출처가 불명확한 군 관련 SNS 공지는 사실 확인 전까지 단톡방에 공유하지 않는다.
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button class="btn-primary" style="flex:1; background:#2c5e3b;" onclick="answerOx(true)">⭕ 그렇다 (O)</button>
+            <button class="btn-primary" style="flex:1; background:#b9382c;" onclick="answerOx(false)">❌ 아니다 (X)</button>
+          </div>
+          <div class="fact-result" id="oxResult" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">🫡 전우 응원 · 안보 다짐 릴레이</div>
+            <span class="badge badge-navy" id="pledgeCountBadge">누적 참여 1,042명</span>
+          </div>
+          <div style="font-size:12.5px; color:var(--ink-soft); margin-bottom:8px;">
+            오늘 교육 후 나의 다짐 스탬프를 하나 눌러 릴레이에 동참해 보세요!
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:7px;">
+            <button class="dt-chip" onclick="joinPledge(this, '오늘도 전우와 함께 안전하게!')">🤝 전우와 함께 안전하게</button>
+            <button class="dt-chip" onclick="joinPledge(this, '가짜뉴스에 흔들리지 않겠습니다!')">🛡️ 가짜뉴스 철통 방어</button>
+            <button class="dt-chip" onclick="joinPledge(this, '내 가족의 평범한 오늘을 지킵니다!')">🇰🇷 가족의 오늘 수호</button>
+          </div>
+          <div class="fact-result" id="pledgeResult" style="margin-top:8px;"></div>
+        </div>
+      </div>
     </section>
 
     <!-- 3-3. 리얼 실사 현장 체감 (전쟁 참상 vs 평화 비교) -->
@@ -2259,6 +2293,53 @@
         res.style.color = '#8c2319';
         res.textContent = '⚠️ 위험! 군사보안과 지휘체계 원칙을 다시 확인해 보세요.';
       }
+    }
+
+    // 스피드 O/X 5연속 콤보 & 전우 응원 릴레이
+    const OX_POOL = [
+      { q: 'Q1. 출처가 불명확한 군 관련 SNS 공지는 사실 확인 전까지 단톡방에 공유하지 않는다.', a: true },
+      { q: 'Q2. 영내 배경이 나온 사진이라도 내 비공개 계정에 올리는 건 군사보안에 전혀 문제없다.', a: false },
+      { q: 'Q3. 튼튼한 안보는 해상 수송로와 사이버망을 지켜 전역 후 내 경제·일상과도 직결된다.', a: true },
+      { q: 'Q4. AI 딥페이크 음성·영상은 실제와 똑같아 보이므로 공식 채널 교차 확인이 필수다.', a: true },
+      { q: 'Q5. 대한민국 국군의 핵심 사명은 자유민주적 기본질서 수호와 국민의 생명·재산 보호다.', a: true }
+    ];
+    let oxIdx = 0;
+    let oxCombo = 0;
+    function answerOx(pick) {
+      const cur = OX_POOL[oxIdx];
+      const res = document.getElementById('oxResult');
+      res.classList.add('show');
+      if (pick === cur.a) {
+        oxCombo += 1;
+        updateXp(60);
+        res.style.background = '#dcf3e2';
+        res.style.color = '#195629';
+        res.textContent = '⭕ 정답! (' + oxCombo + '연속 콤보 · +60 XP)';
+      } else {
+        oxCombo = 0;
+        res.style.background = '#fde4e1';
+        res.style.color = '#8c2319';
+        res.textContent = '❌ 아쉽지만 오답! 콤보가 초기화됐어요.';
+      }
+      oxIdx = (oxIdx + 1) % OX_POOL.length;
+      document.getElementById('oxBadge').textContent = (oxIdx + 1) + ' / 5 · ' + oxCombo + '콤보';
+      document.getElementById('oxQuestion').textContent = OX_POOL[oxIdx].q;
+    }
+
+    let pledgeCount = 1042;
+    let pledgeJoined = false;
+    function joinPledge(btn, text) {
+      document.querySelectorAll('#tab-sim .dt-chip').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      if (!pledgeJoined) {
+        pledgeCount += 1;
+        pledgeJoined = true;
+        updateXp(50);
+      }
+      document.getElementById('pledgeCountBadge').textContent = '누적 참여 ' + pledgeCount.toLocaleString() + '명';
+      const res = document.getElementById('pledgeResult');
+      res.textContent = '🫡 다짐 등록 완료: “' + text + '” (+50 XP)';
+      res.classList.add('show');
     }
   </script>
 </body>
