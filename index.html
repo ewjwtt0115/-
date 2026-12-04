@@ -14,7 +14,7 @@
   <style>
     :root {
       --ink: #1e293b;
-      --ink-soft: #475569;
+      --ink-soft: #334155;
       --ink-muted: #64748b;
       --bg: #eef6ff;
       --card: #ffffff;
@@ -2465,6 +2465,43 @@
       }
       .dot-clock {
         font-size: 30px !important;
+      }
+      .pokedex-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        max-height: none !important;
+      }
+      .poke-detail-grid {
+        grid-template-columns: 1fr !important;
+        row-gap: 10px;
+      }
+      .modal-card {
+        width: 95vw !important;
+        max-height: 90vh !important;
+        overflow-y: auto !important;
+        padding: 14px !important;
+      }
+      .catch-stage {
+        height: 320px !important;
+      }
+      .catch-target-zone {
+        top: 40% !important;
+      }
+      .catch-msg {
+        font-size: 12px !important;
+        bottom: 94px !important;
+        padding: 5px 12px !important;
+      }
+      .catch-ball-dock {
+        bottom: 10px !important;
+      }
+      .pokeball-btn {
+        width: 68px !important;
+        height: 68px !important;
+      }
+      .ball-type-btn {
+        font-size: 12px !important;
+        padding: 5px 8px !important;
+        margin-bottom: 4px !important;
       }
     }
     /* === 알 부화 후 포켓몬 잡기 모달 === */
@@ -5592,7 +5629,7 @@
               '<div style="font-size:18px;font-weight:900;"><span style="color:#ffd43b;margin-right:8px;">No.' + String(num).padStart(3, '0') + '</span>' + mt.name + '</div>' +
               '<span class="rar-badge r' + mt.rarity + '">' + rarLabel + '</span>' +
             '</div>' +
-            '<div style="display:grid;grid-template-columns:1.1fr 1fr 1.2fr;grid-column-gap:10px;column-gap:10px;align-items:stretch;">' +
+            '<div class="poke-detail-grid" style="display:grid;grid-template-columns:1.1fr 1fr 1.2fr;grid-column-gap:10px;column-gap:10px;align-items:stretch;">' +
               '<div style="background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:10px;font-size:13px;font-weight:700;">' +
                 '<div style="border-bottom:1.5px solid #e9ecef;padding:4px 0;display:flex;justify-content:space-between;"><span style="color:var(--ink-soft);">타입</span><span class="rar-badge" style="background:' + typeCol + ';color:#1c2331;">' + typeKo + '</span></div>' +
                 '<div style="border-bottom:1.5px solid #e9ecef;padding:4px 0;display:flex;justify-content:space-between;"><span style="color:var(--ink-soft);">등급</span><b>' + rarLabel + '</b></div>' +
