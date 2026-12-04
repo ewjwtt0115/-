@@ -5532,6 +5532,11 @@
                   dex.push(num);
                   lsSet('fam_kid_pokedex_' + kidId, dex);
                 }
+                var todayKey = getLogicalDateKey();
+                var recRaw = lsGet('fam_recent_catch_' + kidId, { date: todayKey, list: [] });
+                var recList = (recRaw && recRaw.date === todayKey && Array.isArray(recRaw.list)) ? recRaw.list : [];
+                recList = [num].concat(recList.filter(function (x) { return x !== num; })).slice(0, 12);
+                lsSet('fam_recent_catch_' + kidId, { date: todayKey, list: recList });
                 document.getElementById('caughtBanner').className = 'caught-banner show';
                 speakPraise('우와! ' + kidName + '가 ' + mt.name + '를 잡았어요!');
                 isThrowing = false;
@@ -5565,7 +5570,9 @@
         }, false);
         document.getElementById('catchDoneBtn').addEventListener('click', function () {
           window._catchModalOpen = false;
+          activeVillageKid = kidId;
           closeModal();
+          switchTab('village');
           renderAll();
         });
       };
@@ -5957,6 +5964,16 @@
             var tmp = showList[sh]; showList[sh] = showList[sw]; showList[sw] = tmp;
           }
           showList = showList.slice(0, 12);
+          var recRawV = lsGet('fam_recent_catch_' + kid.id, null);
+          if (recRawV && recRawV.date === lDate && Array.isArray(recRawV.list) && recRawV.list.length) {
+            for (var ri = recRawV.list.length - 1; ri >= 0; ri--) {
+              var rNum = recRawV.list[ri];
+              if (dex.indexOf(rNum) !== -1 && showList.indexOf(rNum) === -1) {
+                showList.unshift(rNum);
+              }
+            }
+            showList = showList.slice(0, 12);
+          }
           var bulbs = [
             [29.8, 36, '#ffd43b', 0], [28.6, 44, '#ff6b6b', 0.3], [31.5, 45, '#74c0fc', 0.6],
             [27.5, 51, '#69db7c', 0.2], [30.2, 52, '#ffd43b', 0.8], [32.6, 51, '#ff6b6b', 0.4],
