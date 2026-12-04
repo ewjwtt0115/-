@@ -1494,12 +1494,12 @@
 
         <div class="card">
           <div class="card-head">
-            <div class="card-title">🧭 오늘의 핵심 가치</div>
-            <span class="badge">안보관 · 국가관</span>
+            <div class="card-title">🧭 이번 주 정신전력 핵심 주제</div>
+            <span class="badge badge-gold" id="weeklyTopicBadge">금요일 국방일보 연동</span>
           </div>
           <div class="quote-box">
-            <div class="quote-label">TODAY'S SPIRIT</div>
-            <div class="quote-text">“안보는 거창한 구호가 아니라, 내 가족과 전우의 평범한 오늘을 지키는 가장 확실한 약속이다.”</div>
+            <div class="quote-label" id="weeklyTopicWeek">WEEKLY TOPIC · 12월 1주차</div>
+            <div class="quote-text" id="weeklyTopicText">“안보는 거창한 구호가 아니라, 내 가족과 전우의 평범한 오늘을 지키는 가장 확실한 약속이다.”</div>
           </div>
 
           <div class="card-head" style="margin-top:8px; margin-bottom:4px;">
@@ -2030,6 +2030,13 @@
           </div>
           <div class="econ-item" id="cmdLiveSummary" style="font-size:11.8px; line-height:1.5; margin-top:8px;">
             데이터 불러오는 중...
+          </div>
+          <div class="econ-item" style="margin-top:6px; background:#fffdf5; border-color:#e5d3a1;">
+            <div style="font-size:12px; font-weight:900; color:#7a5308; margin-bottom:5px;">📅 이번 주 교육 주제 변경 (금요일 국방일보 연동)</div>
+            <div style="display:flex; gap:6px;">
+              <input class="chat-input" id="adminTopicInput" type="text" placeholder="이번 주 국방일보 교육 주제 입력" style="padding:6px 9px; font-size:12px;" />
+              <button class="btn-primary" style="padding:6px 11px; font-size:12px; white-space:nowrap;" onclick="applyWeeklyTopic()">적용</button>
+            </div>
           </div>
           <div class="econ-item" id="cmdPresenceBox" style="font-size:11.8px; line-height:1.5; margin-top:6px; background:#f2f8f3; border-color:#b7d6be;">
             🟢 접속 유무 체크 중...
@@ -2803,6 +2810,30 @@
     };
 
     refreshCommanderReport();
+
+    // 주간 교육 주제 저장/적용 (금요일 국방일보 연동)
+    const WEEKLY_TOPIC_KEY = 'mil_weekly_topic_v1';
+    function loadWeeklyTopic() {
+      const saved = localStorage.getItem(WEEKLY_TOPIC_KEY);
+      if (saved) {
+        document.getElementById('weeklyTopicText').textContent = '“' + saved + '”';
+        const inp = document.getElementById('adminTopicInput');
+        if (inp) inp.value = saved;
+      }
+    }
+    function applyWeeklyTopic() {
+      const inp = document.getElementById('adminTopicInput');
+      const val = inp ? inp.value.trim() : '';
+      if (!val) return;
+      localStorage.setItem(WEEKLY_TOPIC_KEY, val);
+      document.getElementById('weeklyTopicText').textContent = '“' + val + '”';
+      const msg = document.getElementById('cmdExportMsg');
+      msg.style.background = '#dcf3e2';
+      msg.style.color = '#195629';
+      msg.textContent = '✅ 이번 주 교육 주제가 메인 대시보드에 즉시 반영되었습니다!';
+      msg.classList.add('show');
+    }
+    loadWeeklyTopic();
   </script>
 </body>
 </html>
