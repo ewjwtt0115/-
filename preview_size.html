@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>화면 크기 미리보기</title>
+  <style>
+    body { margin: 0; background: #1e293b; display: flex; gap: 14px; padding: 14px; font-family: sans-serif; align-items: flex-start; }
+    figure { margin: 0; background: #0f172a; padding: 6px; border-radius: 10px; }
+    figcaption { color: #e2e8f0; font-size: 12px; padding: 3px 2px 5px; }
+    iframe { border: 0; background: #fff; display: block; }
+  </style>
+</head>
+<body>
+  <figure>
+    <figcaption>iPhone 390 × 844</figcaption>
+    <iframe id="p390" src="./index.html?v=123" width="390" height="844"></iframe>
+  </figure>
+  <figure>
+    <figcaption>작은 폰 360 × 740</figcaption>
+    <iframe id="p360" src="./index.html?v=123" width="360" height="740"></iframe>
+  </figure>
+  <figure>
+    <figcaption>SM-T583 800 × 1280 (0.55배)</figcaption>
+    <div style="width:440px;height:704px;overflow:hidden;">
+      <iframe id="p800" src="./index.html?v=123" width="800" height="1280" style="transform:scale(0.55);transform-origin:0 0;"></iframe>
+    </div>
+  </figure>
+</body>
+</html>
