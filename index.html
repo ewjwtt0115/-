@@ -4103,7 +4103,12 @@
 
       function pokeName(num) {
         const n = Math.max(1, Math.min(1025, parseInt(num, 10) || 25));
-        if (window.POKE_META && window.POKE_META[n] && window.POKE_META[n].n) return window.POKE_META[n].n;
+        if (window.POKE_META && window.POKE_META[n]) {
+          var nm = window.POKE_META[n];
+          // poke_meta.js 는 [이름, 타입, 희귀도] 배열이라 [0]에 이름이 들어 있다
+          if (nm && nm.n) return nm.n;
+          if (nm && nm[0]) return nm[0];
+        }
         return POKEMON_NAMES[n - 1] || ('포켓몬 #' + n);
       }
 
