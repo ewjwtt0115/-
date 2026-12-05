@@ -2984,6 +2984,358 @@
       display: none;
     }
     .caught-banner.show { display: block; }
+    /* === ⏰ 타이머 탭 (자유 시간 설정) === */
+    .tidy-set-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 4px 0 6px;
+    }
+    .tidy-set-label {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink-soft);
+      margin-right: 10px;
+    }
+    .tidy-step {
+      width: 40px;
+      height: 40px;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1;
+      padding: 0;
+      box-shadow: 0 3px 0 var(--ink);
+    }
+    .tidy-step:active {
+      -webkit-transform: translateY(3px);
+      transform: translateY(3px);
+      box-shadow: none;
+    }
+    .tidy-min-input {
+      width: 78px;
+      text-align: center;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 7px 4px;
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--ink);
+      background: #ffffff;
+      margin: 0 2px;
+    }
+    .tidy-set-unit {
+      font-size: 19px;
+      font-weight: 900;
+      margin: 0 10px 0 4px;
+    }
+
+    @media (max-width: 767px) {
+      body.tab-tidy #tab-tidy .filter-chip {
+        font-size: 15px !important;
+        padding: 7px 12px !important;
+        margin: 0 4px 4px !important;
+      }
+      body.tab-tidy #tidyDisplay {
+        font-size: 64px !important;
+        padding: 10px 8px !important;
+        margin: 6px 0 !important;
+      }
+      body.tab-tidy #tidyStartBtn,
+      body.tab-tidy #tidyPauseBtn,
+      body.tab-tidy #tidyResetBtn {
+        font-size: 15.5px !important;
+        padding: 10px 14px !important;
+        margin: 0 4px !important;
+      }
+      body.tab-tidy #tidyTipBox {
+        font-size: 15px !important;
+        padding: 10px 12px !important;
+        margin: 8px 0 !important;
+      }
+      body.tab-tidy #tidyKidSelect {
+        font-size: 16px !important;
+        padding: 8px 12px !important;
+      }
+      body.tab-tidy #tidyFinishBtn {
+        font-size: 17px !important;
+        padding: 12px 14px !important;
+      }
+      .tidy-set-label { font-size: 14px !important; }
+      .tidy-step { width: 36px; height: 36px; font-size: 20px; }
+      .tidy-min-input { width: 66px; font-size: 18px; padding: 6px 4px; }
+      .tidy-set-unit { font-size: 17px; margin-right: 6px; }
+    }
+
+    /* === 📚 공부 체크리스트 탭 === */
+    body.tab-study #subtabSkyBg { display: block; }
+    body.tab-study .hero-header {
+      background: transparent !important;
+      background-image: none !important;
+      border-bottom: none !important;
+      padding-bottom: 4px !important;
+    }
+    body.tab-study .pixel-grass,
+    body.tab-study .header-grid { display: none !important; }
+    body.tab-study .main-wrap { margin-top: 8px; }
+    body.tab-study #tab-study .card {
+      max-width: 720px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 16px 18px 14px;
+    }
+    .study-kid-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .study-kid-label {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink-soft);
+      margin-right: 8px;
+    }
+    .study-kid-row .filter-chip {
+      font-size: 15.5px;
+      font-weight: 800;
+      padding: 6px 14px;
+      margin: 0 6px 4px 0;
+    }
+    .study-goal-box {
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      background: #fffbeb;
+      padding: 8px 10px 9px;
+      margin-bottom: 8px;
+    }
+    .study-goal-box.done { background: #dcfce7; }
+    .study-goal-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .study-goal-emoji {
+      font-size: 20px;
+      margin-right: 6px;
+    }
+    .study-goal-input {
+      flex: 1 1 140px;
+      min-width: 96px;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+      background: #ffffff;
+      margin-right: 6px;
+    }
+    .study-goal-count,
+    .study-amount-val {
+      font-size: 16px;
+      font-weight: 900;
+      min-width: 40px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .study-step {
+      width: 34px;
+      height: 34px;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1;
+      padding: 0;
+      box-shadow: 0 2px 0 var(--ink);
+      -webkit-flex: 0 0 auto;
+      flex: 0 0 auto;
+    }
+    .study-step:active {
+      -webkit-transform: translateY(2px);
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+    .study-goal-barrow {
+      display: flex;
+      align-items: center;
+      margin-top: 7px;
+    }
+    .study-goal-barrow .progress-bg {
+      -webkit-flex: 1 1 auto;
+      flex: 1 1 auto;
+      margin: 0;
+      height: 14px;
+    }
+    .study-goal-progress {
+      font-size: 14px;
+      font-weight: 900;
+      margin-left: 8px;
+      white-space: nowrap;
+    }
+    .study-set-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .study-set-label {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink-soft);
+      margin: 0 6px 4px 0;
+    }
+    .study-mode-chip {
+      font-size: 14px !important;
+      font-weight: 800 !important;
+      padding: 5px 11px !important;
+      margin: 0 6px 4px 0 !important;
+    }
+    .study-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-column-gap: 8px;
+      grid-row-gap: 8px;
+      column-gap: 8px;
+      row-gap: 8px;
+      margin: 6px 0 2px;
+    }
+    body.tab-study .study-list .check-row {
+      min-height: 52px;
+      padding: 8px 10px;
+      margin: 0;
+    }
+    body.tab-study .study-list .check-text {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .study-row-right {
+      display: flex;
+      align-items: center;
+      -webkit-flex: 0 0 auto;
+      flex: 0 0 auto;
+    }
+    .study-star {
+      font-size: 15px;
+      margin-right: 2px;
+    }
+    .study-empty {
+      grid-column: 1 / -1;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      padding: 10px 2px;
+    }
+    body.tab-study .study-add-row { margin-top: 8px; }
+    body.tab-study .study-add-row .retro-input,
+    body.tab-study .study-add-row .primary-btn {
+      font-size: 15.5px;
+      font-weight: 700;
+    }
+    .study-claim-btn {
+      width: 100%;
+      margin-top: 8px;
+      font-size: 17px !important;
+      font-weight: 900 !important;
+      padding: 11px 12px !important;
+      border-radius: 14px;
+    }
+    .study-claim-btn.wait { background: #e2e8f0; color: var(--ink-muted); box-shadow: none; }
+    .study-claim-btn.ready { background: var(--accent-yellow); }
+    .study-claim-btn.got { background: #bbf7d0; box-shadow: none; }
+
+    /* === 🟣 마스터볼 (포켓몬 잡기) === */
+    .pokeball-btn.master .pokeball-top,
+    .catch-ball-wait.master .pokeball-top {
+      background: #7c3aed;
+    }
+    .pokeball-btn.master .pokeball-top:after,
+    .catch-ball-wait.master .pokeball-top:after {
+      content: 'M';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 20px;
+      height: 20px;
+      margin-top: -10px;
+      margin-left: -10px;
+      line-height: 16px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: #fdf4ff;
+      background: #db2777;
+      border: 2px solid #fdf4ff;
+      border-radius: 50%;
+    }
+    .pokeball-btn.master .pokeball-core,
+    .catch-ball-wait.master .pokeball-core {
+      background: #fdf4ff;
+      border-color: #4c1d95;
+      box-shadow: 0 0 0 3px #db2777;
+    }
+    .catch-ball-wait.master .pokeball-top:after {
+      width: 16px;
+      height: 16px;
+      margin-top: -8px;
+      margin-left: -8px;
+      line-height: 12px;
+      font-size: 11px;
+    }
+
+    @media (max-width: 767px) {
+      body.tab-study #tab-study .card {
+        padding: 12px 12px 10px !important;
+        min-height: auto !important;
+      }
+      .study-kid-row .filter-chip {
+        font-size: 14.5px !important;
+        padding: 5px 11px !important;
+      }
+      .study-goal-input {
+        font-size: 15px !important;
+        padding: 5px 8px !important;
+        flex-basis: 120px;
+      }
+      .study-goal-count,
+      .study-amount-val {
+        font-size: 15px !important;
+        min-width: 34px;
+      }
+      .study-step {
+        width: 32px;
+        height: 32px;
+        font-size: 18px;
+      }
+      .study-set-label { font-size: 12.5px !important; }
+      .study-mode-chip {
+        font-size: 12.5px !important;
+        padding: 5px 8px !important;
+      }
+      body.tab-study .study-list .check-row {
+        min-height: 46px;
+        padding: 6px 8px;
+      }
+      body.tab-study .study-list .check-text { font-size: 14.5px; }
+      .study-goal-progress { font-size: 13px !important; }
+      .study-claim-btn {
+        font-size: 15px !important;
+        padding: 10px !important;
+      }
+      .study-kid-label { font-size: 12.5px !important; }
+      body.tab-study .study-add-row .retro-input,
+      body.tab-study .study-add-row .primary-btn {
+        font-size: 14.5px !important;
+        min-height: 40px;
+      }
+    }
   </style>
   <script src="poke_meta.js?v=1"></script>
 
@@ -3038,7 +3390,8 @@
         <button class="tab-pill" data-tab="piggy">💰 저금통</button>
         <button class="tab-pill" data-tab="schedule">📅 스케줄</button>
         <button class="tab-pill" data-tab="todos">✅ 할 일</button>
-        <button class="tab-pill" data-tab="tidy">⏰ 정리</button>
+        <button class="tab-pill" data-tab="tidy">⏰ 타이머</button>
+        <button class="tab-pill" data-tab="study">📚 공부</button>
         <button class="tab-pill" data-tab="travel">✈️ 여행</button>
       </nav>
 
@@ -3158,17 +3511,27 @@
       </div>
     </section>
 
-    <!-- 5. 정리 탭 -->
+    <!-- 5. 타이머 탭 -->
     <section id="tab-tidy" class="tab-panel hidden">
       <div class="card" style="max-width:640px;margin:0 auto;">
         <div class="card-head">
-          <div class="card-title">⏰ 신나는 정리 시간!</div>
+          <div class="card-title">⏰ 타이머</div>
           <span class="count-pill" id="tidyDailyBadge">오늘 스티커 가능</span>
         </div>
         <div class="chip-row" style="justify-content:center;">
+          <button class="filter-chip" data-tidy-min="1">1분</button>
+          <button class="filter-chip" data-tidy-min="3">3분</button>
           <button class="filter-chip" data-tidy-min="5">5분</button>
           <button class="filter-chip active" data-tidy-min="10">10분</button>
           <button class="filter-chip" data-tidy-min="15">15분</button>
+          <button class="filter-chip" data-tidy-min="30">30분</button>
+        </div>
+        <div class="tidy-set-row">
+          <span class="tidy-set-label">시간 맞추기</span>
+          <button class="tidy-step" id="tidyMinDown" aria-label="1분 줄이기">−</button>
+          <input class="tidy-min-input" id="tidyMinInput" type="number" min="1" max="180" step="1" value="10" inputmode="numeric" />
+          <span class="tidy-set-unit">분</span>
+          <button class="tidy-step" id="tidyMinUp" aria-label="1분 늘리기">+</button>
         </div>
         <div class="tidy-timer-display" id="tidyDisplay">10:00</div>
         <div style="display:flex;justify-content:center;flex-wrap:wrap;margin:8px 0;">
@@ -3176,12 +3539,58 @@
           <button class="mini-btn" id="tidyPauseBtn">⏸ 일시정지</button>
           <button class="mini-btn" id="tidyResetBtn">🔄 초기화</button>
         </div>
-        <div class="tidy-tip-box" id="tidyTipBox">💡 장난감은 큰 것부터 제자리에 쏙!</div>
-        <div style="margin:8px 0;display:flex;align-items:center;justify-content:center;">
-          <span style="font-size:20px;font-weight:800;margin-right:10px;">스티커 받을 아이:</span>
+        <div class="tidy-tip-box" id="tidyTipBox">💡 시간을 맞추고 지금 하는 일에 집중해 보세요!</div>
+        <div style="margin:8px 0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;">
+          <span style="font-size:18px;font-weight:800;margin-right:10px;">스티커 받을 아이:</span>
           <select class="retro-select" id="tidyKidSelect"></select>
         </div>
-        <button class="tidy-finish-btn" id="tidyFinishBtn">✨ 정리 끝! (하루 1장 스티커 받기)</button>
+        <button class="tidy-finish-btn" id="tidyFinishBtn">🎉 타이머 끝! 스티커 받기</button>
+      </div>
+    </section>
+
+
+    <!-- 5-2. 공부 탭 -->
+    <section id="tab-study" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">📚 오늘의 공부</div>
+          <span class="count-pill" id="studyDonePill">오늘 0 / 4</span>
+        </div>
+
+        <div class="study-kid-row" id="studyKidChips"></div>
+
+        <div class="study-goal-box" id="studyGoalBox">
+          <div class="study-goal-line">
+            <span class="study-goal-emoji">🎯</span>
+            <input class="study-goal-input" id="studyGoalText" type="text" maxlength="20" placeholder="오늘 목표 (예: 아이스크림)" />
+            <button class="study-step" data-study-goal="-1" aria-label="목표 줄이기">−</button>
+            <span class="study-goal-count" id="studyGoalCountVal">4장</span>
+            <button class="study-step" data-study-goal="1" aria-label="목표 늘리기">+</button>
+          </div>
+          <div class="study-goal-barrow">
+            <div class="progress-bg"><div class="progress-fill" id="studyGoalBar" style="width:0%"></div></div>
+            <span class="study-goal-progress" id="studyGoalProgress">0 / 4장</span>
+          </div>
+        </div>
+
+        <div class="study-set-row">
+          <span class="study-set-label">보상</span>
+          <button class="filter-chip study-mode-chip" data-study-mode="all">🏆 다 끝내면</button>
+          <button class="filter-chip study-mode-chip" data-study-mode="each">⭐ 하나마다</button>
+          <span class="study-set-label" style="margin-left:8px;">스티커</span>
+          <button class="study-step" data-study-amount="-1" aria-label="스티커 줄이기">−</button>
+          <span class="study-amount-val" id="studyAmountVal">1장</span>
+          <button class="study-step" data-study-amount="1" aria-label="스티커 늘리기">+</button>
+        </div>
+
+        <div class="study-list" id="studyList"></div>
+
+        <div class="add-row study-add-row">
+          <input class="retro-input" id="studyAddInput" type="text" maxlength="24" placeholder="공부 항목 추가 (예: 받아쓰기)" />
+          <button class="primary-btn" id="studyAddBtn">+ 추가</button>
+        </div>
+
+        <button class="primary-btn study-claim-btn wait" id="studyClaimBtn">다 체크하면 스티커 1장!</button>
       </div>
     </section>
 
@@ -3551,12 +3960,12 @@
       ];
 
       const TIDY_TIPS = [
-        '💡 장난감은 큰 것부터 제자리에 쏙!',
-        '💡 블록은 색깔별로 모으면 훨씬 빨라요!',
-        '💡 바닥에 떨어진 옷은 빨래 바구니로 골인!',
-        '💡 책은 키 순서대로 꽂아볼까요?',
-        '💡 1분만 더 집중하면 반짝반짝 깨끗해져요!',
-        '💡 다 같이 노래 부르면서 정리하면 순식간!'
+        '💡 지금 하는 일에만 집중해 볼까요?',
+        '💡 어려워도 멈추지 않으면 쑥쑥 자라요!',
+        '💡 타이머가 울리면 큰 소리로 "다 했어요!"',
+        '💡 잠깐 쉬고 싶어도 조금만 더 힘내요!',
+        '💡 마음이 급할수록 천천히 차근차근!',
+        '💡 끝까지 해내면 스티커가 기다려요 ⭐'
       ];
 
       const LEVEL_TITLES = ['새싹 탐험가', '병아리 대원', '다람쥐 요원', '토끼 기사', '유니콘 대장', '레인보우 히어로'];
@@ -5048,7 +5457,7 @@
         });
       }
 
-      // === 정리 시간 타이머 (새로고침 유지 + 12초 팁 + 하루 1장 스티커) ===
+      // === 타이머 (새로고침 유지 + 12초 팁 + 하루 1장 스티커) ===
       let tidyTipIdx = 0;
       setInterval(() => {
         tidyTipIdx = (tidyTipIdx + 1) % TIDY_TIPS.length;
@@ -5068,34 +5477,79 @@
       }
 
       function renderTidy() {
+        const endTs = parseInt(lsGet('fam_tidy_end_ts', '0'), 10);
         const rem = getTidyRemainingSec();
         const mm = String(Math.floor(rem / 60)).padStart(2, '0');
         const ss = String(rem % 60).padStart(2, '0');
-        document.getElementById('tidyDisplay').textContent = `${mm}:${ss}`;
+        const dispEl = document.getElementById('tidyDisplay');
+        if (dispEl) {
+          dispEl.textContent = mm + ':' + ss;
+          dispEl.style.color = (endTs > 0 && rem <= 0) ? '#fca5a5' : '#4ade80';
+        }
+        if (endTs > 0 && rem <= 0 && lsGet('fam_tidy_done_end', '') !== String(endTs)) {
+          lsSet('fam_tidy_done_end', String(endTs));
+          speakPraise('시간 끝! 정말 잘했어요! 스티커 받기를 눌러 주세요!');
+        }
 
         const gotTidyToday = lsGet('fam_tidy_sticker_date', '') === getLogicalDateKey();
         const badge = document.getElementById('tidyDailyBadge');
-        badge.textContent = gotTidyToday ? '오늘 정리 스티커 완료!' : '오늘 스티커 가능';
-        badge.style.background = gotTidyToday ? '#bbf7d0' : '#fde047';
+        if (badge) {
+          badge.textContent = gotTidyToday ? '오늘 타이머 스티커 완료!' : '오늘 스티커 가능';
+          badge.style.background = gotTidyToday ? '#bbf7d0' : '#fde047';
+        }
+
+        const durMin = Math.max(1, Math.round((parseInt(lsGet('fam_tidy_duration', '600'), 10) || 600) / 60));
+        const minInput = document.getElementById('tidyMinInput');
+        if (minInput && document.activeElement !== minInput) minInput.value = String(durMin);
+        document.querySelectorAll('[data-tidy-min]').forEach(function (b) {
+          b.classList.toggle('active', parseInt(b.getAttribute('data-tidy-min'), 10) === durMin);
+        });
 
         const sel = document.getElementById('tidyKidSelect');
         const kids = getConfig().kids;
-        if (sel.options.length !== kids.length) {
-          sel.innerHTML = kids.map(k => `<option value="${k.id}">${k.name}</option>`).join('');
+        if (sel && sel.options.length !== kids.length) {
+          sel.innerHTML = kids.map(function (k) { return '<option value="' + k.id + '">' + k.name + '</option>'; }).join('');
         }
+      }
+
+      function setTidyMinutes(min) {
+        let n = parseInt(min, 10);
+        if (!n || n < 1) n = 1;
+        if (n > 180) n = 180;
+        lsSet('fam_tidy_duration', String(n * 60));
+        lsRemove('fam_tidy_end_ts');
+        lsRemove('fam_tidy_paused_rem');
+        lsRemove('fam_tidy_done_end');
+        renderTidy();
       }
 
       document.querySelectorAll('[data-tidy-min]').forEach(btn => {
         onTap(btn, () => {
-          document.querySelectorAll('[data-tidy-min]').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          const sec = parseInt(btn.dataset.tidyMin, 10) * 60;
-          lsSet('fam_tidy_duration', String(sec));
-          lsRemove('fam_tidy_end_ts');
-          lsRemove('fam_tidy_paused_rem');
-          renderTidy();
+          setTidyMinutes(btn.getAttribute('data-tidy-min'));
         });
       });
+
+      onTap(document.getElementById('tidyMinDown'), () => {
+        const cur = Math.max(1, Math.round((parseInt(lsGet('fam_tidy_duration', '600'), 10) || 600) / 60));
+        setTidyMinutes(cur - 1);
+      });
+      onTap(document.getElementById('tidyMinUp'), () => {
+        const cur = Math.max(1, Math.round((parseInt(lsGet('fam_tidy_duration', '600'), 10) || 600) / 60));
+        setTidyMinutes(cur + 1);
+      });
+      const tidyMinInput = document.getElementById('tidyMinInput');
+      if (tidyMinInput) {
+        tidyMinInput.addEventListener('change', function () {
+          setTidyMinutes(tidyMinInput.value);
+        });
+        tidyMinInput.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.keyCode === 13) {
+            e.preventDefault();
+            setTidyMinutes(tidyMinInput.value);
+            tidyMinInput.blur();
+          }
+        });
+      }
 
       onTap(document.getElementById('tidyStartBtn'), () => {
         const endTs = parseInt(lsGet('fam_tidy_end_ts', '0'), 10);
@@ -5103,6 +5557,7 @@
         const rem = getTidyRemainingSec() || (parseInt(lsGet('fam_tidy_duration', '600'), 10) || 600);
         lsSet('fam_tidy_end_ts', String(Date.now() + rem * 1000));
         lsRemove('fam_tidy_paused_rem');
+        lsRemove('fam_tidy_done_end');
         renderTidy();
       });
 
@@ -5119,13 +5574,14 @@
       onTap(document.getElementById('tidyResetBtn'), () => {
         lsRemove('fam_tidy_end_ts');
         lsRemove('fam_tidy_paused_rem');
+        lsRemove('fam_tidy_done_end');
         renderTidy();
       });
 
       onTap(document.getElementById('tidyFinishBtn'), () => {
         const logicalToday = getLogicalDateKey();
         if (lsGet('fam_tidy_sticker_date', '') === logicalToday) {
-          speakPraise('오늘 정리 스티커는 이미 받았어요! 그래도 정리는 정말 멋졌어!');
+          speakPraise('오늘 타이머 스티커는 이미 받았어요! 그래도 끝까지 집중한 거 정말 멋졌어!');
           return;
         }
         const kidId = document.getElementById('tidyKidSelect').value || getConfig().kids[0].id;
@@ -5134,7 +5590,7 @@
         lsRemove('fam_tidy_end_ts');
         lsRemove('fam_tidy_paused_rem');
         const kid = getConfig().kids.find(k => k.id === kidId);
-        speakPraise(`우와! ${kid ? kid.name : ''} 정리 끝! ${pokeName(picked)} 스티커를 얻었어요!`);
+        speakPraise(`우와! ${kid ? kid.name : ''} 타이머 끝! ${pokeName(picked)} 스티커를 얻었어요!`);
         renderAll();
         showPokemonReward(kid ? kid.name : '아이', picked);
         renderAll();
@@ -6222,10 +6678,11 @@
             '</div>' +
           '</div>' +
           '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;">' +
-            '<div style="display:flex;align-items:center;">' +
+            '<div style="display:flex;align-items:center;flex-wrap:wrap;">' +
               '<button class="ball-type-btn active" data-cball="normal">🔴 몬스터볼</button>' +
               '<button class="ball-type-btn" data-cball="super">🔵 슈퍼볼</button>' +
               '<button class="ball-type-btn" data-cball="hyper">⚫ 하이퍼볼</button>' +
+              '<button class="ball-type-btn" data-cball="master">🟣 마스터볼</button>' +
             '</div>' +
             '<div style="font-size:12.5px;font-weight:800;color:var(--ink-soft);">부화한 포켓몬은 도망가지 않아요!</div>' +
           '</div>';
@@ -6262,7 +6719,8 @@
             tb.className = 'pokeball-btn' + (currentBall === 'normal' ? '' : ' ' + currentBall);
             wb.className = 'catch-ball-wait' + (currentBall === 'normal' ? '' : ' ' + currentBall);
             var ring = document.getElementById('catchRingInner');
-            ring.style.borderColor = currentBall === 'hyper' ? '#22c55e' : (currentBall === 'super' ? '#84cc16' : '#f59e0b');
+            var ringColors = { normal: '#f59e0b', super: '#84cc16', hyper: '#22c55e', master: '#a855f7' };
+            ring.style.borderColor = ringColors[currentBall] || '#f59e0b';
           });
         });
 
@@ -6308,7 +6766,7 @@
               msg.textContent = '흔들흔들... (' + shakes + '/3)';
               setTimeout(doShake, 700);
             } else {
-              var chance = currentBall === 'hyper' ? 0.96 : (currentBall === 'super' ? 0.85 : 0.75);
+              var chance = currentBall === 'master' ? 1 : (currentBall === 'hyper' ? 0.96 : (currentBall === 'super' ? 0.85 : 0.75));
               if (Math.random() < chance) {
                 waitBall.classList.add('caught');
                 playCatchTone(659, 0, 0.1);
@@ -6877,6 +7335,368 @@
         });
       }
 
+      // === 📚 공부 체크리스트 (스티커 보상 연동) ===
+      const STUDY_DEFAULT_ITEMS = [
+        { id: 'st_korean', title: '한글 놀이' },
+        { id: 'st_number', title: '숫자 세기' },
+        { id: 'st_book', title: '책 읽기' },
+        { id: 'st_draw', title: '선 긋기 · 색칠' }
+      ];
+      let activeStudyKid = null;
+      let studyGoalSaveTimer = null;
+
+      function studyEsc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function studyKidId() {
+        const kids = getConfig().kids;
+        for (let i = 0; i < kids.length; i++) {
+          if (activeStudyKid && kids[i].id === activeStudyKid) return activeStudyKid;
+        }
+        return kids.length > 0 ? kids[0].id : 'kid1';
+      }
+
+      function studyKidName(kidId) {
+        const kids = getConfig().kids;
+        for (let i = 0; i < kids.length; i++) {
+          if (kids[i].id === kidId) return kids[i].name || '아이';
+        }
+        return '아이';
+      }
+
+      function getStudyItems(kidId) {
+        let items = lsGetJson('fam_study_items_' + kidId, null);
+        if (!Array.isArray(items)) {
+          items = STUDY_DEFAULT_ITEMS.map(function (it) { return { id: it.id, title: it.title }; });
+          lsSet('fam_study_items_' + kidId, items);
+        }
+        return items.filter(function (it) { return it && it.id && it.title; });
+      }
+
+      function getStudyDoneIds(kidId) {
+        const raw = lsGetJson('fam_study_done_' + kidId, null);
+        if (!raw || raw.date !== getLogicalDateKey() || !Array.isArray(raw.ids)) return [];
+        return raw.ids;
+      }
+      function setStudyDoneIds(kidId, ids) {
+        lsSet('fam_study_done_' + kidId, { date: getLogicalDateKey(), ids: ids });
+      }
+
+      function getStudyRewardedItems(kidId) {
+        const raw = lsGetJson('fam_study_rewarded_items_' + kidId, null);
+        if (!raw || raw.date !== getLogicalDateKey() || !Array.isArray(raw.ids)) return [];
+        return raw.ids;
+      }
+      function markStudyRewarded(kidId, itemId) {
+        const ids = getStudyRewardedItems(kidId);
+        if (ids.indexOf(itemId) === -1) ids.push(itemId);
+        lsSet('fam_study_rewarded_items_' + kidId, { date: getLogicalDateKey(), ids: ids });
+      }
+
+      function getStudyRewardMode(kidId) {
+        return lsGet('fam_study_reward_mode_' + kidId, 'all') === 'each' ? 'each' : 'all';
+      }
+      function setStudyRewardMode(kidId, mode) {
+        lsSet('fam_study_reward_mode_' + kidId, mode === 'each' ? 'each' : 'all');
+      }
+
+      function getStudyAmount(kidId) {
+        let n = parseInt(lsGet('fam_study_sticker_amount_' + kidId, '1'), 10);
+        if (!n || n < 1) n = 1;
+        if (n > 10) n = 10;
+        return n;
+      }
+      function setStudyAmount(kidId, n) {
+        lsSet('fam_study_sticker_amount_' + kidId, String(n));
+      }
+
+      function getStudyGoalText(kidId) {
+        return lsGet('fam_study_goal_text_' + kidId, '');
+      }
+      function setStudyGoalText(kidId, txt) {
+        lsSet('fam_study_goal_text_' + kidId, txt);
+      }
+      function getStudyGoalCount(kidId) {
+        let n = parseInt(lsGet('fam_study_goal_count_' + kidId, '4'), 10);
+        if (!n || n < 1) n = 4;
+        if (n > 99) n = 99;
+        return n;
+      }
+      function setStudyGoalCount(kidId, n) {
+        lsSet('fam_study_goal_count_' + kidId, String(n));
+      }
+
+      function getStudyEarned(kidId) {
+        const raw = lsGetJson('fam_study_earned_' + kidId, null);
+        if (!raw || raw.date !== getLogicalDateKey()) return 0;
+        return parseInt(raw.count, 10) || 0;
+      }
+      function addStudyEarned(kidId, n) {
+        const cur = getStudyEarned(kidId);
+        lsSet('fam_study_earned_' + kidId, { date: getLogicalDateKey(), count: cur + n });
+      }
+
+      function studyClaimedToday(kidId) {
+        return lsGet('fam_study_sticker_date_' + kidId, '') === getLogicalDateKey();
+      }
+
+      function giveStudyReward(kidId, amount, reasonText) {
+        const picked = addStickerToKid(kidId, amount, false);
+        const before = getStudyEarned(kidId);
+        addStudyEarned(kidId, amount);
+        const kidName = studyKidName(kidId);
+        speakPraise(kidName + ' 공부 ' + reasonText + ' 스티커 ' + amount + '장! ' + pokeName(picked) + ' 획득!');
+        const goal = getStudyGoalCount(kidId);
+        if (goal > 0 && before < goal && (before + amount) >= goal) {
+          const goalText = getStudyGoalText(kidId) || '오늘의 목표';
+          setTimeout(function () {
+            speakPraise('와! 오늘 목표 ' + goalText + ' 달성했어요! 정말 대단해!');
+          }, 1500);
+        }
+        return picked;
+      }
+
+      function toggleStudyItem(kidId, itemId) {
+        const doneIds = getStudyDoneIds(kidId);
+        const idx = doneIds.indexOf(itemId);
+        const checking = idx === -1;
+        if (checking) doneIds.push(itemId);
+        else doneIds.splice(idx, 1);
+        setStudyDoneIds(kidId, doneIds);
+
+        let didReward = false;
+        let picked = 0;
+        if (checking && getStudyRewardMode(kidId) === 'each') {
+          const rewarded = getStudyRewardedItems(kidId);
+          if (rewarded.indexOf(itemId) === -1) {
+            markStudyRewarded(kidId, itemId);
+            picked = giveStudyReward(kidId, getStudyAmount(kidId), '체크');
+            didReward = true;
+          }
+        }
+        renderStudy();
+        if (didReward) showPokemonReward(studyKidName(kidId), picked);
+      }
+
+      function addStudyItem() {
+        const inp = document.getElementById('studyAddInput');
+        if (!inp) return;
+        const title = inp.value.trim();
+        if (!title) { inp.focus(); return; }
+        const kidId = studyKidId();
+        const items = getStudyItems(kidId);
+        items.push({ id: 'st_' + Date.now(), title: title });
+        lsSet('fam_study_items_' + kidId, items);
+        inp.value = '';
+        renderStudy();
+      }
+
+      function deleteStudyItem(itemId) {
+        const kidId = studyKidId();
+        const items = getStudyItems(kidId).filter(function (it) { return it.id !== itemId; });
+        lsSet('fam_study_items_' + kidId, items);
+        const doneIds = getStudyDoneIds(kidId).filter(function (id) { return id !== itemId; });
+        setStudyDoneIds(kidId, doneIds);
+        const rewarded = getStudyRewardedItems(kidId).filter(function (id) { return id !== itemId; });
+        lsSet('fam_study_rewarded_items_' + kidId, { date: getLogicalDateKey(), ids: rewarded });
+        renderStudy();
+      }
+
+      function claimStudyReward() {
+        const kidId = studyKidId();
+        if (getStudyRewardMode(kidId) !== 'all') return;
+        const items = getStudyItems(kidId);
+        const doneIds = getStudyDoneIds(kidId);
+        let doneCount = 0;
+        for (let i = 0; i < items.length; i++) {
+          if (doneIds.indexOf(items[i].id) !== -1) doneCount++;
+        }
+        if (items.length === 0 || doneCount < items.length) return;
+        if (studyClaimedToday(kidId)) {
+          speakPraise('오늘 공부 스티커는 이미 받았어요! 그래도 정말 잘했어요!');
+          return;
+        }
+        lsSet('fam_study_sticker_date_' + kidId, getLogicalDateKey());
+        const picked = giveStudyReward(kidId, getStudyAmount(kidId), '다 끝내서');
+        renderStudy();
+        showPokemonReward(studyKidName(kidId), picked);
+      }
+
+      function renderStudy() {
+        const sec = document.getElementById('tab-study');
+        if (!sec) return;
+        const kids = getConfig().kids;
+        const kidId = studyKidId();
+        const items = getStudyItems(kidId);
+        const doneIds = getStudyDoneIds(kidId);
+        const rewarded = getStudyRewardedItems(kidId);
+        const mode = getStudyRewardMode(kidId);
+        const amount = getStudyAmount(kidId);
+        const goalCount = getStudyGoalCount(kidId);
+        const goalRaw = getStudyGoalText(kidId);
+        const earned = getStudyEarned(kidId);
+        const claimed = studyClaimedToday(kidId);
+        let doneCount = 0;
+        for (let i = 0; i < items.length; i++) {
+          if (doneIds.indexOf(items[i].id) !== -1) doneCount++;
+        }
+
+        const chips = document.getElementById('studyKidChips');
+        chips.innerHTML = '<span class="study-kid-label">누구 공부?</span>' + kids.map(function (k) {
+          const on = k.id === kidId;
+          const bg = on ? (k.color || '#fde047') : '#ffffff';
+          return '<button class="filter-chip study-kid-chip" data-study-kid="' + k.id + '" style="background:' + bg + ';">' +
+            (k.emoji || '🐣') + ' ' + studyEsc(k.name) + '</button>';
+        }).join('');
+        chips.querySelectorAll('[data-study-kid]').forEach(function (b) {
+          onTap(b, function () {
+            activeStudyKid = b.getAttribute('data-study-kid');
+            renderStudy();
+          });
+        });
+
+        document.getElementById('studyDonePill').textContent = '오늘 ' + doneCount + ' / ' + items.length;
+
+        const goalInput = document.getElementById('studyGoalText');
+        if (document.activeElement !== goalInput) goalInput.value = goalRaw;
+
+        document.getElementById('studyGoalCountVal').textContent = goalCount + '장';
+        document.getElementById('studyAmountVal').textContent = amount + '장';
+
+        const goalBox = document.getElementById('studyGoalBox');
+        const goalBar = document.getElementById('studyGoalBar');
+        const goalProg = document.getElementById('studyGoalProgress');
+        const reached = goalCount > 0 && earned >= goalCount;
+        const pct = goalCount > 0 ? Math.min(100, Math.round((earned / goalCount) * 100)) : 0;
+        goalBar.style.width = pct + '%';
+        goalBar.style.background = reached ? '#22c55e' : '';
+        if (reached) goalBox.classList.add('done');
+        else goalBox.classList.remove('done');
+        goalProg.textContent = reached
+          ? '🎉 ' + earned + ' / ' + goalCount + '장 달성!'
+          : earned + ' / ' + goalCount + '장';
+
+        sec.querySelectorAll('[data-study-mode]').forEach(function (b) {
+          const on = b.getAttribute('data-study-mode') === mode;
+          b.classList.toggle('active', on);
+          b.style.background = on ? '#fde047' : '#ffffff';
+        });
+
+        const listEl = document.getElementById('studyList');
+        if (items.length === 0) {
+          listEl.innerHTML = '<div class="study-empty">공부 항목이 없어요. 아래에서 추가해 주세요!</div>';
+        } else {
+          listEl.innerHTML = items.map(function (it) {
+            const done = doneIds.indexOf(it.id) !== -1;
+            const star = rewarded.indexOf(it.id) !== -1 ? '<span class="study-star">⭐</span>' : '';
+            return '<div class="check-row tap' + (done ? ' done' : '') + '" data-study-toggle="' + it.id + '">' +
+              '<div class="check-left">' +
+                '<div class="check-box">' + (done ? '✓' : '') + '</div>' +
+                '<span class="check-text">' + studyEsc(it.title) + '</span>' +
+              '</div>' +
+              '<div class="study-row-right">' + star +
+                '<button class="del-btn tap" data-study-del="' + it.id + '">✕</button>' +
+              '</div>' +
+            '</div>';
+          }).join('');
+        }
+
+        listEl.querySelectorAll('[data-study-toggle]').forEach(function (row) {
+          onTap(row, function (e) {
+            if (e.target && e.target.getAttribute && e.target.getAttribute('data-study-del')) return;
+            toggleStudyItem(kidId, row.getAttribute('data-study-toggle'));
+          });
+        });
+        listEl.querySelectorAll('[data-study-del]').forEach(function (btn) {
+          onTap(btn, function (e) {
+            e.stopPropagation();
+            deleteStudyItem(btn.getAttribute('data-study-del'));
+          });
+        });
+
+        const claimBtn = document.getElementById('studyClaimBtn');
+        if (mode === 'each') {
+          claimBtn.className = 'primary-btn study-claim-btn got';
+          claimBtn.textContent = '⭐ 오늘 받은 스티커 ' + earned + '장 (체크할 때마다 +' + amount + '장)';
+        } else if (items.length === 0) {
+          claimBtn.className = 'primary-btn study-claim-btn wait';
+          claimBtn.textContent = '공부 항목을 먼저 추가해 주세요';
+        } else if (claimed) {
+          claimBtn.className = 'primary-btn study-claim-btn got';
+          claimBtn.textContent = '✅ 오늘 공부 스티커 ' + amount + '장 받았어요!';
+        } else if (doneCount < items.length) {
+          claimBtn.className = 'primary-btn study-claim-btn wait';
+          claimBtn.textContent = '🔒 다 체크하면 스티커 ' + amount + '장! (' + doneCount + '/' + items.length + ')';
+        } else {
+          claimBtn.className = 'primary-btn study-claim-btn ready';
+          claimBtn.textContent = '🎉 오늘 공부 끝! 스티커 ' + amount + '장 받기';
+        }
+      }
+
+      function initStudyTab() {
+        const sec = document.getElementById('tab-study');
+        if (!sec) return;
+        sec.querySelectorAll('[data-study-mode]').forEach(function (b) {
+          onTap(b, function () {
+            setStudyRewardMode(studyKidId(), b.getAttribute('data-study-mode'));
+            renderStudy();
+          });
+        });
+        sec.querySelectorAll('[data-study-amount]').forEach(function (b) {
+          onTap(b, function () {
+            const kidId = studyKidId();
+            const delta = parseInt(b.getAttribute('data-study-amount'), 10) || 0;
+            let n = getStudyAmount(kidId) + delta;
+            if (n < 1) n = 1;
+            if (n > 10) n = 10;
+            setStudyAmount(kidId, n);
+            renderStudy();
+          });
+        });
+        sec.querySelectorAll('[data-study-goal]').forEach(function (b) {
+          onTap(b, function () {
+            const kidId = studyKidId();
+            const delta = parseInt(b.getAttribute('data-study-goal'), 10) || 0;
+            let n = getStudyGoalCount(kidId) + delta;
+            if (n < 1) n = 1;
+            if (n > 99) n = 99;
+            setStudyGoalCount(kidId, n);
+            renderStudy();
+          });
+        });
+        const goalInput = document.getElementById('studyGoalText');
+        if (goalInput) {
+          goalInput.addEventListener('input', function () {
+            const kidId = studyKidId();
+            if (studyGoalSaveTimer) clearTimeout(studyGoalSaveTimer);
+            studyGoalSaveTimer = setTimeout(function () {
+              studyGoalSaveTimer = null;
+              setStudyGoalText(kidId, goalInput.value.trim());
+            }, 500);
+          });
+          goalInput.addEventListener('change', function () {
+            const kidId = studyKidId();
+            if (studyGoalSaveTimer) { clearTimeout(studyGoalSaveTimer); studyGoalSaveTimer = null; }
+            setStudyGoalText(kidId, goalInput.value.trim());
+            renderStudy();
+          });
+        }
+        const addInput = document.getElementById('studyAddInput');
+        if (addInput) {
+          addInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.keyCode === 13) {
+              e.preventDefault();
+              addStudyItem();
+            }
+          });
+        }
+        onTap(document.getElementById('studyAddBtn'), addStudyItem);
+        onTap(document.getElementById('studyClaimBtn'), claimStudyReward);
+        renderStudy();
+      }
+      initStudyTab();
+
       function renderAll() {
         const cfg = getConfig();
         document.getElementById('familyBadge').textContent = `🏡 ${cfg.neighborhood} · ${cfg.parents.join('·')}네`;
@@ -6899,6 +7719,8 @@
           renderTodoSection('fullTodoFilters', 'fullTodoList', 'fullTodoWho', 'fullTodoCount');
         } else if (currentTab === 'tidy') {
           renderTidy();
+        } else if (currentTab === 'study') {
+          renderStudy();
         } else if (currentTab === 'travel') {
           renderTravelSection('fullTravelList', 'fullTravelCount', 'fullTravelBar');
         } else if (currentTab === 'chat') {
@@ -7609,6 +8431,7 @@
               renderMorningOverlay();
               renderBedtime();
               renderTidy();
+              renderStudy();
               checkIncomingChatAndNotify();
             } else if (!_chatNotifyReady) {
               checkIncomingChatAndNotify();
@@ -7628,7 +8451,7 @@
                 if (!msg) return;
                 if (msg.path === '/') {
                   if (applyRemoteSnapshot(msg.data)) {
-                    renderAll(); renderMorningOverlay(); renderBedtime(); renderTidy();
+                    renderAll(); renderMorningOverlay(); renderBedtime(); renderTidy(); renderStudy();
                     checkIncomingChatAndNotify();
                   }
                 } else if (msg.path && msg.path.length > 1) {
@@ -7642,7 +8465,7 @@
                       localStorage.setItem(orig, sv);
                     }
                     isApplyingRemote = false;
-                    renderAll(); renderMorningOverlay(); renderBedtime(); renderTidy();
+                    renderAll(); renderMorningOverlay(); renderBedtime(); renderTidy(); renderStudy();
                     checkIncomingChatAndNotify();
                   }
                 }
@@ -7663,7 +8486,7 @@
                     }
                   }
                   isApplyingRemote = false;
-                  renderAll(); renderMorningOverlay(); renderBedtime(); renderTidy();
+                  renderAll(); renderMorningOverlay(); renderBedtime(); renderTidy(); renderStudy();
                   checkIncomingChatAndNotify();
                 }
               } catch (_) {}
