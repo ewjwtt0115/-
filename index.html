@@ -4262,8 +4262,25 @@
         let board = (cur > 0 && cur % 10 === 0) ? [] : getKidBoard(kidId, idx);
         let lastPicked = getKidPartner(kidId, idx);
         let dupPicked = 0;
+        // 아직 못 모은 포켓몬 목록 (40% 쪽에서 '새 얼굴'을 뽑을 때 사용)
+        var unownedPool = [];
+        for (var pn = 1; pn <= 1025; pn++) {
+          if (dex.indexOf(pn) === -1) unownedPool.push(pn);
+        }
         for (let i = 0; i < count; i++) {
-          const pick = Math.floor(Math.random() * 1025) + 1;
+          var pick;
+          if (dex.length > 0 && Math.random() < 0.60) {
+            // 60%: 이미 모은 포켓몬 중에서 뽑기 → 확실하게 중복 출현
+            pick = dex[Math.floor(Math.random() * dex.length)];
+          } else if (unownedPool.length > 0) {
+            // 40%: 아직 못 모은 포켓몬 중에서 뽑기
+            var uIdx = Math.floor(Math.random() * unownedPool.length);
+            pick = unownedPool[uIdx];
+            unownedPool.splice(uIdx, 1);
+          } else {
+            // 도감을 거의 다 모았을 때: 1~1025번 전체에서
+            pick = Math.floor(Math.random() * 1025) + 1;
+          }
           if (!dex.includes(pick)) dex.push(pick);
           else dupPicked = pick;
           if (board.length >= 10) board = [];
@@ -6508,6 +6525,116 @@
       var activePokedexKid = null;
       var activePokedexGen = 1;
       var activePokedexOwnedOnly = false;
+      var activePokedexQuery = '';
+
+      function pokedexEscapeAttr(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;')
+          .replace(/"/g, '&quot;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function pokedexMatches(num, q) {
+        if (!q) return true;
+        var name = String(pokeName(num)).toLowerCase();
+        if (name.indexOf(q) !== -1) return true;
+        var numStr = String(num);
+        if (numStr.indexOf(q) !== -1) return true;
+        if (String(num).padStart(3, '0').indexOf(q) !== -1) return true;
+        return false;
+      }
+
+      // 도감 그리드만 다시 그리는 함수 (검색 중 키보드·포커스가 닫히지 않게 분리)
+      function drawPokedexGrid() {
+        var grid = document.getElementById('pokedexGrid');
+        if (!grid) return;
+        var kids = getConfig().kids;
+        if (!activePokedexKid || !kids.some(function (k) { return k.id === activePokedexKid; })) {
+          activePokedexKid = kids[0].id;
+        }
+        var kIdx = Math.max(0, kids.findIndex(function (k) { return k.id === activePokedexKid; }));
+        var kid = kids[kIdx];
+        var dex = getKidPokedex(kid.id, kIdx);
+        var dexSet = {};
+        for (var di = 0; di < dex.length; di++) dexSet[dex[di]] = true;
+        var genObj = POKEDEX_GENS.find(function (g) { return g.gen === activePokedexGen; }) || POKEDEX_GENS[0];
+        var q = (activePokedexQuery || '').trim().toLowerCase();
+
+        var cells = '';
+        var shown = 0;
+        var genOwned = 0;
+        var genTot = genObj.end - genObj.start + 1;
+
+        if (q) {
+          // 검색 중에는 세대와 상관없이 1~1025번 전체(모은 것만 보기면 dex 안)에서 찾는다
+          if (activePokedexOwnedOnly) {
+            var sortedDex = dex.slice().sort(function (a, b) { return a - b; });
+            for (var si = 0; si < sortedDex.length; si++) {
+              var snum = sortedDex[si];
+              if (!pokedexMatches(snum, q)) continue;
+              cells += '<div class="pokedex-cell owned" data-dex-kid="' + kid.id + '" data-dex-num="' + snum + '" style="cursor:pointer;">' +
+                pokeHtml(snum) +
+                '<span>' + snum + '. ' + pokeName(snum) + '</span>' +
+              '</div>';
+              shown++;
+            }
+          } else {
+            for (var qn = 1; qn <= 1025; qn++) {
+              if (!pokedexMatches(qn, q)) continue;
+              var qOwned = !!dexSet[qn];
+              cells += '<div class="pokedex-cell ' + (qOwned ? 'owned' : 'locked') + '"' + (qOwned ? (' data-dex-kid="' + kid.id + '" data-dex-num="' + qn + '" style="cursor:pointer;"') : '') + '>' +
+                pokeHtml(qn) +
+                '<span>' + qn + '. ' + pokeName(qn) + '</span>' +
+              '</div>';
+              shown++;
+            }
+          }
+          if (!shown) {
+            cells = '<div style="grid-column:1/-1;text-align:center;padding:36px 12px;color:var(--ink-soft);font-size:14px;">🔍 맞는 포켓몬이 없어요!<br>이름이나 번호를 다시 확인해 주세요.</div>';
+          }
+        } else if (activePokedexOwnedOnly) {
+          var sortedOwned = dex.slice().sort(function (a, b) { return a - b; });
+          for (var oi = 0; oi < sortedOwned.length; oi++) {
+            var onum = sortedOwned[oi];
+            cells += '<div class="pokedex-cell owned" data-dex-kid="' + kid.id + '" data-dex-num="' + onum + '" style="cursor:pointer;">' +
+              pokeHtml(onum) +
+              '<span>' + onum + '. ' + pokeName(onum) + '</span>' +
+            '</div>';
+            shown++;
+          }
+          if (!cells) {
+            cells = '<div style="grid-column:1/-1;text-align:center;padding:36px 12px;color:var(--ink-soft);font-size:14px;">아직 잡은 포켓몬이 없어요! 스티커를 모아 알을 부화시켜 보세요 🥚</div>';
+          }
+        } else {
+          for (var num = genObj.start; num <= genObj.end; num++) {
+            var owned = !!dexSet[num];
+            if (owned) genOwned++;
+            cells += '<div class="pokedex-cell ' + (owned ? 'owned' : 'locked') + '"' + (owned ? (' data-dex-kid="' + kid.id + '" data-dex-num="' + num + '" style="cursor:pointer;"') : '') + '>' +
+              pokeHtml(num) +
+              '<span>' + (owned ? (num + '. ' + pokeName(num)) : ('No.' + num)) + '</span>' +
+            '</div>';
+            shown++;
+          }
+        }
+
+        grid.innerHTML = cells;
+
+        var pill = document.getElementById('pokedexCountPill');
+        if (pill) {
+          if (q) {
+            pill.textContent = '🔍 ' + shown + '마리 찾음';
+          } else {
+            pill.textContent = '전체 ' + dex.length + ' / 1025' + (activePokedexOwnedOnly ? ' · 모은 도감' : (' · ' + genObj.label + ' ' + genOwned + '/' + genTot));
+          }
+        }
+
+        grid.querySelectorAll('[data-dex-num]').forEach(function (c) {
+          c.addEventListener('click', function () {
+            openPokemonDetailModal(c.getAttribute('data-dex-kid'), parseInt(c.getAttribute('data-dex-num'), 10));
+          });
+        });
+      }
 
       function renderPokedexTab() {
         var box = document.getElementById('pokedexTabCard');
@@ -6523,6 +6650,7 @@
         for (var di = 0; di < dex.length; di++) dexSet[dex[di]] = true;
 
         var genObj = POKEDEX_GENS.find(function (g) { return g.gen === activePokedexGen; }) || POKEDEX_GENS[0];
+        var qActive = !!(activePokedexQuery || '').trim();
 
         var kidBtns = kids.map(function (k) {
           return '<button class="filter-chip ' + (k.id === kid.id ? 'active' : '') + '" data-pkid="' + k.id + '">' + (k.emoji || '🐣') + ' ' + k.name + '</button>';
@@ -6535,47 +6663,40 @@
           for (var n = g.start; n <= g.end; n++) {
             if (dexSet[n]) cnt++;
           }
-          var act = !activePokedexOwnedOnly && (g.gen === activePokedexGen);
+          var act = !activePokedexOwnedOnly && !qActive && (g.gen === activePokedexGen);
           return '<button class="filter-chip ' + (act ? 'active' : '') + '" data-pgen="' + g.gen + '" style="flex:1;min-width:0;margin:0 2px;padding:6px 4px;font-size:11.5px;white-space:nowrap;text-align:center;">' + g.label + ' (' + cnt + '/' + tot + ')</button>';
         }).join('');
 
-        var cells = '';
-        var genOwned = 0;
-        var genTot = genObj.end - genObj.start + 1;
-        if (activePokedexOwnedOnly) {
-          var sortedDex = dex.slice().sort(function (a, b) { return a - b; });
-          for (var si = 0; si < sortedDex.length; si++) {
-            var snum = sortedDex[si];
-            cells += '<div class="pokedex-cell owned" data-dex-kid="' + kid.id + '" data-dex-num="' + snum + '" style="cursor:pointer;">' +
-              pokeHtml(snum) +
-              '<span>' + snum + '. ' + pokeName(snum) + '</span>' +
-            '</div>';
-          }
-          if (!cells) {
-            cells = '<div style="grid-column:1/-1;text-align:center;padding:36px 12px;color:var(--ink-soft);font-size:14px;">아직 잡은 포켓몬이 없어요! 스티커를 모아 알을 부화시켜 보세요 🥚</div>';
-          }
-        } else {
-          for (var num = genObj.start; num <= genObj.end; num++) {
-            var owned = !!dexSet[num];
-            if (owned) genOwned++;
-            cells += '<div class="pokedex-cell ' + (owned ? 'owned' : 'locked') + '"' + (owned ? (' data-dex-kid="' + kid.id + '" data-dex-num="' + num + '" style="cursor:pointer;"') : '') + '>' +
-              pokeHtml(num) +
-              '<span>' + (owned ? (num + '. ' + pokeName(num)) : ('No.' + num)) + '</span>' +
-            '</div>';
-          }
-        }
+        var focusedSearch = !!(document.activeElement && document.activeElement.id === 'pokedexSearchInput');
 
         box.innerHTML =
           '<div class="card-head">' +
             '<div class="card-title">📖 전국 포켓몬 도감 · ' + kid.name + '</div>' +
-            '<span class="count-pill">전체 ' + dex.length + ' / 1025' + (activePokedexOwnedOnly ? ' · 모은 도감' : (' · ' + genObj.label + ' ' + genOwned + '/' + genTot)) + '</span>' +
+            '<span class="count-pill" id="pokedexCountPill"></span>' +
           '</div>' +
           '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">' +
             '<div class="chip-row" style="margin:0;">' + kidBtns + '</div>' +
             '<div>' + ownedToggleBtn + '</div>' +
           '</div>' +
-          '<div class="chip-row" style="margin-bottom:10px;display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;">' + genBtns + '</div>' +
-          '<div class="pokedex-grid" style="max-height:540px;">' + cells + '</div>';
+          '<div class="chip-row" style="margin-bottom:8px;display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;">' + genBtns + '</div>' +
+          '<input class="retro-input" id="pokedexSearchInput" type="search" autocomplete="off" placeholder="포켓몬 이름 또는 번호 검색 (예: 피카츄, 25)" value="' + pokedexEscapeAttr(activePokedexQuery) + '" style="width:100%;margin-bottom:8px;font-size:15px;padding:8px 12px;" />' +
+          '<div class="pokedex-grid" id="pokedexGrid" style="max-height:540px;"></div>';
+
+        var searchInput = document.getElementById('pokedexSearchInput');
+        if (searchInput) {
+          searchInput.addEventListener('input', function () {
+            activePokedexQuery = searchInput.value || '';
+            drawPokedexGrid();
+          });
+          searchInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.keyCode === 13) {
+              searchInput.blur();
+            }
+          });
+          if (focusedSearch) {
+            try { searchInput.focus(); } catch (e) {}
+          }
+        }
 
         var ownBtn = document.getElementById('pokedexOwnedOnlyBtn');
         if (ownBtn) {
@@ -6593,17 +6714,14 @@
         box.querySelectorAll('[data-pgen]').forEach(function (b) {
           onTap(b, function () {
             activePokedexOwnedOnly = false;
+            activePokedexQuery = '';
             activePokedexGen = parseInt(b.getAttribute('data-pgen'), 10);
             renderPokedexTab();
           });
         });
-        box.querySelectorAll('[data-dex-num]').forEach(function (c) {
-          c.addEventListener('click', function () {
-            openPokemonDetailModal(c.getAttribute('data-dex-kid'), parseInt(c.getAttribute('data-dex-num'), 10));
-          });
-        });
-      }
 
+        drawPokedexGrid();
+      }
       function pickEggByRarity() {
         var roll = Math.random();
         var rar = roll < 0.14 ? 2 : (roll < 0.42 ? 1 : 0);
