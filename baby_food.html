@@ -804,15 +804,15 @@
     </div>
 
     <nav class="mainTabs" id="mainTabs" aria-label="화면 고르기">
-      <button type="button" class="mtab on" data-tab="stock"><span class="em" aria-hidden="true">🥣</span>재료</button>
-      <button type="button" class="mtab" data-tab="cal"><span class="em" aria-hidden="true">📅</span>달력</button>
+      <button type="button" class="mtab on" data-tab="cal"><span class="em" aria-hidden="true">📅</span>달력</button>
+      <button type="button" class="mtab" data-tab="stock"><span class="em" aria-hidden="true">🥣</span>재료</button>
     </nav>
 
     <p class="syncrow" id="syncRow" aria-live="polite"><i aria-hidden="true"></i><span id="syncText">가족 파일과 맞추는 중…</span></p>
   </header>
 
   <!-- ══ 재료 탭 ══ -->
-  <section class="panel on" id="panelStock">
+  <section class="panel" id="panelStock">
     <div class="bleb">
       <span class="dot" aria-hidden="true">🐳</span>
       <span id="blebText">냉장고를 확인해 볼까요?</span>
@@ -845,7 +845,7 @@
   </section>
 
   <!-- ══ 달력 탭 ══ -->
-  <section class="panel" id="panelCal">
+  <section class="panel on" id="panelCal">
     <div class="photo static">
       <span class="pico" aria-hidden="true">📷</span>
       <span class="ptxt"><b>식단표는 피클 채팅창에 사진을 보내주세요</b><i>피클 앱 대화창에 식단표 사진을 보내면 달력에 넣어 드려요</i></span>
@@ -879,8 +879,8 @@
 </div>
 
 <div class="addbar">
-  <button type="button" class="addbtn" id="addBtn">＋ 재료 추가</button>
-  <button type="button" class="addbtn meal" id="addMealBtn" style="display:none">＋ 식단 추가</button>
+  <button type="button" class="addbtn" id="addBtn" style="display:none">＋ 재료 추가</button>
+  <button type="button" class="addbtn meal" id="addMealBtn">＋ 식단 추가</button>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1650,7 +1650,7 @@
   var emptyEl = el('empty');
   var toastEl = el('toast');
   var toastTimer = null;
-  var state = { tab:'stock', filter:'all', editing:null, qty:1, unit:'개', storage:'freezer', openMeal:null, openDate:'' };
+  var state = { tab:'cal', filter:'all', editing:null, qty:1, unit:'개', storage:'freezer', openMeal:null, openDate:'' };
 
   function toast(msg){
     toastEl.textContent = msg;
@@ -2553,13 +2553,8 @@
     if (saved && (saved === 'all' || saved === 'freezer' || saved === 'fridge' || saved === 'low')) state.filter = saved;
   }catch(e){}
 
-  var startTab = 'stock';
-  try{
-    var st = sessionStorage.getItem('bf_tab');
-    if (st === 'cal' || st === 'stock') startTab = st;
-  }catch(e){}
-
-  bootWithSync(startTab);
+  /* 처음 열면 늘 📅 달력부터 */
+  bootWithSync('cal');
 })();
 </script>
 </body>
