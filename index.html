@@ -3106,36 +3106,6 @@
       padding: 6px 14px;
       margin: 0 6px 4px 0;
     }
-    .study-goal-box {
-      border: 2.5px solid var(--ink);
-      border-radius: 14px;
-      background: #fffbeb;
-      padding: 8px 10px 9px;
-      margin-bottom: 8px;
-    }
-    .study-goal-box.done { background: #dcfce7; }
-    .study-goal-line {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .study-goal-emoji {
-      font-size: 20px;
-      margin-right: 6px;
-    }
-    .study-goal-input {
-      flex: 1 1 140px;
-      min-width: 96px;
-      border: 2px solid var(--ink);
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--ink);
-      background: #ffffff;
-      margin-right: 6px;
-    }
-    .study-goal-count,
     .study-amount-val {
       font-size: 16px;
       font-weight: 900;
@@ -3162,24 +3132,6 @@
       -webkit-transform: translateY(2px);
       transform: translateY(2px);
       box-shadow: none;
-    }
-    .study-goal-barrow {
-      display: flex;
-      align-items: center;
-      margin-top: 7px;
-    }
-    .study-goal-barrow .progress-bg {
-      -webkit-flex: 1 1 auto;
-      flex: 1 1 auto;
-      margin: 0;
-      height: 18px;
-      background: #ffffff;
-    }
-    .study-goal-progress {
-      font-size: 14px;
-      font-weight: 900;
-      margin-left: 8px;
-      white-space: nowrap;
     }
     .study-set-row {
       display: flex;
@@ -3305,12 +3257,6 @@
         font-size: 14.5px !important;
         padding: 5px 11px !important;
       }
-      .study-goal-input {
-        font-size: 15px !important;
-        padding: 5px 8px !important;
-        flex-basis: 120px;
-      }
-      .study-goal-count,
       .study-amount-val {
         font-size: 15px !important;
         min-width: 34px;
@@ -3330,8 +3276,6 @@
         padding: 6px 8px;
       }
       body.tab-study .study-list .check-text { font-size: 14.5px; }
-      .study-goal-progress { font-size: 13px !important; }
-      .study-goal-barrow .progress-bg { height: 16px; }
       .study-claim-btn {
         font-size: 15px !important;
         padding: 10px !important;
@@ -3565,20 +3509,6 @@
         </div>
 
         <div class="study-kid-row" id="studyKidChips"></div>
-
-        <div class="study-goal-box" id="studyGoalBox">
-          <div class="study-goal-line">
-            <span class="study-goal-emoji">🎯</span>
-            <input class="study-goal-input" id="studyGoalText" type="text" maxlength="20" placeholder="오늘 목표 (예: 아이스크림)" />
-            <button class="study-step" data-study-goal="-1" aria-label="목표 줄이기">−</button>
-            <span class="study-goal-count" id="studyGoalCountVal">4장</span>
-            <button class="study-step" data-study-goal="1" aria-label="목표 늘리기">+</button>
-          </div>
-          <div class="study-goal-barrow">
-            <div class="progress-bg"><div class="progress-fill" id="studyGoalBar" style="width:0%"></div></div>
-            <span class="study-goal-progress" id="studyGoalProgress">0 / 4장</span>
-          </div>
-        </div>
 
         <div class="study-set-row">
           <span class="study-set-label">보상</span>
@@ -7474,7 +7404,6 @@
         { id: 'st_draw', title: '선 긋기 · 색칠' }
       ];
       let activeStudyKid = null;
-      let studyGoalSaveTimer = null;
 
       function studyEsc(s) {
         return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -7542,22 +7471,6 @@
         lsSet('fam_study_sticker_amount_' + kidId, String(n));
       }
 
-      function getStudyGoalText(kidId) {
-        return lsGet('fam_study_goal_text_' + kidId, '');
-      }
-      function setStudyGoalText(kidId, txt) {
-        lsSet('fam_study_goal_text_' + kidId, txt);
-      }
-      function getStudyGoalCount(kidId) {
-        let n = parseInt(lsGet('fam_study_goal_count_' + kidId, '4'), 10);
-        if (!n || n < 1) n = 4;
-        if (n > 99) n = 99;
-        return n;
-      }
-      function setStudyGoalCount(kidId, n) {
-        lsSet('fam_study_goal_count_' + kidId, String(n));
-      }
-
       function getStudyEarned(kidId) {
         const raw = lsGetJson('fam_study_earned_' + kidId, null);
         if (!raw || raw.date !== getLogicalDateKey()) return 0;
@@ -7574,17 +7487,9 @@
 
       function giveStudyReward(kidId, amount, reasonText) {
         const picked = addStickerToKid(kidId, amount, false);
-        const before = getStudyEarned(kidId);
         addStudyEarned(kidId, amount);
         const kidName = studyKidName(kidId);
         speakPraise(kidName + ' 공부 ' + reasonText + ' 스티커 ' + amount + '장! ' + pokeName(picked) + ' 획득!');
-        const goal = getStudyGoalCount(kidId);
-        if (goal > 0 && before < goal && (before + amount) >= goal) {
-          const goalText = getStudyGoalText(kidId) || '오늘의 목표';
-          setTimeout(function () {
-            speakPraise('와! 오늘 목표 ' + goalText + ' 달성했어요! 정말 대단해!');
-          }, 1500);
-        }
         return picked;
       }
 
@@ -7664,8 +7569,6 @@
         const rewarded = getStudyRewardedItems(kidId);
         const mode = getStudyRewardMode(kidId);
         const amount = getStudyAmount(kidId);
-        const goalCount = getStudyGoalCount(kidId);
-        const goalRaw = getStudyGoalText(kidId);
         const earned = getStudyEarned(kidId);
         const claimed = studyClaimedToday(kidId);
         let doneCount = 0;
@@ -7688,25 +7591,7 @@
         });
 
         document.getElementById('studyDonePill').textContent = '오늘 ' + doneCount + ' / ' + items.length;
-
-        const goalInput = document.getElementById('studyGoalText');
-        if (document.activeElement !== goalInput) goalInput.value = goalRaw;
-
-        document.getElementById('studyGoalCountVal').textContent = goalCount + '장';
         document.getElementById('studyAmountVal').textContent = amount + '장';
-
-        const goalBox = document.getElementById('studyGoalBox');
-        const goalBar = document.getElementById('studyGoalBar');
-        const goalProg = document.getElementById('studyGoalProgress');
-        const reached = goalCount > 0 && earned >= goalCount;
-        const pct = goalCount > 0 ? Math.min(100, Math.round((earned / goalCount) * 100)) : 0;
-        goalBar.style.width = pct + '%';
-        goalBar.style.background = reached ? '#22c55e' : '';
-        if (reached) goalBox.classList.add('done');
-        else goalBox.classList.remove('done');
-        goalProg.textContent = reached
-          ? '🎉 ' + earned + ' / ' + goalCount + '장 달성!'
-          : earned + ' / ' + goalCount + '장';
 
         sec.querySelectorAll('[data-study-mode]').forEach(function (b) {
           const on = b.getAttribute('data-study-mode') === mode;
@@ -7785,34 +7670,6 @@
             renderStudy();
           });
         });
-        sec.querySelectorAll('[data-study-goal]').forEach(function (b) {
-          onTap(b, function () {
-            const kidId = studyKidId();
-            const delta = parseInt(b.getAttribute('data-study-goal'), 10) || 0;
-            let n = getStudyGoalCount(kidId) + delta;
-            if (n < 1) n = 1;
-            if (n > 99) n = 99;
-            setStudyGoalCount(kidId, n);
-            renderStudy();
-          });
-        });
-        const goalInput = document.getElementById('studyGoalText');
-        if (goalInput) {
-          goalInput.addEventListener('input', function () {
-            const kidId = studyKidId();
-            if (studyGoalSaveTimer) clearTimeout(studyGoalSaveTimer);
-            studyGoalSaveTimer = setTimeout(function () {
-              studyGoalSaveTimer = null;
-              setStudyGoalText(kidId, goalInput.value.trim());
-            }, 500);
-          });
-          goalInput.addEventListener('change', function () {
-            const kidId = studyKidId();
-            if (studyGoalSaveTimer) { clearTimeout(studyGoalSaveTimer); studyGoalSaveTimer = null; }
-            setStudyGoalText(kidId, goalInput.value.trim());
-            renderStudy();
-          });
-        }
         const addInput = document.getElementById('studyAddInput');
         if (addInput) {
           addInput.addEventListener('keydown', function (e) {
