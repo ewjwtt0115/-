@@ -373,6 +373,8 @@
   .plan.week .when{ margin-left:auto; font-size:10.5px; font-weight:800; color:var(--ink2); opacity:.9; }
   .needrow.w2 .nmore{ background:var(--amber); }
   .needrow.w3 .nmore{ background:var(--line2); color:var(--ink); }
+  .needrow.miss{ border-style:dashed; }
+  @media (prefers-color-scheme: dark){ .needrow.miss{ background:#2A231D; } }
   .planempty{ margin-top:8px; font-size:11.5px; font-weight:700; color:var(--ink2); letter-spacing:-.2px; }
   .plan.week.w3 > summary{
     display:flex; align-items:center; gap:6px; cursor:pointer;
@@ -1359,10 +1361,11 @@
   var SEED = [];
 
   var EMOJI_MAP = [
-    ['소고기','🥩'], ['닭가슴살','🍗'], ['닭','🍗'], ['대구','🐟'], ['연어','🐟'], ['명태','🐟'], ['생선','🐟'],
+    ['한우','🥩'], ['소고기','🥩'], ['닭가슴살','🍗'], ['닭','🍗'], ['대구','🐟'], ['연어','🐟'], ['명태','🐟'], ['생선','🐟'],
     ['애호박','🥒'], ['오이','🥒'], ['브로콜리','🥦'], ['당근','🥕'], ['청경채','🥬'], ['시금치','🥬'],
     ['양배추','🥬'], ['배추','🥬'], ['고구마','🍠'], ['감자','🥔'], ['단호박','🎃'],
-    ['무른밥','🍚'], ['진밥','🍚'], ['밥','🍚'], ['죽','🍚'],
+    ['토마토','🍅'], ['양파','🧅'], ['마늘','🧄'], ['버섯','🍄'], ['새송이','🍄'], ['팽이','🍄'],
+    ['무른밥','🍚'], ['진밥','🍚'], ['밥','🍚'], ['죽','🍚'], ['오트밀','🥣'],
     ['두부','🫘'], ['계란','🥚'], ['노른자','🥚'],
     ['사과','🍎'], ['바나나','🍌'], ['퓨레','🍎'], ['배','🍐'],
     ['육수','🥣'], ['치즈','🧀'], ['요거트','🥛'], ['우유','🥛']
@@ -1703,7 +1706,7 @@
   var WEEK2_END = 14;   /* D+8 ~ D+14 : 다음 주 (누적은 D+14까지) */
   function scanPlan(){
     var idx = buildIndex();
-    var map = {}, order = [], future = 0, n, i, h, rec, amt, key;
+    var map = {}, order = [], future = 0, n, i, h, rec, amt, key, missseq = 0;
     var y0 = NOW.getFullYear(), m0 = NOW.getMonth(), d0 = NOW.getDate();
     for (n = 0; n < PLAN_DAYS; n++){
       var d = new Date(y0, m0, d0 + n);
@@ -1727,6 +1730,27 @@
           if (n <= WEEK1_END) rec.need7 += amt;
           if (n <= WEEK2_END) rec.need14 += amt;
           if (rec.dates.length < 5) rec.dates.push(ds);
+        }
+        /* 냉장고에 아직 없는 재료도 0으로 보고 똑같이 센다 (차조·양파처럼 한 번도 안 산 재료) */
+        var words = mealIngredients(meals[i]), w, nw, recM, amtM;
+        for (w = 0; w < words.length; w++){
+          if (matchIn(idx, words[w]).length) continue;
+          nw = 'miss:' + norm(words[w]);
+          recM = map[nw];
+          if (!recM){
+            recM = {
+              it: { id: nw, name: words[w], qty: 0, unit: '개', emoji: pickEmoji(words[w]), idx: 900 + missseq },
+              label: words[w], need7: 0, need14: 0, need: 0, dates: [], miss: true
+            };
+            missseq++;
+            map[nw] = recM;
+            order.push(nw);
+          }
+          amtM = amountForWord(meals[i], words[w]) * serv;
+          recM.need += amtM;
+          if (n <= WEEK1_END) recM.need7 += amtM;
+          if (n <= WEEK2_END) recM.need14 += amtM;
+          if (recM.dates.length < 5) recM.dates.push(ds);
         }
       }
     }
@@ -1805,18 +1829,19 @@
 
   /* ── 예정 식단 부족 표시 ── */
   function needRowHTML(rec, kind){
-    var u = esc(rec.it.unit), sub, tag, cls = 'needrow';
+    var u = esc(rec.it.unit), have, sub, tag, cls = 'needrow' + (rec.miss ? ' miss' : '');
+    have = rec.miss ? '냉장고에 없음' : '남음 ' + rec.it.qty + u;
     if (kind === 'w2'){
       cls += ' w2';
-      sub = '남음 ' + rec.it.qty + u + ' · 2주까지 ' + rec.need14 + u + ' 필요';
+      sub = have + ' · 2주까지 ' + rec.need14 + u + ' 필요';
       tag = rec.short2 + u + ' 더';
     }else if (kind === 'w3'){
       cls += ' w3';
-      sub = '남음 ' + rec.it.qty + u + ' · 두 달 필요 ' + rec.need + u;
+      sub = have + ' · 두 달 필요 ' + rec.need + u;
       tag = rec.short3 + u + ' 더';
     }else{
-      sub = '남음 ' + rec.it.qty + u + ' · 7일 필요 ' + rec.need7 + u;
-      tag = rec.short1 + u + ' 부족';
+      sub = have + ' · 7일 필요 ' + rec.need7 + u;
+      tag = rec.short1 + u + (rec.miss ? ' 사야 함' : ' 부족');
     }
     return '<div class="' + cls + '">' +
       '<span class="nemoji" aria-hidden="true">' + esc(rec.it.emoji) + '</span>' +
@@ -2279,7 +2304,7 @@
     for (i = 0; i < extra.length; i++){
       h += '<div class="calcrow miss"><span class="ce" aria-hidden="true">➕</span>' +
         '<span class="cmain"><b>' + esc(extra[i].label) + '</b><i>냉장고에 없어요</i></span>' +
-        '<span class="camt static">투입 ' + extra[i].total + '</span>' +
+        '<span class="camt static">투입 ' + extra[i].total + '개</span>' +
         '<span class="cflag miss">미등록</span></div>';
     }
     h += '</div>';
