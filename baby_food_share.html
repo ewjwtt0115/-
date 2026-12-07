@@ -1375,10 +1375,10 @@
   var GENERIC = ['큐브용','큐브','안심','다진','갈은','으깬','퓨레','조각','한입','소분','무염','유기농','국내산','냉동','냉장','이유식'];
   var ALIAS = [
     { key:'소고기',   words:['소고기','쇠고기','한우','한우스틱','한우안심','우둔','사태','양지','안심살'] },
-    { key:'닭가슴살', words:['닭가슴살','닭고기','닭안심','닭살'] },
+    { key:'닭가슴살', words:['닭가슴살','닭고기','닭안심','닭살','닭'] },
     { key:'생선',     words:['흰살생선','대구살','대구','생선','명태','연어','가자미'] },
     { key:'오트밀',   words:['오트밀','쌀오트밀'] },
-    { key:'무른밥',   words:['무른밥','잡곡무른밥','쌀차조무른밥','진밥'] },
+    { key:'무른밥',   words:['쌀','현미','보리','무른밥','잡곡무른밥','쌀차조무른밥','쌀오트밀','진밥'] },
     { key:'팽이버섯', words:['팽이버섯','팽이'] },
     { key:'계란',     words:['계란','달걀','노른자'] },
     { key:'채소육수', words:['채소육수','야채육수','육수'] },
@@ -1630,7 +1630,7 @@
   /* 이 끼니에 들어가는 재료와 투입량 — 낱말 단위로 찾고, 놓친 건 메뉴 문장으로 한 번 더 */
   function mealNeeds(meal, idx){
     var index = idx || buildIndex();
-    var words = mealIngredients(meal), days = meal.days || 1, out = [], seen = {}, i, j, hits, amt, textHits;
+    var words = mealIngredients(meal, index), days = meal.days || 1, out = [], seen = {}, i, j, hits, amt, textHits;
     for (i = 0; i < words.length; i++){
       hits = itemForWord(index, words[i]);
       for (j = 0; j < hits.length; j++){
@@ -1650,41 +1650,99 @@
     return out;
   }
 
-  /* 요리 이름(밥·죽 등)은 재료가 아니므로 메뉴에서 낱말을 뽑을 때 뒤에 붙은 것만 건너뛴다 */
-  var DISH_WORDS = ['무른밥','진밥','볶음밥','덮밥','리조또','이유식','스프','수프','볶음','무침','조림','찜','죽','밥','국','탕','푸딩','머핀','팬케이크'];
+  /* 붙여 쓴 이름을 나누는 사전 (긴 말부터 맞춘다) */
+  var PANTRY = ['양배추','찹쌀','검은콩','완두콩','단호박','애호박','파프리카','브로콜리','청경채','부추',
+    '시금치','당근','양파','토마토','비트','연근','새송이','표고','팽이','미역','다시마','달걀','두부','아욱',
+    '고구마','감자','사과','바나나','배추','오이','피망','마늘','생강','요거트','치즈','우유','구기자','차조',
+    '기장','수수','율무','오트밀','보리','현미','쌀','잡곡','무른밥','진밥','밥','죽','무','배','콩','닭','소고기','한우'];
+  /* 곡물이라 '무른밥' 하나로 묶어 세는 말들 (쌀 = 무른밥) */
+  var RICE_WORDS = ['쌀','현미','보리','잡곡','찹쌀','율무','무른밥','진밥','밥'];
+  /* 요리 이름이라 재료로 세지 않는 말들 */
+  var DROP_WORDS = { '죽':1,'볶음':1,'무침':1,'조림':1,'찜':1,'국':1,'탕':1,'스프':1,'수프':1,'이유식':1,
+    '덮밥':1,'볶음밥':1,'리조또':1,'푸딩':1,'머핀':1,'팬케이크':1 };
+  /* 붙여 쓴 이름은 나눠서 본다 (쌀오트밀 → 쌀 + 오트밀) */
+  var NO_SPLIT = { '쌀차조무른밥':1,'잡곡무른밥':1,'쌀오트밀':1 };
 
-  /* 메뉴에 적힌 재료 낱말 — 적어 둔 재료 + 메뉴 이름 낱말을 합친다 */
-  function mealIngredients(meal){
-    var out = [], seen = {}, i, w, nw, j, dw, skip;
-    function put(v){
-      w = String(v || '').replace(/^\s+|\s+$/g, '');
-      if (!w) return;
-      nw = norm(w);
-      if (!nw || seen[nw]) return;
-      seen[nw] = 1;
-      out.push(w);
+  function labelOf(s){
+    var i;
+    for (i = 0; i < RICE_WORDS.length; i++){ if (s === RICE_WORDS[i]) return '무른밥'; }
+    if (s === '닭' || s === '닭살' || s === '닭안심') return '닭고기';
+    if (s === '쇠고기') return '소고기';
+    if (s === '팽이') return '팽이버섯';
+    if (s === '흰살생선' || s === '대구살' || s === '대구' || s === '명태' || s === '연어' || s === '가자미') return '생선';
+    return s;
+  }
+
+  /* 재료 이름을 나눌 사전 만들기 (냉장고·동의어·기본 낱말) */
+  function buildLexicon(idx){
+    var lex = [], seen = {}, i, j, w;
+    function add(v){
+      w = String(v || '').replace(/\s+/g, '');
+      if (!w || NO_SPLIT[w] || seen[w]) return;
+      seen[w] = 1;
+      lex.push(w);
     }
-    var list = meal.ingredients || [];
-    for (i = 0; i < list.length; i++) put(list[i]);
-    var parts = String(meal.menu || '').split(/[\s,·\/\+\(\)]+/);
-    for (i = 0; i < parts.length; i++){
-      w = String(parts[i] || '').replace(/^\s+|\s+$/g, '');
-      if (w.length < 2) continue;
-      if (/^[0-9]/.test(w)) continue;            /* 3배·2인분 같은 표기 */
-      skip = false;
-      for (j = 0; j < DISH_WORDS.length; j++){
-        dw = DISH_WORDS[j];
-        if (w === dw || (w.length > dw.length && w.indexOf(dw) === w.length - dw.length)){ skip = true; break; }
+    for (i = 0; i < PANTRY.length; i++) add(PANTRY[i]);
+    for (i = 0; i < idx.length; i++){
+      add(idx[i].it.name);
+      for (j = 0; j < idx[i].kws.length; j++) add(idx[i].kws[j]);
+    }
+    for (i = 0; i < ALIAS.length; i++){
+      for (j = 0; j < ALIAS[i].words.length; j++) add(ALIAS[i].words[j]);
+    }
+    lex.sort(function(a, b){ return b.length - a.length; });
+    return lex;
+  }
+
+  /* 붙여 쓴 이름을 아는 낱말들로 자른다 (쌀차조무른밥 → 쌀 · 차조 · 무른밥) */
+  function splitByLex(word, lex){
+    var t = norm(word), out = [], pos = 0, guard = 0, seg = '', j, tk, hit;
+    while (pos < t.length && guard++ < 120){
+      hit = '';
+      for (j = 0; j < lex.length; j++){
+        tk = lex[j];
+        if (tk.length > hit.length && t.substr(pos, tk.length) === tk){ hit = tk; }
       }
-      if (skip) continue;
-      put(w);
+      if (hit){
+        if (seg){ out.push(seg); seg = ''; }
+        out.push(hit);
+        pos += hit.length;
+      }else{
+        seg += t.charAt(pos);
+        pos++;
+      }
+    }
+    if (seg) out.push(seg);
+    return out;
+  }
+
+  /* 메뉴에 적힌 재료 낱말 — 적어 둔 재료 + 메뉴 이름을 낱말로 나눠서 */
+  function mealIngredients(meal, idx){
+    var index = idx || buildIndex();
+    var lex = buildLexicon(index), raw = [], out = [], seen = {}, i, j, w, segs, s;
+    var list = meal.ingredients || [];
+    for (i = 0; i < list.length; i++) raw.push(list[i]);
+    var bits = String(meal.menu || '').split(/[\s,·\/\+\(\)]+/);
+    for (i = 0; i < bits.length; i++) raw.push(bits[i]);
+    for (i = 0; i < raw.length; i++){
+      w = String(raw[i] || '').replace(/^\s+|\s+$/g, '');
+      if (!w) continue;
+      if (/^[0-9]/.test(w)) continue;             /* 3배·2인분 같은 표기 */
+      segs = splitByLex(w, lex);
+      for (j = 0; j < segs.length; j++){
+        s = labelOf(segs[j]);
+        if (!s || DROP_WORDS[s]) continue;
+        if (seen[s]) continue;
+        seen[s] = 1;
+        out.push(s);
+      }
     }
     return out;
   }
 
   /* 낱말 하나에 해당하는 냉장고 재료 (이름이 꼭 같은 경우도 포함: '무') */
   function itemForWord(idx, word){
-    var t = norm(word), out = [], i, j, hit;
+    var t = norm(word), out = [], i, j, k, hit, grp, inGrp, nameHas, nm;
     if (!t) return out;
     for (i = 0; i < idx.length; i++){
       hit = false;
@@ -1692,6 +1750,19 @@
         if (t.indexOf(idx[i].kws[j]) >= 0){ hit = true; break; }
       }
       if (!hit && t === norm(idx[i].it.name)) hit = true;
+      if (!hit){
+        /* '닭'·'달걀'처럼 동의어 묶음의 말이면 그 묶음 재료와 같은 것으로 본다 */
+        nm = norm(idx[i].it.name);
+        for (j = 0; j < ALIAS.length; j++){
+          grp = ALIAS[j].words;
+          inGrp = false;
+          for (k = 0; k < grp.length; k++){ if (grp[k] === t){ inGrp = true; break; } }
+          if (!inGrp) continue;
+          nameHas = false;
+          for (k = 0; k < grp.length; k++){ if (nm.indexOf(grp[k]) >= 0){ nameHas = true; break; } }
+          if (nameHas){ hit = true; break; }
+        }
+      }
       if (hit) out.push(idx[i]);
     }
     return out;
@@ -1715,7 +1786,7 @@
   /* 이 끼니에 필요한 재료 중 냉장고(items)에 없는 것 — 계산에는 보여 주되 차감은 하지 않는다 */
   function unregisteredNeeds(meal, idx){
     var index = idx || buildIndex();
-    var words = mealIngredients(meal), days = meal.days || 1, out = [], i, amt;
+    var words = mealIngredients(meal, index), days = meal.days || 1, out = [], i, amt;
     for (i = 0; i < words.length; i++){
       if (itemForWord(index, words[i]).length) continue;
       amt = amountForWord(meal, words[i]);
