@@ -1749,22 +1749,14 @@
     textHits = matchIn(index, mealText(meal));
     for (i = 0; i < textHits.length; i++) add(textHits[i]);
 
-    /* 베이스(무른밥·죽)로 쓰는 재료는 메뉴와 가장 잘 맞는 하나만 남긴다
-       (현미무른밥에 현미·보리·무른밥이 다 잡히면 베이스가 몇 배가 된다) */
+    /* 베이스(무른밥·죽) 재료는 메뉴에 이름이 그대로 적힌 하나만 쓴다
+       (현미무른밥 → 현미. 잡곡무른밥에 현미·보리까지 잡히면 베이스가 몇 배가 된다) */
     for (i = 0; i < raw.length; i++){
       if (!baseKind(raw[i].entry.it.name)) continue;
       nm = norm(raw[i].entry.it.name);
       pos = nm ? text.indexOf(nm) : -1;
-      if (pos >= 0) score = 2000 + nm.length * 100 - pos;
-      else {
-        score = 0;
-        for (j = 0; j < raw[i].entry.kws.length; j++){
-          nm = raw[i].entry.kws[j];
-          pos = nm ? text.indexOf(nm) : -1;
-          if (pos < 0) continue;
-          if (nm.length * 100 - pos > score) score = nm.length * 100 - pos;
-        }
-      }
+      if (pos < 0) continue;
+      score = 2000 + nm.length * 100 - pos;
       if (score > best){ best = score; pick = raw[i]; }
     }
 
