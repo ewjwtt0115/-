@@ -1627,14 +1627,25 @@
     }
     return 1;
   }
-  /* 이 끼니에 들어가는 재료와 투입량 */
+  /* 이 끼니에 들어가는 재료와 투입량 — 낱말 단위로 찾고, 놓친 건 메뉴 문장으로 한 번 더 */
   function mealNeeds(meal, idx){
     var index = idx || buildIndex();
-    var hits = matchIn(index, mealText(meal));
-    var days = meal.days || 1, out = [], i, amt;
-    for (i = 0; i < hits.length; i++){
-      amt = amountFor(meal, hits[i]);
-      out.push({ entry: hits[i], amount: amt, days: days, total: amt * days });
+    var words = mealIngredients(meal), days = meal.days || 1, out = [], seen = {}, i, j, hits, amt, textHits;
+    for (i = 0; i < words.length; i++){
+      hits = itemForWord(index, words[i]);
+      for (j = 0; j < hits.length; j++){
+        if (seen[hits[j].it.id]) continue;
+        seen[hits[j].it.id] = 1;
+        amt = amountFor(meal, hits[j]);
+        out.push({ entry: hits[j], amount: amt, days: days, total: amt * days });
+      }
+    }
+    textHits = matchIn(index, mealText(meal));
+    for (i = 0; i < textHits.length; i++){
+      if (seen[textHits[i].it.id]) continue;
+      seen[textHits[i].it.id] = 1;
+      amt = amountFor(meal, textHits[i]);
+      out.push({ entry: textHits[i], amount: amt, days: days, total: amt * days });
     }
     return out;
   }
@@ -1642,34 +1653,46 @@
   /* 요리 이름(밥·죽 등)은 재료가 아니므로 메뉴에서 낱말을 뽑을 때 뒤에 붙은 것만 건너뛴다 */
   var DISH_WORDS = ['무른밥','진밥','볶음밥','덮밥','리조또','이유식','스프','수프','볶음','무침','조림','찜','죽','밥','국','탕','푸딩','머핀','팬케이크'];
 
-  /* 메뉴에 적힌 재료 낱말 (적어 둔 재료 → 없으면 메뉴 이름에서) */
+  /* 메뉴에 적힌 재료 낱말 — 적어 둔 재료 + 메뉴 이름 낱말을 합친다 */
   function mealIngredients(meal){
     var out = [], seen = {}, i, w, nw, j, dw, skip;
-    if (meal.ingredients && meal.ingredients.length){
-      for (i = 0; i < meal.ingredients.length; i++){
-        w = String(meal.ingredients[i] || '').replace(/^\s+|\s+$/g, '');
-        if (!w) continue;
-        nw = norm(w);
-        if (!nw || seen[nw]) continue;
-        seen[nw] = 1;
-        out.push(w);
-      }
-      return out;
+    function put(v){
+      w = String(v || '').replace(/^\s+|\s+$/g, '');
+      if (!w) return;
+      nw = norm(w);
+      if (!nw || seen[nw]) return;
+      seen[nw] = 1;
+      out.push(w);
     }
+    var list = meal.ingredients || [];
+    for (i = 0; i < list.length; i++) put(list[i]);
     var parts = String(meal.menu || '').split(/[\s,·\/\+\(\)]+/);
     for (i = 0; i < parts.length; i++){
       w = String(parts[i] || '').replace(/^\s+|\s+$/g, '');
       if (w.length < 2) continue;
-      nw = norm(w);
-      if (!nw || seen[nw]) continue;
+      if (/^[0-9]/.test(w)) continue;            /* 3배·2인분 같은 표기 */
       skip = false;
       for (j = 0; j < DISH_WORDS.length; j++){
         dw = DISH_WORDS[j];
         if (w === dw || (w.length > dw.length && w.indexOf(dw) === w.length - dw.length)){ skip = true; break; }
       }
       if (skip) continue;
-      seen[nw] = 1;
-      out.push(w);
+      put(w);
+    }
+    return out;
+  }
+
+  /* 낱말 하나에 해당하는 냉장고 재료 (이름이 꼭 같은 경우도 포함: '무') */
+  function itemForWord(idx, word){
+    var t = norm(word), out = [], i, j, hit;
+    if (!t) return out;
+    for (i = 0; i < idx.length; i++){
+      hit = false;
+      for (j = 0; j < idx[i].kws.length; j++){
+        if (t.indexOf(idx[i].kws[j]) >= 0){ hit = true; break; }
+      }
+      if (!hit && t === norm(idx[i].it.name)) hit = true;
+      if (hit) out.push(idx[i]);
     }
     return out;
   }
@@ -1694,7 +1717,7 @@
     var index = idx || buildIndex();
     var words = mealIngredients(meal), days = meal.days || 1, out = [], i, amt;
     for (i = 0; i < words.length; i++){
-      if (matchIn(index, words[i]).length) continue;
+      if (itemForWord(index, words[i]).length) continue;
       amt = amountForWord(meal, words[i]);
       out.push({ label: words[i], amount: amt, days: days, total: amt * days });
     }
@@ -1715,17 +1738,17 @@
       for (i = 0; i < meals.length; i++){
         if (meals[i].done) continue;
         future++;
-        var hits = matchIn(idx, mealText(meals[i]));
         var serv = meals[i].days || 1;
-        for (h = 0; h < hits.length; h++){
-          key = hits[h].it.id;
+        var needs = mealNeeds(meals[i], idx);
+        for (h = 0; h < needs.length; h++){
+          key = needs[h].entry.it.id;
           rec = map[key];
           if (!rec){
-            rec = { it: hits[h].it, label: hits[h].label, need7: 0, need14: 0, need: 0, dates: [] };
+            rec = { it: needs[h].entry.it, label: needs[h].entry.label, need7: 0, need14: 0, need: 0, dates: [] };
             map[key] = rec;
             order.push(key);
           }
-          amt = amountFor(meals[i], hits[h]) * serv;
+          amt = needs[h].total;
           rec.need += amt;
           if (n <= WEEK1_END) rec.need7 += amt;
           if (n <= WEEK2_END) rec.need14 += amt;
@@ -1734,7 +1757,7 @@
         /* 냉장고에 아직 없는 재료도 0으로 보고 똑같이 센다 (차조·양파처럼 한 번도 안 산 재료) */
         var words = mealIngredients(meals[i]), w, nw, recM, amtM;
         for (w = 0; w < words.length; w++){
-          if (matchIn(idx, words[w]).length) continue;
+          if (itemForWord(idx, words[w]).length) continue;
           nw = 'miss:' + norm(words[w]);
           recM = map[nw];
           if (!recM){
