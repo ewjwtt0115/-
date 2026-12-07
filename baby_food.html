@@ -219,9 +219,16 @@
   .card.fridge .thumb{ background:var(--mint-soft); transform:rotate(3deg); }
   .namewrap{ flex:1 1 auto; min-width:0; }
   .name{
+    display:flex; align-items:center; gap:5px;
     font-family:'Jua','Pretendard',sans-serif; font-weight:400;
     font-size:18px; line-height:1.22; letter-spacing:-.3px;
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .name .ntxt{ flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  .name .gchip{
+    flex:0 0 auto; font-style:normal; font-family:'Pretendard',sans-serif;
+    font-size:10px; font-weight:800; letter-spacing:-.2px;
+    color:var(--sky-d); background:var(--sky-soft); border-radius:999px; padding:2px 6px;
   }
   .meta{
     font-size:11px; font-weight:700; color:var(--ink2); margin-top:2px;
@@ -636,6 +643,30 @@
   .cflag.miss{ background:var(--line2); color:var(--ink); }
   .camt.static{ cursor:default; color:var(--ink2); background:var(--card); border-color:var(--line2); }
   .camt.static:active{ transform:none; }
+  .calcrow.base{ background:var(--mint-soft); }
+  .calcrow .cmain b .btag{
+    display:inline-block; margin-left:4px; vertical-align:1px; font-style:normal;
+    font-size:9px; font-weight:800; letter-spacing:-.2px;
+    background:var(--mint); color:var(--on-mint); border-radius:999px; padding:1px 5px;
+  }
+  .gsum{
+    margin-top:8px; padding:8px 10px; display:grid; gap:3px;
+    background:var(--card); border:1.5px solid var(--line2); border-radius:13px;
+  }
+  .gsr{ display:flex; align-items:baseline; gap:6px; font-size:11px; font-weight:800; color:var(--ink2); letter-spacing:-.2px; }
+  .gsr b{ font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:14.5px; color:var(--ink); }
+  .gsr i{ margin-left:auto; font-style:normal; font-size:10.5px; font-weight:700; color:var(--ink2); }
+  .baserec{
+    margin-top:8px; padding:9px 10px 8px;
+    background:var(--sky-soft); border:1.5px solid var(--line2); border-radius:13px;
+  }
+  .baserec .bh{ display:flex; align-items:center; gap:6px; font-size:11.5px; font-weight:800; color:var(--sky-d); letter-spacing:-.2px; }
+  .baserec .bh .bd{ margin-left:auto; font-size:10px; font-weight:800; color:var(--ink2); }
+  .baserec .bline{ margin-top:4px; font-size:11.5px; font-weight:700; color:var(--ink); letter-spacing:-.2px; line-height:1.45; }
+  .baserec .bline b{ font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:13px; color:var(--sky-d); }
+  .baserec .bline.soft{ color:var(--ink2); }
+  .baserec .bline.soft b{ color:var(--ink); }
+  .baserec .btip{ margin-top:5px; font-size:10px; font-weight:700; color:var(--ink2); letter-spacing:-.2px; line-height:1.4; }
 
   .cookbtn{
     width:100%; height:44px; margin-top:10px; border:0; border-radius:14px; cursor:pointer;
@@ -974,6 +1005,12 @@
     <div class="field">
       <span class="label">단위</span>
       <div class="chips" id="fUnit"></div>
+    </div>
+
+    <div class="field">
+      <span class="label">한 알에 몇 g <span class="opt">(큐브 한 개 무게)</span></span>
+      <div class="chips" id="fCubeG"></div>
+      <p class="hint" id="cubeGHint">1끼 양과 베이스 레시피를 이 무게로 계산해요</p>
     </div>
 
     <div class="field">
@@ -1559,6 +1596,56 @@
   function norm(s){
     return String(s || '').toLowerCase().replace(/[\s,·\/\+\(\)\[\]\.\-_~!?'"“”‘’]/g, '');
   }
+  /* ── 큐브 한 알의 그램수 (g) ── */
+  var CUBE_G20 = ['양파', '애호박', '새송이', '새송이버섯', '연근', '배추', '무', '소고기', '한우스틱', '대구살'];
+  var GRAIN_ONLY = ['쌀', '현미', '보리', '잡곡', '찹쌀', '기장', '수수', '율무', '차조'];
+  var BASE_RICE_G = 100;      /* 후기 이유식 1끼 베이스 100g */
+  var BASE_GRAIN_1 = 22;      /* 1끼 불린 쌀·잡곡 22g */
+  var BASE_WATER_1 = 75;      /* 1끼 물 75ml */
+  var OAT_RICE_G = 17;        /* 쌀오트밀 1끼 불린 쌀 17g */
+  var OAT_FLAKE_G = 7;        /* 쌀오트밀 1끼 오트밀 7g */
+
+  /* 재료 이름만 보고 정하는 한 알 무게 (직접 정한 값이 있으면 그걸 쓴다) */
+  function defaultCubeG(name){
+    var n = String(name || '').replace(/\s+/g, ''), core = n, kw, i, j;
+    for (i = 0; i < GENERIC.length; i++) core = core.split(GENERIC[i]).join('');
+    if (core.indexOf('무른밥') >= 0 || core.indexOf('진밥') >= 0 || core.indexOf('죽') >= 0) return 40;
+    for (j = 0; j < GRAIN_ONLY.length; j++){ if (core === GRAIN_ONLY[j]) return 40; }
+    for (j = 0; j < CUBE_G20.length; j++){ if (core === CUBE_G20[j]) return 20; }
+    kw = coreKeywords(name);
+    for (i = 0; i < kw.length; i++){
+      for (j = 0; j < CUBE_G20.length; j++){ if (kw[i] === CUBE_G20[j]) return 20; }
+    }
+    return 15;
+  }
+  function cubeGOf(it){
+    var g = parseInt(it && it.cubeG, 10);
+    if (isNaN(g) || g < 1) g = defaultCubeG(it ? it.name : '');
+    if (g > 500) g = 500;
+    return g;
+  }
+  function cubeLabel(it){
+    var g = cubeGOf(it);
+    if (it && it.unit === 'g') return g + 'g';
+    if (it && it.unit === 'ml') return g + 'ml';
+    return g + 'g 큐브';
+  }
+  /* 베이스(무른밥·죽·오트밀)로 쓰는 재료인지 */
+  function baseKind(name){
+    var n = norm(name), i;
+    if (n.indexOf('오트밀') >= 0) return 'oat';
+    if (n.indexOf('무른밥') >= 0 || n.indexOf('진밥') >= 0 || n.indexOf('죽') >= 0) return 'rice';
+    for (i = 0; i < GRAIN_ONLY.length; i++){ if (n === GRAIN_ONLY[i] || n === GRAIN_ONLY[i] + '큐브') return 'rice'; }
+    return '';
+  }
+  function halfUp(v){ return Math.round(v * 2) / 2; }
+  function fmtG(v){
+    var n = Math.round(Number(v) * 10) / 10;
+    if (Math.abs(n - Math.round(n)) < 0.001) return String(Math.round(n));
+    return String(n);
+  }
+  function countUnit(u){ return (u === '개' || u === '큐브' || u === '알') ? '알' : u; }
+  function amountText(n, u){ return fmtG(n) + countUnit(u); }
   function coreKeywords(name){
     var s = String(name || '');
     var out = [], seen = {}, i, j;
@@ -1620,25 +1707,75 @@
     }
     return 1;
   }
-  /* 이 끼니에 들어가는 재료와 투입량 — 낱말 단위로 찾고, 놓친 건 메뉴 문장으로 한 번 더 */
-  function mealNeeds(meal, idx){
-    var index = idx || buildIndex();
-    var words = mealIngredients(meal, index), days = meal.days || 1, out = [], seen = {}, i, j, hits, amt, textHits;
-    for (i = 0; i < words.length; i++){
-      hits = itemForWord(index, words[i]);
-      for (j = 0; j < hits.length; j++){
-        if (seen[hits[j].it.id]) continue;
-        seen[hits[j].it.id] = 1;
-        amt = amountFor(meal, hits[j]);
-        out.push({ entry: hits[j], amount: amt, days: days, total: amt * days });
+  /* 이 끼니에 들어가는 재료 — 베이스는 한 가지로 모으고, 알 수·g을 같이 센다 */
+  function amountSet(meal, entry){
+    if (!meal.amounts) return null;
+    var i, nk, n;
+    for (var key in meal.amounts){
+      if (!Object.prototype.hasOwnProperty.call(meal.amounts, key)) continue;
+      nk = norm(key);
+      if (!nk) continue;
+      if (nk === norm(entry.label)) return meal.amounts[key];
+      if (nk.length < 2) continue;
+      for (i = 0; i < entry.kws.length; i++){
+        if (nk === entry.kws[i] || nk.indexOf(entry.kws[i]) >= 0 || entry.kws[i].indexOf(nk) >= 0) return meal.amounts[key];
       }
     }
+    return null;
+  }
+
+  function mealNeeds(meal, idx){
+    var index = idx || buildIndex();
+    var days = meal.days || 1, text = norm(mealText(meal));
+    var words = mealIngredients(meal, index), raw = [], seen = {}, out = [];
+    var i, j, hits, textHits, pick = null, best = -1, score, nm, pos, kind, g, set;
+
+    function add(entry){
+      if (seen[entry.it.id]) return;
+      seen[entry.it.id] = 1;
+      raw.push({ entry: entry, amount: amountFor(meal, entry) });
+    }
+    for (i = 0; i < words.length; i++){
+      hits = itemForWord(index, words[i]);
+      for (j = 0; j < hits.length; j++) add(hits[j]);
+    }
     textHits = matchIn(index, mealText(meal));
-    for (i = 0; i < textHits.length; i++){
-      if (seen[textHits[i].it.id]) continue;
-      seen[textHits[i].it.id] = 1;
-      amt = amountFor(meal, textHits[i]);
-      out.push({ entry: textHits[i], amount: amt, days: days, total: amt * days });
+    for (i = 0; i < textHits.length; i++) add(textHits[i]);
+
+    /* 베이스(무른밥·죽)로 쓰는 재료는 메뉴와 가장 잘 맞는 하나만 남긴다
+       (현미무른밥에 현미·보리·무른밥이 다 잡히면 베이스가 몇 배가 된다) */
+    for (i = 0; i < raw.length; i++){
+      if (!baseKind(raw[i].entry.it.name)) continue;
+      nm = norm(raw[i].entry.it.name);
+      pos = nm ? text.indexOf(nm) : -1;
+      if (pos >= 0) score = 2000 + nm.length * 100 - pos;
+      else {
+        score = 0;
+        for (j = 0; j < raw[i].entry.kws.length; j++){
+          nm = raw[i].entry.kws[j];
+          pos = nm ? text.indexOf(nm) : -1;
+          if (pos < 0) continue;
+          if (nm.length * 100 - pos > score) score = nm.length * 100 - pos;
+        }
+      }
+      if (score > best){ best = score; pick = raw[i]; }
+    }
+
+    for (i = 0; i < raw.length; i++){
+      kind = baseKind(raw[i].entry.it.name);
+      if (kind && raw[i] !== pick) continue;
+      g = cubeGOf(raw[i].entry.it);
+      if (kind){
+        /* 베이스는 g이 기준 — 1끼 무른밥 100g, 쌀오트밀은 오트밀 7g */
+        set = amountSet(meal, raw[i].entry);
+        if (set === null) raw[i].amount = halfUp((kind === 'oat' ? OAT_FLAKE_G : BASE_RICE_G) / g);
+        if (raw[i].amount < 0.5) raw[i].amount = 0.5;
+      }
+      out.push({
+        entry: raw[i].entry, amount: raw[i].amount, days: days,
+        total: raw[i].amount * days, g: g,
+        grams: raw[i].amount * days * g, base: kind || ''
+      });
     }
     return out;
   }
@@ -1783,7 +1920,8 @@
     for (i = 0; i < words.length; i++){
       if (itemForWord(index, words[i]).length) continue;
       amt = amountForWord(meal, words[i]);
-      out.push({ label: words[i], amount: amt, days: days, total: amt * days });
+      out.push({ label: words[i], amount: amt, days: days, total: amt * days,
+        g: defaultCubeG(words[i]), grams: amt * days * defaultCubeG(words[i]) });
     }
     return out;
   }
@@ -1844,6 +1982,10 @@
     var all = [], w1 = [], w2 = [], w3 = [], o, s1, s14, s60;
     for (o = 0; o < order.length; o++){
       rec = map[order[o]];
+      /* 장보기는 낱개로 사니 알 단위로 올려 센다 */
+      rec.need7 = Math.ceil(rec.need7 - 0.001);
+      rec.need14 = Math.ceil(rec.need14 - 0.001);
+      rec.need = Math.ceil(rec.need - 0.001);
       s1 = rec.need7 - rec.it.qty; if (s1 < 0) s1 = 0;
       s14 = rec.need14 - rec.it.qty; if (s14 < 0) s14 = 0;
       s60 = rec.need - rec.it.qty; if (s60 < 0) s60 = 0;
@@ -1905,7 +2047,7 @@
   var emptyEl = el('empty');
   var toastEl = el('toast');
   var toastTimer = null;
-  var state = { tab:'cal', filter:'all', editing:null, qty:1, unit:'개', storage:'freezer', openMeal:null, openDate:'' };
+  var state = { tab:'cal', filter:'all', editing:null, qty:1, unit:'개', cubeG:15, cubeGTouched:false, storage:'freezer', openMeal:null, openDate:'' };
 
   function toast(msg){
     toastEl.textContent = msg;
@@ -2061,7 +2203,7 @@
     return '<div class="' + cls + '" data-id="' + idAttr + '">' +
       '<div class="cardhead">' +
         '<div class="thumb" aria-hidden="true">' + esc(it.emoji) + '</div>' +
-        '<div class="namewrap"><div class="name">' + nm + '</div><div class="meta">' + meta + '</div></div>' +
+        '<div class="namewrap"><div class="name"><span class="ntxt">' + nm + '</span><em class="gchip">' + esc(cubeLabel(it)) + '</em></div><div class="meta">' + meta + '</div></div>' +
         badge +
         '<button type="button" class="edit" data-act="edit" data-id="' + idAttr + '" aria-label="' + nm + ' 고치기">✎</button>' +
       '</div>' +
@@ -2211,6 +2353,17 @@
       html += '<button type="button" class="chip' + (UNITS[i] === state.unit ? ' on' : '') + '" data-u="' + esc(UNITS[i]) + '">' + esc(UNITS[i]) + '</button>';
     }
     box.innerHTML = html;
+
+    var boxG = el('fCubeG'), gh = '', GC = [10, 15, 20, 25, 30, 40], cur = state.cubeG || 15, hitG = false;
+    for (i = 0; i < GC.length; i++){ if (GC[i] === cur) hitG = true; }
+    for (i = 0; i < GC.length; i++){
+      gh += '<button type="button" class="chip' + (GC[i] === cur ? ' on' : '') + '" data-g="' + GC[i] + '">' + GC[i] + 'g</button>';
+    }
+    if (!hitG) gh += '<button type="button" class="chip on" data-g="' + cur + '">' + cur + 'g</button>';
+    boxG.innerHTML = gh;
+    el('cubeGHint').textContent = state.cubeGTouched
+      ? '이 무게로 1끼 양을 계산해요'
+      : '이름에 맞춰 자동으로 정했어요 · 눌러서 바꿀 수 있어요';
   }
 
   function openSheet(id){
@@ -2222,6 +2375,8 @@
     state.storage = it ? it.storage : 'freezer';
     state.qty = it ? it.qty : 1;
     state.unit = it ? it.unit : '개';
+    state.cubeG = it ? cubeGOf(it) : defaultCubeG('');
+    state.cubeGTouched = false;
     el('fMade').value = it ? it.made : todayStr();
     el('fMemo').value = it ? it.memo : '';
     el('nameErr').style.display = 'none';
@@ -2271,6 +2426,10 @@
     it.made = made;
     it.memo = el('fMemo').value.replace(/^\s+|\s+$/g, '');
     it.emoji = pickEmoji(name);
+    var cg = state.cubeGTouched ? parseInt(state.cubeG, 10) : defaultCubeG(name);
+    if (isNaN(cg) || cg < 1) cg = defaultCubeG(name);
+    if (cg > 500) cg = 500;
+    it.cubeG = cg;
 
     writeItem(it);
     if (isNew){
@@ -2354,10 +2513,50 @@
     return '<div class="mealwrap">' + row + (open ? calcHTML(m, idx) : '') + '</div>';
   }
 
+  /* ── 메뉴 펼침: 투입 재료 계산 (알 수 + g + 베이스 레시피) ── */
+  function baseKindOfMeal(meal, needs){
+    var t = norm(mealText(meal)), i;
+    if (t.indexOf('오트밀') >= 0) return 'oat';
+    if (t.indexOf('무른밥') >= 0 || t.indexOf('진밥') >= 0 || t.indexOf('죽') >= 0) return 'rice';
+    for (i = 0; i < needs.length; i++){ if (needs[i].base) return needs[i].base; }
+    return '';
+  }
+
+  /* 베이스 조리 — 1끼 100g에 맞춘 N일치 비율 */
+  function baseRecipeHTML(needs, days, kind){
+    if (!kind) return '';
+    var n = days, i, entry = null, g, h;
+    for (i = 0; i < needs.length; i++){ if (needs[i].base) entry = needs[i]; }
+    if (kind === 'oat'){
+      h = '<div class="baserec">' +
+        '<div class="bh"><span>🥣 베이스 · 쌀오트밀</span><span class="bd">' + n + '일치</span></div>' +
+        '<div class="bline">불린 쌀 <b>' + fmtG(OAT_RICE_G * n) + 'g</b> + 오트밀 <b>' + fmtG(OAT_FLAKE_G * n) + 'g</b> + 물 <b>' + fmtG(BASE_WATER_1 * n) + 'ml</b></div>';
+      if (entry){
+        g = cubeGOf(entry.entry.it);
+        h += '<div class="bline soft">오트밀은 ' + g + 'g 큐브 ' + fmtG(halfUp(OAT_FLAKE_G * n / g)) + '알 (약 ' + fmtG(OAT_FLAKE_G * n) + 'g)</div>';
+      }
+      h += '<div class="btip">1끼 쌀 17g · 오트밀 7g · 물 75ml = 100g · 토핑까지 160~170g</div></div>';
+      return h;
+    }
+    h = '<div class="baserec">' +
+      '<div class="bh"><span>🍚 베이스 · 무른밥</span><span class="bd">' + n + '일치</span></div>' +
+      '<div class="bline">불린 쌀·잡곡 <b>' + fmtG(BASE_GRAIN_1 * n) + 'g</b> + 물 <b>' + fmtG(BASE_WATER_1 * n) + 'ml</b></div>';
+    if (entry){
+      g = cubeGOf(entry.entry.it);
+      h += '<div class="bline soft">' + esc(entry.entry.label) + ' ' + g + 'g 큐브 <b>' + fmtG(halfUp(BASE_RICE_G * n / g)) + '알</b> (약 ' + fmtG(BASE_RICE_G * n) + 'g)</div>';
+    }else{
+      h += '<div class="bline soft">40g 죽 큐브 <b>' + fmtG(halfUp(2.5 * n)) + '알</b> (약 ' + fmtG(BASE_RICE_G * n) + 'g)</div>';
+    }
+    h += '<div class="btip">1끼 베이스 100g · 토핑까지 160~170g</div></div>';
+    return h;
+  }
+
   function calcHTML(m, idx){
     var needs = mealNeeds(m, idx);
     var extra = unregisteredNeeds(m, idx);
     var days = m.days || 1;
+    var kind = baseKindOfMeal(m, needs);
+    var baseG = (kind === 'oat') ? '100g(조리 후)' : '100g';
     var h = '<div class="calc">' +
       '<div class="calchead"><span>🥣 투입 재료 계산</span><span class="cserv">' + days + '일치 기준</span></div>';
     if (!needs.length && !extra.length){
@@ -2377,24 +2576,39 @@
     }
     h += '</div><div class="calcrows">';
 
-    var i, nd, it, flag, cls, shortN = 0;
+    var i, nd, it, flag, cls, shortN = 0, top1 = 0, topN = 0, g, u, take;
     for (i = 0; i < needs.length; i++){
-      nd = needs[i]; it = nd.entry.it;
-      if (nd.total <= it.qty){ flag = '충분'; cls = 'ok'; }
-      else { shortN++; flag = (nd.total - it.qty) + esc(it.unit) + ' 부족'; cls = 'no'; }
-      h += '<div class="calcrow"><span class="ce" aria-hidden="true">' + esc(it.emoji) + '</span>' +
-        '<span class="cmain"><b>' + esc(nd.entry.label) + '</b><i>남음 ' + it.qty + esc(it.unit) + '</i></span>' +
-        '<button type="button" class="camt" data-act="amt" data-id="' + esc(m.id) + '" data-k="' + esc(nd.entry.label) + '" aria-label="' + esc(nd.entry.label) + ' 1회량 바꾸기">투입 ' + nd.total + esc(it.unit) + '</button>' +
+      nd = needs[i]; it = nd.entry.it; g = nd.g; u = it.unit;
+      if (!nd.base){ top1 += nd.amount * g; topN += nd.total * g; }
+      take = Math.ceil(nd.total - 0.001);
+      if (take <= it.qty){ flag = '충분'; cls = 'ok'; }
+      else { shortN++; flag = fmtG(Math.ceil(nd.total - it.qty - 0.001)) + countUnit(u) + ' 부족'; cls = 'no'; }
+      h += '<div class="calcrow' + (nd.base ? ' base' : '') + '">' +
+        '<span class="ce" aria-hidden="true">' + esc(it.emoji) + '</span>' +
+        '<span class="cmain"><b>' + esc(nd.entry.label) + (nd.base ? '<em class="btag">베이스</em>' : '') + '</b>' +
+        '<i>알당 ' + g + 'g · 남음 ' + it.qty + countUnit(u) + '</i></span>' +
+        '<button type="button" class="camt" data-act="amt" data-id="' + esc(m.id) + '" data-k="' + esc(nd.entry.label) + '" aria-label="' + esc(nd.entry.label) + ' 1회량 바꾸기">' + amountText(nd.total, u) + ' (' + fmtG(nd.grams) + 'g)</button>' +
         '<span class="cflag ' + cls + '">' + flag + '</span></div>';
     }
     /* 냉장고에 없는 재료도 빠짐없이 보여 준다 */
     for (i = 0; i < extra.length; i++){
       h += '<div class="calcrow miss"><span class="ce" aria-hidden="true">➕</span>' +
-        '<span class="cmain"><b>' + esc(extra[i].label) + '</b><i>냉장고에 없어요</i></span>' +
-        '<span class="camt static">투입 ' + extra[i].total + '개</span>' +
+        '<span class="cmain"><b>' + esc(extra[i].label) + '</b><i>냉장고에 없어요 · 알당 ' + extra[i].g + 'g</i></span>' +
+        '<span class="camt static">' + amountText(extra[i].total, '개') + ' (' + fmtG(extra[i].grams) + 'g)</span>' +
         '<span class="cflag miss">미등록</span></div>';
     }
     h += '</div>';
+
+    /* 1끼 / N일치 토핑 g 요약 */
+    h += '<div class="gsum">' +
+      '<div class="gsr"><span>1끼 토핑</span><b>' + fmtG(top1) + 'g</b>' +
+        (kind ? '<i>+ 베이스 ' + baseG + ' = ' + fmtG(top1 + BASE_RICE_G) + 'g</i>' : '') + '</div>' +
+      '<div class="gsr"><span>' + days + '일치 토핑</span><b>' + fmtG(topN) + 'g</b>' +
+        (kind ? '<i>+ 베이스 ' + fmtG(BASE_RICE_G * days) + 'g = ' + fmtG(topN + BASE_RICE_G * days) + 'g</i>' : '') + '</div>' +
+    '</div>';
+
+    h += baseRecipeHTML(needs, days, kind);
+
     if (needs.length){
       h += '<button type="button" class="cookbtn" data-act="cook" data-id="' + esc(m.id) + '">🥣 재료 한 번에 차감하기</button>';
     }
@@ -2402,7 +2616,8 @@
     if (shortN) hint.push('모자란 재료는 0까지만 빠져요');
     if (extra.length) hint.push('미등록 재료 ' + extra.length + '가지는 차감하지 않아요');
     if (needs.length) hint.push('투입량을 누르면 1회량이 바뀌어요');
-    h += '<p class="calchint">' + (hint.length ? hint.join(' · ') : '냉장고에 등록된 재료가 없어 차감할 건 없어요') + '</p>';
+    hint.push('알당 g는 🥣 재료에서 바꿀 수 있어요');
+    h += '<p class="calchint">' + hint.join(' · ') + '</p>';
     if (lastDeduct && lastDeduct.key === cal.sel + '|' + m.id){
       h += '<button type="button" class="undobtn" data-act="undo" data-id="' + esc(m.id) + '">방금 차감 되돌리기</button>';
     }
@@ -2531,7 +2746,7 @@
       it = readItem(needs[j].entry.it.id);
       if (!it) continue;
       before = it.qty;
-      after = before - needs[j].total;
+      after = before - Math.ceil(needs[j].total - 0.001);
       if (after < 0) after = 0;
       if (after === before) continue;
       it.qty = after;
@@ -2765,6 +2980,22 @@
       state.unit = t.getAttribute('data-u');
       paintSheet();
     }
+  });
+
+  el('fCubeG').addEventListener('click', function(e){
+    var t = e.target;
+    while (t && t !== el('fCubeG') && t.nodeType === 1 && !t.getAttribute('data-g')) t = t.parentNode;
+    if (t && t !== el('fCubeG') && t.getAttribute('data-g')){
+      state.cubeG = parseInt(t.getAttribute('data-g'), 10) || 15;
+      state.cubeGTouched = true;
+      paintSheet();
+    }
+  });
+
+  el('fName').addEventListener('input', function(){
+    if (state.cubeGTouched) return;
+    state.cubeG = defaultCubeG(el('fName').value);
+    paintSheet();
   });
 
   el('fDec').addEventListener('click', function(){
