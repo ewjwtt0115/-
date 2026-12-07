@@ -23,6 +23,7 @@
     --mint:#3EC1A6; --mint-d:#249B84; --mint-soft:#DFF7F0; --mint-edge:#B9EBDD;
     --sky:#5BB8DE; --sky-d:#3A9AC1; --sky-soft:#E3F4FB;
     --butter-soft:#FFF2DC; --butter:#E9A93F;
+    --amber:#DE8A2A; --amber-soft:#FFF0DC; --amber-edge:#FFD3A8;
     --shadow:0 8px 20px rgba(226,167,124,.14);
     --shadow-sm:0 4px 12px rgba(226,167,124,.10);
     --on-mint:#FFFFFF;
@@ -36,6 +37,7 @@
       --mint:#54D8BB; --mint-d:#7BE4CC; --mint-soft:#173A33; --mint-edge:#1D4A40;
       --sky:#6DC4E8; --sky-d:#8FD8F2; --sky-soft:#162A35;
       --butter-soft:#2B2418; --butter:#F0C068;
+      --amber:#F2AC5E; --amber-soft:#33261A; --amber-edge:#4C3520;
       --shadow:0 8px 20px rgba(0,0,0,.35);
       --shadow-sm:0 4px 12px rgba(0,0,0,.3);
       --on-mint:#07231D;
@@ -343,6 +345,45 @@
   .planblock{ grid-column:1 / -1; }
   .list .plan{ margin-top:0; }
 
+  /* ── 1주 · 2주 · 그 이후 부족 ── */
+  .wline{ margin-top:9px; }
+  .wline .planchips{ margin-top:7px; }
+  .wtag{
+    display:inline-flex; align-items:center; gap:5px;
+    font-size:12px; font-weight:800; color:var(--ink2); letter-spacing:-.2px;
+  }
+  .wtag b{
+    font-family:'Jua',sans-serif; font-weight:400; font-size:12.5px;
+    padding:0 8px; border-radius:999px; background:var(--coral-soft); color:var(--coral);
+  }
+  .wline.w2 .wtag b{ background:var(--amber-soft); color:var(--amber); }
+  .wline.w3 .wtag b{ background:var(--butter-soft); color:var(--butter); }
+  .wsub{ display:block; margin-top:3px; font-size:11px; font-weight:700; color:var(--ink2); letter-spacing:-.2px; }
+  .wline.off .wsub{ opacity:.85; }
+  .wline.w2 .pchip{ background:var(--amber-soft); border-color:var(--amber-edge); color:#8A5A1C; }
+  .wline.w2 .pchip i{ background:var(--amber); }
+  @media (prefers-color-scheme: dark){ .wline.w2 .pchip{ color:var(--amber); } }
+
+  .plan.week{ margin-top:10px; }
+  .plan.week.w1{ border-color:var(--coral-edge); box-shadow:var(--shadow); }
+  .plan.week.w2{ border-color:var(--amber-edge); }
+  .plan.week.w3{ border-color:var(--line); padding:11px 14px; }
+  .plan.week.w2 .planhead b{ background:var(--amber-soft); color:var(--amber); }
+  .plan.week.w3 .wtag b{ background:var(--butter-soft); color:var(--butter); }
+  .plan.week .when{ margin-left:auto; font-size:10.5px; font-weight:800; color:var(--ink2); opacity:.9; }
+  .needrow.w2 .nmore{ background:var(--amber); }
+  .needrow.w3 .nmore{ background:var(--line2); color:var(--ink); }
+  .planempty{ margin-top:8px; font-size:11.5px; font-weight:700; color:var(--ink2); letter-spacing:-.2px; }
+  .plan.week.w3 > summary{
+    display:flex; align-items:center; gap:6px; cursor:pointer;
+    list-style:none; font-size:13px; font-weight:800; color:var(--ink2); letter-spacing:-.2px;
+  }
+  .plan.week.w3 > summary::-webkit-details-marker{ display:none; }
+  .plan.week.w3 > summary .chev{ margin-left:auto; font-size:11px; font-weight:800; color:var(--ink2); }
+  .plan.week.w3 > summary .chev:before{ content:'펼치기 ▾'; }
+  .plan.week.w3[open] > summary .chev:before{ content:'접기 ▴'; }
+  @media (prefers-color-scheme: dark){ .plan.week.w3{ border-color:var(--line2); } }
+
   /* ── calendar ── */
   .photo{
     display:flex; align-items:center; gap:10px; margin-top:12px; padding:12px 14px;
@@ -580,6 +621,10 @@
   .cflag{ flex:0 0 auto; font-size:10px; font-weight:800; letter-spacing:-.2px; padding:3px 7px; border-radius:999px; }
   .cflag.ok{ background:var(--mint-soft); color:var(--mint-d); }
   .cflag.no{ background:var(--coral); color:#fff; }
+  .calcrow.miss{ background:var(--butter-soft); border:1.5px dashed var(--line2); }
+  .cflag.miss{ background:var(--line2); color:var(--ink); }
+  .camt.static{ cursor:default; color:var(--ink2); background:var(--card); border-color:var(--line2); }
+  .camt.static:active{ transform:none; }
 
   .cookbtn{
     width:100%; height:44px; margin-top:10px; border:0; border-radius:14px; cursor:pointer;
@@ -1310,10 +1355,12 @@
   /* 재료명에서 수식어를 뺀 핵심 낱말 (예: '소고기 안심 큐브' → '소고기') */
   var GENERIC = ['큐브용','큐브','안심','다진','갈은','으깬','퓨레','조각','한입','소분','무염','유기농','국내산','냉동','냉장','이유식'];
   var ALIAS = [
-    { key:'닭가슴살', words:['닭가슴살','닭고기','닭안심'] },
-    { key:'소고기',   words:['소고기','쇠고기','우둔','사태','양지','안심살'] },
-    { key:'대구',     words:['대구살','대구'] },
-    { key:'무른밥',   words:['무른밥','진밥'] },
+    { key:'소고기',   words:['소고기','쇠고기','한우','한우스틱','한우안심','우둔','사태','양지','안심살'] },
+    { key:'닭가슴살', words:['닭가슴살','닭고기','닭안심','닭살'] },
+    { key:'생선',     words:['흰살생선','대구살','대구','생선','명태','연어','가자미'] },
+    { key:'오트밀',   words:['오트밀','쌀오트밀'] },
+    { key:'무른밥',   words:['무른밥','잡곡무른밥','쌀차조무른밥','진밥'] },
+    { key:'팽이버섯', words:['팽이버섯','팽이'] },
     { key:'계란',     words:['계란','달걀','노른자'] },
     { key:'채소육수', words:['채소육수','야채육수','육수'] },
     { key:'두부',     words:['두부'] },
@@ -1573,10 +1620,74 @@
     return out;
   }
 
-  /* 오늘부터 두 달치 예정 식단과 지금 재료를 비교 */
+  /* 요리 이름(밥·죽 등)은 재료가 아니므로 메뉴에서 낱말을 뽑을 때 뒤에 붙은 것만 건너뛴다 */
+  var DISH_WORDS = ['무른밥','진밥','볶음밥','덮밥','리조또','이유식','스프','수프','볶음','무침','조림','찜','죽','밥','국','탕','푸딩','머핀','팬케이크'];
+
+  /* 메뉴에 적힌 재료 낱말 (적어 둔 재료 → 없으면 메뉴 이름에서) */
+  function mealIngredients(meal){
+    var out = [], seen = {}, i, w, nw, j, dw, skip;
+    if (meal.ingredients && meal.ingredients.length){
+      for (i = 0; i < meal.ingredients.length; i++){
+        w = String(meal.ingredients[i] || '').replace(/^\s+|\s+$/g, '');
+        if (!w) continue;
+        nw = norm(w);
+        if (!nw || seen[nw]) continue;
+        seen[nw] = 1;
+        out.push(w);
+      }
+      return out;
+    }
+    var parts = String(meal.menu || '').split(/[\s,·\/\+\(\)]+/);
+    for (i = 0; i < parts.length; i++){
+      w = String(parts[i] || '').replace(/^\s+|\s+$/g, '');
+      if (w.length < 2) continue;
+      nw = norm(w);
+      if (!nw || seen[nw]) continue;
+      skip = false;
+      for (j = 0; j < DISH_WORDS.length; j++){
+        dw = DISH_WORDS[j];
+        if (w === dw || (w.length > dw.length && w.indexOf(dw) === w.length - dw.length)){ skip = true; break; }
+      }
+      if (skip) continue;
+      seen[nw] = 1;
+      out.push(w);
+    }
+    return out;
+  }
+
+  /* 미등록 재료의 적어 둔 투입량 (없으면 1) */
+  function amountForWord(meal, word){
+    if (!meal.amounts) return 1;
+    var nw = norm(word), k, nk;
+    if (!nw) return 1;
+    for (k in meal.amounts){
+      if (!Object.prototype.hasOwnProperty.call(meal.amounts, k)) continue;
+      nk = norm(k);
+      if (!nk) continue;
+      if (nk === nw) return meal.amounts[k];
+      if (nw.length >= 2 && nk.length >= 2 && (nw.indexOf(nk) >= 0 || nk.indexOf(nw) >= 0)) return meal.amounts[k];
+    }
+    return 1;
+  }
+
+  /* 이 끼니에 필요한 재료 중 냉장고(items)에 없는 것 — 계산에는 보여 주되 차감은 하지 않는다 */
+  function unregisteredNeeds(meal, idx){
+    var index = idx || buildIndex();
+    var words = mealIngredients(meal), days = meal.days || 1, out = [], i, amt;
+    for (i = 0; i < words.length; i++){
+      if (matchIn(index, words[i]).length) continue;
+      amt = amountForWord(meal, words[i]);
+      out.push({ label: words[i], amount: amt, days: days, total: amt * days });
+    }
+    return out;
+  }
+
+  /* 오늘부터 두 달치 예정 식단과 지금 재료를 비교 — 1주 / 2주 / 그 이후로 나눠 계산 */
+  var WEEK1_END = 7;    /* 오늘 D+0 ~ D+7 : 이번 주 */
+  var WEEK2_END = 14;   /* D+8 ~ D+14 : 다음 주 (누적은 D+14까지) */
   function scanPlan(){
     var idx = buildIndex();
-    var map = {}, order = [], future = 0, n, i, h;
+    var map = {}, order = [], future = 0, n, i, h, rec, amt, key;
     var y0 = NOW.getFullYear(), m0 = NOW.getMonth(), d0 = NOW.getDate();
     for (n = 0; n < PLAN_DAYS; n++){
       var d = new Date(y0, m0, d0 + n);
@@ -1588,29 +1699,46 @@
         var hits = matchIn(idx, mealText(meals[i]));
         var serv = meals[i].days || 1;
         for (h = 0; h < hits.length; h++){
-          var key = hits[h].it.id;
-          if (!map[key]){
-            map[key] = { it: hits[h].it, label: hits[h].label, need: 0, dates: [] };
+          key = hits[h].it.id;
+          rec = map[key];
+          if (!rec){
+            rec = { it: hits[h].it, label: hits[h].label, need7: 0, need14: 0, need: 0, dates: [] };
+            map[key] = rec;
             order.push(key);
           }
-          map[key].need += amountFor(meals[i], hits[h]) * serv;
-          if (map[key].dates.length < 5) map[key].dates.push(ds);
+          amt = amountFor(meals[i], hits[h]) * serv;
+          rec.need += amt;
+          if (n <= WEEK1_END) rec.need7 += amt;
+          if (n <= WEEK2_END) rec.need14 += amt;
+          if (rec.dates.length < 5) rec.dates.push(ds);
         }
       }
     }
-    var all = [], short = [], o, rec;
+    var all = [], w1 = [], w2 = [], w3 = [], o, s1, s14, s60;
     for (o = 0; o < order.length; o++){
       rec = map[order[o]];
-      rec.more = rec.need - rec.it.qty;
-      if (rec.more < 0) rec.more = 0;
+      s1 = rec.need7 - rec.it.qty; if (s1 < 0) s1 = 0;
+      s14 = rec.need14 - rec.it.qty; if (s14 < 0) s14 = 0;
+      s60 = rec.need - rec.it.qty; if (s60 < 0) s60 = 0;
+      rec.short1 = s1;              /* 1주 내 부족 */
+      rec.short2 = s14 - s1;        /* 2주 차에 새로 모자라는 양 */
+      rec.short3 = s60 - s14;       /* 15일 이후에 더 모자라는 양 */
+      rec.more = s60;               /* 두 달 전체 부족 (합계) */
       all.push(rec);
-      if (rec.more > 0) short.push(rec);
+      if (rec.short1 > 0) w1.push(rec);
+      if (rec.short2 > 0) w2.push(rec);
+      if (rec.short3 > 0) w3.push(rec);
     }
-    short.sort(function(a, b){
-      if (b.more !== a.more) return b.more - a.more;
-      return a.it.idx - b.it.idx;
-    });
-    return { future: future, all: all, short: short };
+    function byShort(k){
+      return function(a, b){
+        if (b[k] !== a[k]) return b[k] - a[k];
+        return a.it.idx - b.it.idx;
+      };
+    }
+    w1.sort(byShort('short1'));
+    w2.sort(byShort('short2'));
+    w3.sort(byShort('short3'));
+    return { future: future, all: all, w1: w1, w2: w2, w3: w3, short: w1.concat(w2).concat(w3) };
   }
 
   /* ── 계산 ── */
@@ -1660,13 +1788,37 @@
   }
 
   /* ── 예정 식단 부족 표시 ── */
-  function needRowHTML(rec){
-    var u = esc(rec.it.unit);
-    return '<div class="needrow">' +
+  function needRowHTML(rec, kind){
+    var u = esc(rec.it.unit), sub, tag, cls = 'needrow';
+    if (kind === 'w2'){
+      cls += ' w2';
+      sub = '남음 ' + rec.it.qty + u + ' · 2주까지 ' + rec.need14 + u + ' 필요';
+      tag = rec.short2 + u + ' 더';
+    }else if (kind === 'w3'){
+      cls += ' w3';
+      sub = '남음 ' + rec.it.qty + u + ' · 두 달 필요 ' + rec.need + u;
+      tag = rec.short3 + u + ' 더';
+    }else{
+      sub = '남음 ' + rec.it.qty + u + ' · 7일 필요 ' + rec.need7 + u;
+      tag = rec.short1 + u + ' 부족';
+    }
+    return '<div class="' + cls + '">' +
       '<span class="nemoji" aria-hidden="true">' + esc(rec.it.emoji) + '</span>' +
-      '<span class="nbody"><b>' + esc(rec.label) + '</b><i>남음 ' + rec.it.qty + u + ' · 식단 필요 ' + rec.need + u + '</i></span>' +
-      '<span class="nmore">' + rec.more + u + ' 더</span>' +
+      '<span class="nbody"><b>' + esc(rec.label) + '</b><i>' + sub + '</i></span>' +
+      '<span class="nmore">' + tag + '</span>' +
     '</div>';
+  }
+
+  /* 부족한 재료를 알약 모양으로 (달력 위 요약용) */
+  function planChipsHTML(arr, amtKey, plus){
+    var n = arr.length, i, limit = n > 4 ? 4 : n, h = '<span class="planchips">';
+    for (i = 0; i < limit; i++){
+      h += '<span class="pchip"><span class="pe" aria-hidden="true">' + esc(arr[i].it.emoji) + '</span>' +
+        esc(arr[i].label) + '<i>' + (plus ? '+' : '') + arr[i][amtKey] + esc(arr[i].it.unit) + '</i></span>';
+    }
+    if (n > limit) h += '<span class="pchip more">외 ' + (n - limit) + '가지</span>';
+    h += '</span>';
+    return h;
   }
 
   function renderPlanBox(){
@@ -1678,39 +1830,73 @@
         '<span class="ptxt">식단을 등록하면 필요한 재료를 자동으로 비교해 드려요</span>';
       return;
     }
-    if (!plan.short.length){
+    var n1 = plan.w1.length, n2 = plan.w2.length, n3 = plan.w3.length;
+    if (!n1 && !n2 && !n3){
       box.className = 'plan slim ok';
       box.innerHTML = '<span class="pf" aria-hidden="true">🐳</span>' +
         '<span class="ptxt"><b>재료가 넉넉해요</b>예정 식단 ' + plan.future + '끼를 지금 재료로 만들 수 있어요</span>';
       return;
     }
     box.className = 'plan has';
-    var n = plan.short.length, i, limit = n > 6 ? 6 : n;
-    var h = '<div class="planhead">📅 예정 식단 기준 부족 <b>' + n + '</b></div><div class="planchips">';
-    for (i = 0; i < limit; i++){
-      h += '<span class="pchip"><span class="pe" aria-hidden="true">' + esc(plan.short[i].it.emoji) + '</span>' +
-        esc(plan.short[i].label) + '<i>' + plan.short[i].more + esc(plan.short[i].it.unit) + ' 더</i></span>';
-    }
-    if (n > limit) h += '<span class="pchip more">외 ' + (n - limit) + '가지</span>';
+    var h = '<div class="planhead">📅 예정 식단 기준 부족</div>';
+
+    h += '<div class="wline w1"><span class="wtag">🔴 1주 내 ' + (n1 ? '<b>' + n1 + '</b>가지' : '<b>없음</b>') + '</span>';
+    if (n1) h += planChipsHTML(plan.w1, 'short1', false) + '<span class="wsub">7일 안에 사야 해요</span>';
+    else h += '<span class="wsub">이번 주는 지금 재료로 괜찮아요</span>';
     h += '</div>';
+
+    h += '<div class="wline w2"><span class="wtag">🟠 2주 뒤 ' + (n2 ? '<b>' + n2 + '</b>가지' : '<b>없음</b>') + '</span>';
+    if (n2) h += planChipsHTML(plan.w2, 'short2', true) + '<span class="wsub">8~14일 사이에 더 필요해요</span>';
+    else h += '<span class="wsub">다음 주에 더 살 건 없어요</span>';
+    h += '</div>';
+
+    if (n3) h += '<div class="wline w3"><span class="wtag">🟡 그 이후 <b>' + n3 + '</b>가지</span>' +
+      '<span class="wsub">15일 뒤부터 더 필요해요 · 장보기에서 확인</span></div>';
+
     h += '<div class="planfoot"><button type="button" class="planlink" data-act="golow">🛒 장보기 목록에서 보기</button></div>';
     box.innerHTML = h;
   }
 
   function planBlockHTML(plan){
     if (!plan.future) return '';
-    if (!plan.short.length){
+    var n1 = plan.w1.length, n2 = plan.w2.length, n3 = plan.w3.length, i;
+    if (!n1 && !n2 && !n3){
       return '<div class="planblock"><div class="plan slim ok">' +
         '<span class="pf" aria-hidden="true">🐳</span>' +
         '<span class="ptxt"><b>예정 식단 재료는 충분해요</b>앞으로 ' + plan.future + '끼를 만들 수 있어요</span>' +
       '</div></div>';
     }
-    var h = '<div class="planblock"><div class="plan has"><div class="planhead">📅 예정 식단 기준 부족 <b>' + plan.short.length + '</b></div><div class="planrows">';
-    var i, limit = plan.short.length > 5 ? 5 : plan.short.length;
-    for (i = 0; i < limit; i++) h += needRowHTML(plan.short[i]);
+    var h = '<div class="planblock">';
+
+    h += '<div class="plan week w1"><div class="planhead"><span class="wtag">🔴 1주 내 부족 ' +
+      (n1 ? '<b>' + n1 + '</b>가지' : '<b>없음</b>') + '</span><span class="when">오늘~7일 뒤</span></div>';
+    if (n1){
+      h += '<div class="planrows">';
+      for (i = 0; i < n1; i++) h += needRowHTML(plan.w1[i], 'w1');
+      h += '</div>';
+    }else{
+      h += '<div class="planempty">이번 주는 지금 재료로 다 만들 수 있어요</div>';
+    }
     h += '</div>';
-    if (plan.short.length > limit) h += '<div class="planmore">외 ' + (plan.short.length - limit) + '가지 더 있어요</div>';
-    h += '</div></div>';
+
+    h += '<div class="plan week w2"><div class="planhead"><span class="wtag">🟠 2주 뒤 부족 ' +
+      (n2 ? '<b>' + n2 + '</b>가지' : '<b>없음</b>') + '</span><span class="when">8~14일</span></div>';
+    if (n2){
+      h += '<div class="planrows">';
+      for (i = 0; i < n2; i++) h += needRowHTML(plan.w2[i], 'w2');
+      h += '</div>';
+    }else{
+      h += '<div class="planempty">다음 주에 더 살 재료는 없어요</div>';
+    }
+    h += '</div>';
+
+    if (n3){
+      h += '<details class="plan week w3"><summary><span class="wtag">🟡 그 이후 <b>' + n3 + '</b>가지</span><span class="chev"></span></summary><div class="planrows">';
+      for (i = 0; i < n3; i++) h += needRowHTML(plan.w3[i], 'w3');
+      h += '</div></details>';
+    }
+
+    h += '</div>';
     return h;
   }
 
@@ -1807,8 +1993,11 @@
     el('cntFridge').textContent = ch.length;
     el('cntLow').textContent = low.length;
 
-    if (plan.short.length){
-      el('blebText').textContent = '예정 식단에 ' + plan.short.length + '가지가 부족해요 · 장보기를 확인!';
+    if (plan.w1.length || plan.w2.length){
+      var bt = '';
+      if (plan.w1.length) bt = '이번 주 ' + plan.w1.length + '가지';
+      if (plan.w2.length) bt += (bt ? ' · 다음 주 ' : '다음 주 ') + plan.w2.length + '가지 더 사야 해요';
+      el('blebText').textContent = bt;
     }else if (low.length){
       el('blebText').textContent = '오늘은 ' + low.length + '가지 장보면 돼요!';
     }else{
@@ -1822,7 +2011,7 @@
     else if (state.filter === 'fridge'){ html = sectionHTML('fridge', '🧊 냉장', ch); shown = ch.length; }
     else if (state.filter === 'low'){
       var block = planBlockHTML(plan);
-      html = block + sectionHTML('buy', '🛒 지금 사야 할 것', low);
+      html = block + sectionHTML('buy', '🛒 잔여 2개 이하', low);
       shown = low.length + (block ? 1 : 0);
     }else{
       html = sectionHTML('freezer', '❄️ 냉동 큐브', fz) + sectionHTML('fridge', '🧊 냉장', ch);
@@ -1831,7 +2020,7 @@
 
     listEl.innerHTML = html;
 
-    var cap = (state.filter === 'low' && low.length) ? '잔여량 2개 이하만 모았어요 · 장 볼 때 이 화면만 보세요' : '';
+    var cap = (state.filter === 'low' && low.length) ? '위에서부터 1주 · 2주 순서예요 · 장 볼 때 이 화면만 보세요' : '';
     el('caption').textContent = cap;
     el('caption').style.display = cap ? 'block' : 'none';
 
@@ -2032,10 +2221,11 @@
 
   function calcHTML(m, idx){
     var needs = mealNeeds(m, idx);
+    var extra = unregisteredNeeds(m, idx);
     var days = m.days || 1;
     var h = '<div class="calc">' +
       '<div class="calchead"><span>🥣 투입 재료 계산</span><span class="cserv">' + days + '일치 기준</span></div>';
-    if (!needs.length){
+    if (!needs.length && !extra.length){
       h += '<div class="calcempty">이 메뉴에서 재료를 찾지 못했어요<br>✎ 에서 재료를 적으면 계산해 드려요</div></div>';
       return h;
     }
@@ -2062,9 +2252,22 @@
         '<button type="button" class="camt" data-act="amt" data-id="' + esc(m.id) + '" data-k="' + esc(nd.entry.label) + '" aria-label="' + esc(nd.entry.label) + ' 1회량 바꾸기">투입 ' + nd.total + esc(it.unit) + '</button>' +
         '<span class="cflag ' + cls + '">' + flag + '</span></div>';
     }
+    /* 냉장고에 없는 재료도 빠짐없이 보여 준다 */
+    for (i = 0; i < extra.length; i++){
+      h += '<div class="calcrow miss"><span class="ce" aria-hidden="true">➕</span>' +
+        '<span class="cmain"><b>' + esc(extra[i].label) + '</b><i>냉장고에 없어요</i></span>' +
+        '<span class="camt static">투입 ' + extra[i].total + '</span>' +
+        '<span class="cflag miss">미등록</span></div>';
+    }
     h += '</div>';
-    h += '<button type="button" class="cookbtn" data-act="cook" data-id="' + esc(m.id) + '">🥣 재료 한 번에 차감하기</button>';
-    h += '<p class="calchint">' + (shortN ? '모자란 재료는 0까지만 빠져요 · ' : '') + '투입량을 누르면 1회량이 바뀌어요</p>';
+    if (needs.length){
+      h += '<button type="button" class="cookbtn" data-act="cook" data-id="' + esc(m.id) + '">🥣 재료 한 번에 차감하기</button>';
+    }
+    var hint = [];
+    if (shortN) hint.push('모자란 재료는 0까지만 빠져요');
+    if (extra.length) hint.push('미등록 재료 ' + extra.length + '가지는 차감하지 않아요');
+    if (needs.length) hint.push('투입량을 누르면 1회량이 바뀌어요');
+    h += '<p class="calchint">' + (hint.length ? hint.join(' · ') : '냉장고에 등록된 재료가 없어 차감할 건 없어요') + '</p>';
     if (lastDeduct && lastDeduct.key === cal.sel + '|' + m.id){
       h += '<button type="button" class="undobtn" data-act="undo" data-id="' + esc(m.id) + '">방금 차감 되돌리기</button>';
     }
@@ -2181,7 +2384,12 @@
     for (i = 0; i < meals.length; i++){ if (meals[i].id === id) m = meals[i]; }
     if (!m) return;
     var needs = mealNeeds(m);
-    if (!needs.length){ toast('차감할 재료를 찾지 못했어요'); return; }
+    if (!needs.length){
+      var gone = unregisteredNeeds(m);
+      toast(gone.length ? '냉장고에 없는 재료예요 · 재료를 먼저 추가해 주세요' : '차감할 재료를 찾지 못했어요');
+      return;
+    }
+    var missN = unregisteredNeeds(m).length;
 
     var changes = [], j, it, before, after;
     for (j = 0; j < needs.length; j++){
@@ -2203,7 +2411,7 @@
 
     var names = [], k;
     for (k = 0; k < changes.length && k < 3; k++) names.push(changes[k].name.replace(/\s*큐브$/, ''));
-    toast(names.join(', ') + (changes.length > 3 ? ' 외 ' + (changes.length - 3) + '가지' : '') + ' 차감했어요');
+    toast(names.join(', ') + (changes.length > 3 ? ' 외 ' + (changes.length - 3) + '가지' : '') + ' 차감했어요' + (missN ? ' · 미등록 ' + missN + '가지는 그대로' : ''));
   }
 
   function undoDeduct(){
