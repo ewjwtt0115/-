@@ -2575,9 +2575,10 @@
     }
     h += '</div><div class="calcrows">';
 
-    var i, nd, it, flag, cls, shortN = 0, top1 = 0, topN = 0, g, u, take;
+    var i, nd, it, flag, cls, shortN = 0, top1 = 0, topN = 0, g, u, take, frac = false;
     for (i = 0; i < needs.length; i++){
       nd = needs[i]; it = nd.entry.it; g = nd.g; u = it.unit;
+      if (Math.abs(nd.total - Math.round(nd.total)) > 0.001) frac = true;
       if (!nd.base){ top1 += nd.amount * g; topN += nd.total * g; }
       take = Math.ceil(nd.total - 0.001);
       if (take <= it.qty){ flag = '충분'; cls = 'ok'; }
@@ -2615,6 +2616,7 @@
     if (shortN) hint.push('모자란 재료는 0까지만 빠져요');
     if (extra.length) hint.push('미등록 재료 ' + extra.length + '가지는 차감하지 않아요');
     if (needs.length) hint.push('투입량을 누르면 1회량이 바뀌어요');
+    if (frac) hint.push('반 알이 나오면 차감할 때 알 단위로 올려요');
     hint.push('알당 g는 🥣 재료에서 바꿀 수 있어요');
     h += '<p class="calchint">' + hint.join(' · ') + '</p>';
     if (lastDeduct && lastDeduct.key === cal.sel + '|' + m.id){
