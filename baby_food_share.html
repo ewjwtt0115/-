@@ -383,6 +383,15 @@
   .plan.week.w3 > summary .chev:before{ content:'펼치기 ▾'; }
   .plan.week.w3[open] > summary .chev:before{ content:'접기 ▴'; }
   @media (prefers-color-scheme: dark){ .plan.week.w3{ border-color:var(--line2); } }
+  /* 숫자 알약은 진한 색으로 (작은 글씨 가독성) */
+  .wtag b{ color:var(--coral-d); }
+  .plan.week.w1 .planhead b{ color:var(--coral-d); }
+  .wline.w2 .wtag b, .plan.week.w2 .planhead b{ background:var(--amber-soft); color:#8A5A1C; }
+  .wline.w3 .wtag b, .plan.week.w3 .wtag b{ background:var(--butter-soft); color:#96652B; }
+  @media (prefers-color-scheme: dark){
+    .wline.w2 .wtag b, .plan.week.w2 .planhead b{ color:var(--amber); }
+    .wline.w3 .wtag b, .plan.week.w3 .wtag b{ color:var(--butter); }
+  }
 
   /* ── calendar ── */
   .photo{
@@ -1998,7 +2007,14 @@
     el('cntAll').textContent = items.length;
     el('cntFreezer').textContent = fz.length;
     el('cntFridge').textContent = ch.length;
-    el('cntLow').textContent = low.length;
+    /* 🛒 장보기 숫자 = 잔여 2개 이하 + 이번 주(1주 내) 부족 재료 (겹치지 않게) */
+    var buyN = low.length, buySeen = {}, bi, bid;
+    for (bi = 0; bi < low.length; bi++) buySeen[low[bi].id] = 1;
+    for (bi = 0; bi < plan.w1.length; bi++){
+      bid = plan.w1[bi].it.id;
+      if (!buySeen[bid]){ buySeen[bid] = 1; buyN++; }
+    }
+    el('cntLow').textContent = buyN;
 
     if (plan.w1.length || plan.w2.length){
       var bt = '';
