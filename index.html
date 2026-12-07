@@ -1184,6 +1184,12 @@
       margin: 10px auto;
       display: block;
     }
+    /* 여러 장 순서대로 볼 때는 팝업이 넘치지 않게 그림을 조금 줄인다 */
+    .reward-card.reward-seq .poke-sprite {
+      width: 145px;
+      height: 145px;
+      margin: 8px auto;
+    }
     .form-field {
       display: flex;
       flex-direction: column;
@@ -4067,28 +4073,88 @@
         return arr;
       }
 
-      function showPokemonReward(kidName, pokeNum) {
-        if (window._pendingFanfare) {
+      // 여러 장을 받았을 때 한 장씩 순서대로 보여 주는 보상 팝업
+      // showPokemonReward(kidName, pokeNum, list) — list 를 주면 그 목록을 1장씩 넘겨 본다
+      function showPokemonReward(kidName, pokeNum, list) {
+        var seq = [];
+        if (list && list.length) {
+          for (var si = 0; si < list.length; si++) {
+            if (list[si]) seq.push(parseInt(list[si], 10) || 25);
+          }
+        }
+        if (seq.length === 0) seq.push(pokeNum);
+        if (seq.length === 1 && window._pendingFanfare) {
           var pf = window._pendingFanfare;
           window._pendingFanfare = null;
           triggerStickerFanfare(pf.kidName || kidName, pokeNum, pf.total);
           return;
         }
-        const bd = document.getElementById('rewardBackdrop');
-        const card = document.getElementById('rewardCard');
-        card.innerHTML = `
-          <img style="display:none;" />
-          <div style="font-size:18px;font-weight:900;">🎉 새 포켓몬 스티커 획득!</div>
-          <div style="font-size:13px;color:var(--ink-soft);margin-top:4px;">${kidName}의 도감에 등록되었어요</div>
-          ${window._lastStickerDup === pokeNum ? '<div style="font-size:12.5px;font-weight:700;color:#9333ea;margin-top:2px;">이미 도감에 있는 친구가 또 찾아왔어요! 스티커판에 쌓였어요 ⭐</div>' : ''}
-          ${pokeHtml(pokeNum)}
-          <div style="font-size:18px;font-weight:900;">No.${String(pokeNum).padStart(3, '0')} ${pokeName(pokeNum)}</div>
-          <button class="primary-btn tap" id="rewardCloseBtn" style="margin-top:14px;width:100%;">좋아! 확인</button>
-        `;
-        window._modalOpenedAt = Date.now();
-        bd.classList.add('active');
-        onTap(document.getElementById('rewardCloseBtn'), () => bd.classList.remove('active'));
+        window._rewardQueue = { kidName: kidName, list: seq, idx: 0 };
+        renderRewardStep();
       }
+
+      function renderRewardStep() {
+        var q = window._rewardQueue;
+        if (!q || !q.list || q.idx >= q.list.length) return;
+        var bd = document.getElementById('rewardBackdrop');
+        var card = document.getElementById('rewardCard');
+        var total = q.list.length;
+        var step = q.idx + 1;
+        var pokeNum = q.list[q.idx];
+        var isLast = (q.idx >= total - 1);
+        var dupFlags = window._lastPickedDup;
+        var isDup = false;
+        if (dupFlags && dupFlags.length === total) isDup = !!dupFlags[q.idx];
+        else isDup = (window._lastStickerDup === pokeNum);
+        var orderBadge = '';
+        if (total > 1) {
+          orderBadge = '<div style="display:inline-block;margin-bottom:4px;padding:4px 18px;border-radius:999px;background:#fde047;border:2px solid var(--ink);font-size:16px;font-weight:900;line-height:1.25;">' + step + ' / ' + total + '</div>';
+        }
+        var btnLabel = isLast ? '좋아! 확인' : ('다음 스티커 보기 (' + (step + 1) + '/' + total + ')');
+        card.className = 'modal-card reward-card' + (total > 1 ? ' reward-seq' : '');
+        card.innerHTML =
+          '<img style="display:none;" />' +
+          orderBadge +
+          '<div style="font-size:18px;font-weight:900;">🎉 새 포켓몬 스티커 획득!</div>' +
+          '<div style="font-size:13px;color:var(--ink-soft);margin-top:4px;">' + q.kidName + '의 도감에 등록되었어요</div>' +
+          (isDup ? '<div style="font-size:12.5px;font-weight:700;color:#9333ea;margin-top:2px;">이미 도감에 있는 친구가 또 찾아왔어요! 스티커판에 쌓였어요 ⭐</div>' : '') +
+          pokeHtml(pokeNum) +
+          '<div style="font-size:18px;font-weight:900;">No.' + String(pokeNum).padStart(3, '0') + ' ' + pokeName(pokeNum) + '</div>' +
+          '<button class="primary-btn tap" id="rewardCloseBtn" style="margin-top:14px;width:100%;">' + btnLabel + '</button>';
+        window._modalOpenedAt = Date.now();
+        if (bd) bd.classList.add('active');
+        onTap(document.getElementById('rewardCloseBtn'), rewardStepNext);
+      }
+
+      // 확인 버튼·배경을 누르면 다음 스티커로, 마지막 장이면 완전히 닫는다
+      function rewardStepNext() {
+        var q = window._rewardQueue;
+        if (!q || !q.list) return;
+        if (q.idx < q.list.length - 1) {
+          q.idx++;
+          renderRewardStep();
+          return;
+        }
+        var lastNum = q.list[q.list.length - 1];
+        var kidName = q.kidName;
+        window._rewardQueue = null;
+        var bd = document.getElementById('rewardBackdrop');
+        if (bd) bd.classList.remove('active');
+        if (window._pendingFanfare) {
+          var pf = window._pendingFanfare;
+          window._pendingFanfare = null;
+          triggerStickerFanfare(pf.kidName || kidName, lastNum, pf.total);
+        }
+      }
+
+      (function bindRewardBackdrop() {
+        var rb = document.getElementById('rewardBackdrop');
+        if (!rb) return;
+        rb.addEventListener('click', function (e) {
+          if (Date.now() - (window._modalOpenedAt || 0) < 450) return;
+          if (e.target === rb) rewardStepNext();
+        });
+      })();
 
       function getKidStickers(kidId) {
         return parseInt(lsGet(`fam_kid_stickers_${kidId}`, '3'), 10) || 0;
@@ -4197,6 +4263,9 @@
         let board = (cur > 0 && cur % 10 === 0) ? [] : getKidBoard(kidId, idx);
         let lastPicked = getKidPartner(kidId, idx);
         let dupPicked = 0;
+        // 이번에 뽑힌 포켓몬을 순서대로 모아 둔다 (1장씩 순차 팝업용)
+        var pickedList = [];
+        var pickedDup = [];
         // 아직 못 모은 포켓몬 목록 (40% 쪽에서 '새 얼굴'을 뽑을 때 사용)
         var unownedPool = [];
         for (var pn = 1; pn <= 1025; pn++) {
@@ -4216,12 +4285,17 @@
             // 도감을 거의 다 모았을 때: 1~1025번 전체에서
             pick = Math.floor(Math.random() * 1025) + 1;
           }
-          if (!dex.includes(pick)) dex.push(pick);
+          var isNewPick = (dex.indexOf(pick) === -1);
+          if (isNewPick) dex.push(pick);
           else dupPicked = pick;
           if (board.length >= 10) board = [];
           board.push(pick);
           lastPicked = pick;
+          pickedList.push(pick);
+          pickedDup.push(!isNewPick);
         }
+        window._lastPickedList = pickedList;
+        window._lastPickedDup = pickedDup;
         window._lastStickerDup = dupPicked;
         lsSet(`fam_kid_pokedex_${kidId}`, dex);
         lsSet(`fam_kid_board_${kidId}`, board);
@@ -7489,7 +7563,12 @@
         const picked = addStickerToKid(kidId, amount, false);
         addStudyEarned(kidId, amount);
         const kidName = studyKidName(kidId);
-        speakPraise(kidName + ' 공부 ' + reasonText + ' 스티커 ' + amount + '장! ' + pokeName(picked) + ' 획득!');
+        const pickedList = window._lastPickedList || [];
+        if (pickedList.length > 1) {
+          speakPraise(kidName + ' 공부 ' + reasonText + ' 스티커 ' + amount + '장! 하나씩 만나 보자!');
+        } else {
+          speakPraise(kidName + ' 공부 ' + reasonText + ' 스티커 ' + amount + '장! ' + pokeName(picked) + ' 획득!');
+        }
         return picked;
       }
 
@@ -7503,16 +7582,18 @@
 
         let didReward = false;
         let picked = 0;
+        let pickedList = [];
         if (checking && getStudyRewardMode(kidId) === 'each') {
           const rewarded = getStudyRewardedItems(kidId);
           if (rewarded.indexOf(itemId) === -1) {
             markStudyRewarded(kidId, itemId);
             picked = giveStudyReward(kidId, getStudyAmount(kidId), '체크');
+            pickedList = (window._lastPickedList || []).slice();
             didReward = true;
           }
         }
         renderStudy();
-        if (didReward) showPokemonReward(studyKidName(kidId), picked);
+        if (didReward) showPokemonReward(studyKidName(kidId), picked, pickedList);
       }
 
       function addStudyItem() {
@@ -7555,8 +7636,9 @@
         }
         lsSet('fam_study_sticker_date_' + kidId, getLogicalDateKey());
         const picked = giveStudyReward(kidId, getStudyAmount(kidId), '다 끝내서');
+        const pickedList = (window._lastPickedList || []).slice();
         renderStudy();
-        showPokemonReward(studyKidName(kidId), picked);
+        showPokemonReward(studyKidName(kidId), picked, pickedList);
       }
 
       function renderStudy() {
