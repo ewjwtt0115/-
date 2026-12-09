@@ -667,6 +667,18 @@
   .baserec .bline.soft{ color:var(--ink2); }
   .baserec .bline.soft b{ color:var(--ink); }
   .baserec .btip{ margin-top:5px; font-size:10px; font-weight:700; color:var(--ink2); letter-spacing:-.2px; line-height:1.4; }
+  .baserec .bline.alt{ color:var(--sky-d); }
+  .baserec .bline.alt b{ color:var(--sky-d); }
+  .baserec .bline .altag{
+    display:inline-block; margin-right:4px; vertical-align:1px; font-style:normal;
+    font-size:9px; font-weight:800; letter-spacing:-.2px;
+    background:var(--sky-d); color:var(--sky-soft); border-radius:999px; padding:1px 5px;
+  }
+  .baserec .bsum{
+    margin-top:7px; padding-top:6px; border-top:1px dashed var(--line2);
+    font-size:12px; font-weight:800; color:var(--ink); letter-spacing:-.2px; line-height:1.45;
+  }
+  .baserec .bsum b{ font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:13.5px; color:var(--sky-d); }
 
   .cookbtn{
     width:100%; height:44px; margin-top:10px; border:0; border-radius:14px; cursor:pointer;
@@ -1605,6 +1617,11 @@
   var OAT_RICE_G = 17;        /* 쌀오트밀 1끼 불린 쌀 17g */
   var OAT_FLAKE_G = 7;        /* 쌀오트밀 1끼 오트밀 7g */
   var OAT_WATER_1 = 95;       /* 쌀오트밀 1끼 물 95ml (오트밀이 물을 많이 먹어 약 1:4) */
+  var BASE_RAW_1 = 20;        /* 생쌀(밥솥) 1끼 20g — 불린 쌀 25g과 같은 양의 밥 */
+  var BASE_RAW_WATER_LO = 85; /* 생쌀(밥솥) 1끼 물 85ml */
+  var BASE_RAW_WATER_HI = 90; /* 생쌀(밥솥) 1끼 물 90ml — 현미·잡곡은 넉넉히 */
+  var OAT_RAW_RICE_G = 14;    /* 쌀오트밀 1끼 생쌀 14g (불린 쌀 17g 대신) */
+  var OAT_RAW_WATER_1 = 105;  /* 쌀오트밀 생쌀 기준 1끼 물 105ml */
 
   /* 재료 이름만 보고 정하는 한 알 무게 (직접 정한 값이 있으면 그걸 쓴다) */
   function defaultCubeG(name){
@@ -2540,32 +2557,41 @@
   }
 
   /* 베이스 조리 — 1끼 100g에 맞춘 N일치 비율 */
-  function baseRecipeHTML(needs, days, kind){
+  function baseRecipeHTML(needs, days, kind, top1){
     if (!kind) return '';
     var n = days, i, entry = null, g, h;
     for (i = 0; i < needs.length; i++){ if (needs[i].base) entry = needs[i]; }
+    /* 위쪽 요약과 똑같은 숫자로: 1끼 토핑 g + 베이스 100g = 합계 g */
+    var t1 = (top1 === undefined || top1 === null || isNaN(top1)) ? 0 : Number(top1);
+    var baseLab = (kind === 'oat') ? '100g(조리 후)' : '100g';
+    var sumLine = '<div class="bsum">1끼 토핑 <b>' + fmtG(t1) + 'g</b> + 베이스 <b>' + baseLab + '</b> = <b>' + fmtG(t1 + BASE_RICE_G) + 'g</b></div>';
     if (kind === 'oat'){
       h = '<div class="baserec">' +
         '<div class="bh"><span>🥣 베이스 · 쌀오트밀</span><span class="bd">' + n + '일치</span></div>' +
-        '<div class="bline">불린 쌀 <b>' + fmtG(OAT_RICE_G * n) + 'g</b> + 오트밀 <b>' + fmtG(OAT_FLAKE_G * n) + 'g</b> + 물 <b>' + fmtG(OAT_WATER_1 * n) + 'ml</b></div>';
+        '<div class="bline">불린 쌀 <b>' + fmtG(OAT_RICE_G * n) + 'g</b> + 오트밀 <b>' + fmtG(OAT_FLAKE_G * n) + 'g</b> + 물 <b>' + fmtG(OAT_WATER_1 * n) + 'ml</b></div>' +
+        '<div class="bline alt"><em class="altag">밥솥</em>생쌀 <b>' + fmtG(OAT_RAW_RICE_G * n) + 'g</b> + 오트밀 <b>' + fmtG(OAT_FLAKE_G * n) + 'g</b> + 물 <b>' + fmtG(OAT_RAW_WATER_1 * n) + 'ml</b></div>';
       if (entry){
         g = cubeGOf(entry.entry.it);
         h += '<div class="bline soft">오트밀은 ' + g + 'g 큐브 ' + fmtG(halfUp(OAT_FLAKE_G * n / g)) + '알 (약 ' + fmtG(OAT_FLAKE_G * n) + 'g)</div>';
       }
-      h += '<div class="btip">1끼 쌀 17g · 오트밀 7g · 물 95ml(약 1:4) = 100g · 토핑까지 160~170g</div></div>';
+      h += sumLine +
+        '<div class="btip">1끼 불린 쌀 17g · 오트밀 7g · 물 95ml(약 1:4) = 100g · 베이비무브 스팀은 물 5~10% 덜</div>' +
+        '<div class="btip">생쌀로 할 땐 물을 105ml로 넉넉히</div></div>';
       return h;
     }
     h = '<div class="baserec">' +
       '<div class="bh"><span>🍚 베이스 · 무른밥</span><span class="bd">' + n + '일치</span></div>' +
       '<div class="bline">불린 쌀·잡곡 <b>' + fmtG(BASE_GRAIN_1 * n) + 'g</b> + 물 <b>' + fmtG(BASE_WATER_1 * n) + 'ml</b> (1:3)</div>' +
-      '<div class="btip">쌀·잡곡 25g : 물 75ml = 1:3 · 베이비무브 스팀은 물을 5~10% 덜 넣어 보세요</div>';
+      '<div class="bline alt"><em class="altag">밥솥</em>생쌀 <b>' + fmtG(BASE_RAW_1 * n) + 'g</b> + 물 <b>' + fmtG(BASE_RAW_WATER_LO * n) + '~' + fmtG(BASE_RAW_WATER_HI * n) + 'ml</b></div>';
     if (entry){
       g = cubeGOf(entry.entry.it);
       h += '<div class="bline soft">' + esc(entry.entry.label) + ' ' + g + 'g 큐브 <b>' + fmtG(halfUp(BASE_RICE_G * n / g)) + '알</b> (약 ' + fmtG(BASE_RICE_G * n) + 'g)</div>';
     }else{
       h += '<div class="bline soft">40g 죽 큐브 <b>' + fmtG(halfUp(2.5 * n)) + '알</b> (약 ' + fmtG(BASE_RICE_G * n) + 'g)</div>';
     }
-    h += '<div class="btip">1끼 베이스 100g · 토핑까지 160~170g</div></div>';
+    h += sumLine +
+      '<div class="btip">쌀·잡곡 25g : 물 75ml = 1:3 · 베이비무브 스팀은 물을 5~10% 덜 넣어 보세요</div>' +
+      '<div class="btip">현미·잡곡 생쌀은 만능찜·이유식 모드로 물을 넉넉히</div></div>';
     return h;
   }
 
@@ -2626,7 +2652,7 @@
         (kind ? '<i>+ 베이스 ' + fmtG(BASE_RICE_G * days) + 'g = ' + fmtG(topN + BASE_RICE_G * days) + 'g</i>' : '') + '</div>' +
     '</div>';
 
-    h += baseRecipeHTML(needs, days, kind);
+    h += baseRecipeHTML(needs, days, kind, top1);
 
     if (needs.length){
       h += '<button type="button" class="cookbtn" data-act="cook" data-id="' + esc(m.id) + '">🥣 재료 한 번에 차감하기</button>';
