@@ -1683,6 +1683,13 @@
       flex: 0 0 auto;
       max-width: 100%;
     }
+    /* 좁은 2단 구간(태블릿 세로·작은 창)에서 배지가 카드 밖으로 넘지 않게 */
+    @media (min-width: 768px) and (max-width: 900px) {
+      body.tab-stickers #stickersTabGrid .count-pill {
+        font-size: 13px !important;
+        padding: 4px 9px !important;
+      }
+    }
     body.tab-stickers #stickersTabGrid .sticker-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
