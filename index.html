@@ -1669,9 +1669,19 @@
       font-size: 25px !important;
       line-height: 1.2 !important;
     }
+    body.tab-stickers #stickersTabGrid .card-head {
+      flex-wrap: wrap;
+      -webkit-flex-wrap: wrap;
+    }
+    body.tab-stickers #stickersTabGrid .card-head > .count-pill {
+      margin-left: 0 !important;
+    }
     body.tab-stickers #stickersTabGrid .count-pill {
       font-size: 17px !important;
       padding: 7px 14px !important;
+      white-space: nowrap !important;
+      flex: 0 0 auto;
+      max-width: 100%;
     }
     body.tab-stickers #stickersTabGrid .sticker-grid {
       display: grid;
@@ -5452,7 +5462,7 @@
                   ${pokeHtml(pNum, 'poke-avatar')}
                   <span>${k.name} 포켓몬 스티커판</span>
                 </div>
-                <span class="count-pill">도감 ${dex.length}/1025 · Lv.${lv.level}</span>
+                <span class="count-pill">누적 ${st}장 · 도감 ${dex.length}/1025 · Lv.${lv.level}</span>
               </div>
               <div class="sticker-grid">${slots}</div>
               ${window.__lockedGrandRoom
