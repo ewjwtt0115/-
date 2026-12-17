@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
-<head><script src="auth_gate.js?v=1"></script>
+<head><script src="auth_gate.js?v=2"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>우리 집 레시피 북</title>
@@ -1162,7 +1162,7 @@
       </div>
     </div>
     <div class="field">
-      <label><input id="fKid" type="checkbox" style="width:auto;margin-right:6px;">👶 아이들도 같이 먹는 메뉴</label>
+      <label><input id="fKid" type="checkbox" style="width:auto;margin-right:6px;"><span id="fKidLabel">👶 아이들도 같이 먹는 메뉴</span></label>
     </div>
     <div class="field">
       <label>한줄 메모</label>
@@ -1821,8 +1821,8 @@ function setView(v) {
       document.getElementById('modeIntroS').innerHTML = '2인분 양념공식으로 만든 어린이 전용 메뉴예요. 검색하거나 식단에 담아 보세요.';
       mi.style.display = '';
     } else if (v === 'baby') {
-      document.getElementById('modeIntroT').innerHTML = '🍼 아기간식 (10개월)';
-      document.getElementById('modeIntroS').innerHTML = '꿀·소금·설탕 없이 만드는 아기 간식 20종이에요. 달걀은 노른자만 써요.';
+      document.getElementById('modeIntroT').innerHTML = '🍼 ' + babySnackName() + ' (10개월)';
+      document.getElementById('modeIntroS').innerHTML = '꿀·소금·설탕 없이 만드는 ' + (famKid2() ? famKid2() + ' 간식' : '아기 간식') + ' 20종이에요. 달걀은 노른자만 써요.';
       mi.style.display = '';
     } else {
       mi.style.display = 'none';
@@ -1846,8 +1846,8 @@ function renderChips() {
     { key: '밑반찬', label: '🥬 밑반찬' },
     { key: '간식·베이킹', label: '🍰 간식·베이킹' },
     { key: '어린이 반찬', label: '🧒 어린이' },
-    { key: '아기간식', label: '🍼 아기간식' },
-    { key: '아이 같이', label: '👶 아이들도 같이' },
+    { key: '아기간식', label: '🍼 ' + babySnackName() },
+    { key: '아이 같이', label: '👶 ' + kidsTogetherLabel() },
     { key: '즐겨찾기', label: '⭐ 즐겨찾기' }
   ];
   var html = '';
@@ -2068,7 +2068,7 @@ function renderList() {
             (r.kid ? '<span class="tag tag-kid">👶 아이 같이</span>' : '') +
             (r.youtubeUrl ? '<span class="tag tag-yt">📺 영상</span>' : '') +
           '</div>' +
-          '<p class="card-memo">' + r.memo + '</p>' +
+          '<p class="card-memo">' + famDisp(r.memo) + '</p>' +
         '</div>' +
       '</div>';
     }
@@ -2198,7 +2198,7 @@ function renderDetail() {
       '<div class="detail-head">' +
         '<div style="flex:1;min-width:180px;margin-right:10px;">' +
           '<h2 class="detail-title">' + (r.icon || '🍳') + ' ' + r.title + '</h2>' +
-          '<p class="detail-sub">조리 ' + r.time + ' · ' + (r.sub || r.memo) + '</p>' +
+          '<p class="detail-sub">조리 ' + r.time + ' · ' + famDisp(r.sub || r.memo) + '</p>' +
         '</div>' +
         '<div class="servings-box">' +
           '<button class="srv-btn" onclick="changeServings(\'' + r.id + '\',-1)">-</button>' +
@@ -2289,7 +2289,7 @@ function openEditModal(id) {
   document.getElementById('fTime').value = r.time;
   document.getElementById('fBase').value = String(r.baseServings || 2);
   document.getElementById('fKid').checked = !!r.kid;
-  document.getElementById('fMemo').value = r.memo || '';
+  document.getElementById('fMemo').value = famDisp(r.memo || '');
   var ingLines = [];
   for (var i = 0; i < r.ings.length; i++) {
     ingLines.push(r.ings[i].name + ' / ' + r.ings[i].qty + r.ings[i].unit);
@@ -3164,6 +3164,56 @@ function clearDayMeal(ev, ds, meal) {
   renderMonth();
   openDayModal(ds);
 }
+
+/* ── 잠긴 DB의 가족 이름을 화면에 반영 (이름이 없으면 비식별 문구 그대로) ── */
+function famNames() {
+  var n = window.__FAMILY_NAMES__ || null;
+  return (n && (n.kid1 || n.kid2)) ? n : null;
+}
+function famKid1() {
+  var n = famNames();
+  return (n && n.kid1) ? n.kid1 : '';
+}
+function famKid2() {
+  var n = famNames();
+  return (n && n.kid2) ? n.kid2 : '';
+}
+function babySnackName() {
+  var k2 = famKid2();
+  return k2 ? k2 + '간식' : '아기간식';
+}
+function kidsTogetherLabel() {
+  var n = famNames();
+  if (n && n.kid1 && n.kid2) return n.kid1 + '·' + n.kid2 + '도 같이';
+  return '아이들도 같이';
+}
+function famDisp(s) {
+  if (s == null) return s;
+  var k2 = famKid2();
+  if (!k2) return s;
+  return String(s).replace(/아기간식/g, k2 + '간식');
+}
+function applyFamilyNames() {
+  if (!famKid2()) return;
+  var vb = document.getElementById('vtabBaby');
+  if (vb) vb.innerHTML = '🍼 ' + babySnackName();
+  var fl = document.getElementById('fKidLabel');
+  if (fl) fl.innerHTML = '👶 ' + kidsTogetherLabel() + ' 먹는 메뉴';
+  var fm = document.getElementById('fMemo');
+  if (fm) fm.setAttribute('placeholder', '예: ' + (famKid1() || '아이') + '도 잘 먹는 간장 베이스');
+  renderChips();
+  if (currentView === 'baby') {
+    var t = document.getElementById('modeIntroT');
+    var s = document.getElementById('modeIntroS');
+    if (t) t.innerHTML = '🍼 ' + babySnackName() + ' (10개월)';
+    if (s) s.innerHTML = '꿀·소금·설탕 없이 만드는 ' + famKid2() + ' 간식 20종이에요. 달걀은 노른자만 써요.';
+  }
+  var lc = document.getElementById('listCol');
+  var loading = lc && lc.innerHTML.indexOf('loading-note') !== -1;
+  if (recipes.length && !loading) renderList();
+}
+if (window.__onFamilyNames__) window.__onFamilyNames__(applyFamilyNames);
+if (window.__FAMILY_NAMES_READY__ && window.__FAMILY_NAMES__) applyFamilyNames();
 
 /* 시작 */
 document.getElementById('frExp').value = dayAfter(7);

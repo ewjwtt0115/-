@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
-<head><script src="auth_gate.js?v=1"></script>
+<head><script src="auth_gate.js?v=2"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F4F1EA">
@@ -1515,6 +1515,20 @@ function bindEvents() {
     if (e.keyCode === 27) { closeSheets(); hideToast(); }
   });
 }
+
+/* ── 잠긴 DB의 가족 이름을 로그인 후 반영 (이름이 없으면 비식별 문구 그대로) ── */
+function applyFamilyNames() {
+  var n = window.__FAMILY_NAMES__ || null;
+  if (!n || !n.kid2) return;
+  var k2 = n.kid2;
+  var inp = document.getElementById('itName');
+  if (inp) inp.setAttribute('placeholder', '예: ' + k2 + ' 기저귀 (4단계·팬티)');
+  for (var i = 0; i < SEED_ITEMS.length; i++) {
+    if (SEED_ITEMS[i].name === '아기 기저귀 (4단계·팬티)') SEED_ITEMS[i].name = k2 + ' 기저귀 (4단계·팬티)';
+  }
+}
+if (window.__onFamilyNames__) window.__onFamilyNames__(applyFamilyNames);
+if (window.__FAMILY_NAMES_READY__ && window.__FAMILY_NAMES__) applyFamilyNames();
 
 /* ── 시작 ── */
 function boot() {

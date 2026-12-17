@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
-<head><script src="auth_gate.js?v=1"></script>
+<head><script src="auth_gate.js?v=2"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="format-detection" content="telephone=no">
@@ -891,8 +891,8 @@
   <header class="top">
     <div class="brandrow">
       <div class="brandtext">
-        <h1>우리 둘째 이유식</h1>
-        <p class="sub">9개월 후기 이유식 · <span id="dateLabel"></span></p>
+        <h1 id="bfTitle">우리 둘째 이유식</h1>
+        <p class="sub"><span id="bfAgePrefix">9개월 후기 이유식</span> · <span id="dateLabel"></span></p>
       </div>
       <div class="mascot" aria-hidden="true">
         <svg viewBox="0 0 110 92">
@@ -960,7 +960,7 @@
       <p id="emptyMsg">재료가 없어요</p>
     </div>
 
-    <div class="foot">숫자를 고치면 바로 저장되고, 가족 모두에게 함께 보여요 · 9개월 🐳</div>
+    <div class="foot" id="bfFootStock">숫자를 고치면 바로 저장되고, 가족 모두에게 함께 보여요 · 9개월 🐳</div>
   </section>
 
   <!-- ══ 달력 탭 ══ -->
@@ -995,7 +995,7 @@
 
     <div class="daycard" id="dayCard"></div>
 
-    <div class="foot">고친 식단은 가족 모두에게 함께 보여요 · 9개월 🐳</div>
+    <div class="foot" id="bfFootPlan">고친 식단은 가족 모두에게 함께 보여요 · 9개월 🐳</div>
   </section>
 </div>
 
@@ -3334,6 +3334,33 @@
 
   /* 처음 열면 늘 📅 달력부터 */
   bootWithSync('cal');
+})();
+</script>
+<script>
+/* 로그인 후 잠긴 DB의 가족 이름을 화면에 반영한다. 이름이 없으면 비식별 문구 그대로 둔다. */
+(function () {
+  function apply(n) {
+    if (!n || !n.kid2) return;
+    var k2 = n.kid2;
+    var t = k2 + '의 이유식';
+    document.title = t;
+    var meta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if (meta) meta.setAttribute('content', t);
+    var h1 = document.getElementById('bfTitle');
+    if (h1) h1.textContent = t;
+    var pre = document.getElementById('bfAgePrefix');
+    if (pre) pre.textContent = k2 + ' 9개월 후기 이유식';
+    var f1 = document.getElementById('bfFootStock');
+    if (f1) f1.textContent = '숫자를 고치면 바로 저장되고, 가족 모두에게 함께 보여요 · ' + k2 + ' 9개월 🐳';
+    var f2 = document.getElementById('bfFootPlan');
+    if (f2) f2.textContent = '고친 식단은 가족 모두에게 함께 보여요 · ' + k2 + ' 9개월 🐳';
+  }
+  function start() {
+    if (window.__onFamilyNames__) window.__onFamilyNames__(apply);
+    if (window.__FAMILY_NAMES_READY__ && window.__FAMILY_NAMES__) apply(window.__FAMILY_NAMES__);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();
 </script>
 </body>

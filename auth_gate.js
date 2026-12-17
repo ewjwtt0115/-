@@ -12,8 +12,13 @@
   var K_ID = 'fb_id_token';
   var K_RT = 'fb_refresh_token';
   var K_EXP = 'fb_token_exp';
+  var K_NAMES = 'profile_names_v1';
+  var PROFILE_NAMES_URL = 'https://' + DB_HOST + '/dabin_fam_9a7k2p/profileNames.json';
 
   var token = '';
+  var profileNames = null;
+  var profileNamesReady = false;
+  var nameListeners = [];
   var gateEl = null;
   var errEl = null;
   var btnEl = null;
@@ -98,6 +103,83 @@
     var t = token || '';
     if (!t) return url;
     return u + (u.indexOf('?') === -1 ? '?' : '&') + 'auth=' + encodeURIComponent(t);
+  }
+
+  /* ── 가족 이름 불러오기 ──
+     공개된 HTML에는 이름을 적지 않고, 로그인한 뒤 잠긴 DB의 profileNames에서 읽어 온다.
+     읽어 온 이름은 localStorage에 캐시하고, 페이지에는 __FAMILY_NAMES__ / __onFamilyNames__ 로 알려 준다. */
+  function readCachedNames() {
+    var raw = readKey(K_NAMES);
+    if (!raw) return null;
+    try {
+      var o = JSON.parse(raw);
+      if (o && (o.kid1 || o.kid2)) {
+        return { kid1: String(o.kid1 || ''), kid2: String(o.kid2 || '') };
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function notifyNameListeners() {
+    var i, fn;
+    var list = nameListeners;
+    nameListeners = [];
+    for (i = 0; i < list.length; i++) {
+      try { list[i](profileNames); } catch (e) {}
+    }
+    try {
+      if (typeof document.createEvent === 'function') {
+        var ev = document.createEvent('Event');
+        ev.initEvent('famnamesready', true, true);
+        document.dispatchEvent(ev);
+      }
+    } catch (e) {}
+  }
+
+  function applyProfileNames(o) {
+    if (!o || (!o.kid1 && !o.kid2)) return false;
+    profileNames = { kid1: String(o.kid1 || ''), kid2: String(o.kid2 || '') };
+    profileNamesReady = true;
+    try {
+      window.__FAMILY_NAMES__ = { kid1: profileNames.kid1, kid2: profileNames.kid2 };
+      window.__FAMILY_NAMES_READY__ = true;
+    } catch (e) {}
+    writeKey(K_NAMES, JSON.stringify(profileNames));
+    notifyNameListeners();
+    return true;
+  }
+
+  function onFamilyNames(fn) {
+    if (typeof fn !== 'function') return;
+    if (profileNamesReady) {
+      try { fn(profileNames); } catch (e) {}
+    } else {
+      nameListeners.push(fn);
+    }
+  }
+  try { window.__onFamilyNames__ = onFamilyNames; } catch (e) {}
+
+  function fetchProfileNames(sync) {
+    if (!tokenFresh()) return false;
+    try {
+      var x = new XMLHttpRequest();
+      x.open('GET', PROFILE_NAMES_URL, !sync);
+      if (!sync) {
+        x.onreadystatechange = function () {
+          if (x.readyState !== 4) return;
+          if (x.status >= 200 && x.status < 300) {
+            try { applyProfileNames(JSON.parse(x.responseText || 'null')); } catch (e) {}
+          }
+        };
+        x.send(null);
+        return true;
+      }
+      x.send(null);
+      if (x.status >= 200 && x.status < 300) {
+        try { return applyProfileNames(JSON.parse(x.responseText || 'null')); } catch (e) { return false; }
+      }
+    } catch (e) {}
+    return false;
   }
 
   /* 페이지가 쓰는 모든 요청(fetch, XMLHttpRequest)에 토큰을 자동으로 붙인다. */
@@ -228,6 +310,7 @@
         } catch (e) { ok = false; }
         if (ok) {
           setMsg('열렸어요! 잠시만요…', '#2f9e44');
+          fetchProfileNames(true);
           unlock();
           try { window.location.reload(); } catch (e) {}
           return;
@@ -278,6 +361,19 @@
   }
 
   /* ── 시작 ── */
+  try {
+    window.__FAMILY_NAMES__ = null;
+    window.__FAMILY_NAMES_READY__ = false;
+  } catch (e) {}
+  var _cachedNames = readCachedNames();
+  if (_cachedNames) {
+    profileNames = _cachedNames;
+    profileNamesReady = true;
+    try {
+      window.__FAMILY_NAMES__ = { kid1: _cachedNames.kid1, kid2: _cachedNames.kid2 };
+      window.__FAMILY_NAMES_READY__ = true;
+    } catch (e) {}
+  }
   token = readKey(K_ID);
   if (!tokenFresh()) {
     var rt = readKey(K_RT);
@@ -294,6 +390,10 @@
     } else {
       startGate();
     }
+  }
+
+  if (tokenFresh()) {
+    fetchProfileNames(false);
   }
 
   /* 한 시간이 지나면 조용히 토큰을 갱신해 둔다 */

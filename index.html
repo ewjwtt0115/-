@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
-<head><script src="auth_gate.js?v=1"></script>
+<head><script src="auth_gate.js?v=2"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>가족 대시보드</title>
@@ -4250,26 +4250,11 @@
       ];
       const DEFAULT_PARENTS = ['지훈', '민서'];
       const DEFAULT_NEIGHBORHOOD = '서울 송파';
-      const DEFAULT_TODOS = [
-        { id: 'td1', title: '분리수거하기', who: '공통' },
-        { id: 'td2', title: '식물 물 주기', who: '지훈' },
-        { id: 'td3', title: '장보기 (우유·사과)', who: '민서' },
-        { id: 'td4', title: '스스로 양치하기', who: '하늘' }
-      ];
-      const DEFAULT_TRAVEL = [
-        { id: 'tr1', title: '비상약 파우치', cat: '필수' },
-        { id: 'tr2', title: '여벌 옷 챙기기', cat: '의류' },
-        { id: 'tr3', title: '휴대폰·패드 충전기', cat: '전자' }
-      ];
-      const DEFAULT_CAL = [
-        { id: 'ev1', date: getRealDateKey(new Date()), title: '가족 저녁 산책', who: '공통' },
-        { id: 'ev2', date: addDaysKey(getRealDateKey(new Date()), 1), title: '하늘 미술학원', who: '하늘' }
-      ];
-      const DEFAULT_DDAYS = [
-        { id: 'dd1', title: '하늘 생일 🎂', date: '2019-12-13', repeatYearly: true },
-        { id: 'dd2', title: '바다 생일 🎂', date: '2023-01-20', repeatYearly: true },
-        { id: 'dd3', title: '우리 가족 기념일 💐', date: '2018-05-12', repeatYearly: true }
-      ];
+      // 사용자가 추가하지 않은 가짜 기본 계획은 화면에 띄우지 않는다 (DB가 없으면 비어 있음)
+      const DEFAULT_TODOS = [];
+      const DEFAULT_TRAVEL = [];
+      const DEFAULT_CAL = [];
+      const DEFAULT_DDAYS = [];
 
       const MISSIONS = [
         { id: 'wash', label: '세수·양치', emoji: '💧' },
@@ -4290,11 +4275,29 @@
       const LEVEL_TITLES = ['새싹 탐험가', '병아리 대원', '다람쥐 요원', '토끼 기사', '유니콘 대장', '레인보우 히어로'];
 
       // === 상태 읽기 ===
+      function getDefaultKids() {
+        var n = window.__FAMILY_NAMES__ || null;
+        return [
+          { id: 'kid1', name: (n && n.kid1) ? n.kid1 : DEFAULT_KIDS[0].name, birth: DEFAULT_KIDS[0].birth, color: DEFAULT_KIDS[0].color, emoji: DEFAULT_KIDS[0].emoji },
+          { id: 'kid2', name: (n && n.kid2) ? n.kid2 : DEFAULT_KIDS[1].name, birth: DEFAULT_KIDS[1].birth, color: DEFAULT_KIDS[1].color, emoji: DEFAULT_KIDS[1].emoji }
+        ];
+      }
+
+      function kidsPairLabel() {
+        var n = window.__FAMILY_NAMES__ || null;
+        if (n && n.kid1 && n.kid2) return n.kid1 + '·' + n.kid2;
+        var k = getConfig().kids || [];
+        if (k.length >= 2 && k[0] && k[1] && k[0].name && k[1].name && !(k[0].name === DEFAULT_KIDS[0].name && k[1].name === DEFAULT_KIDS[1].name)) {
+          return k[0].name + '·' + k[1].name;
+        }
+        return '아이들';
+      }
+
       function getConfig() {
         return {
           neighborhood: lsGet('fam_cfg_neighborhood', DEFAULT_NEIGHBORHOOD),
           parents: lsGetJson('fam_cfg_parents', DEFAULT_PARENTS),
-          kids: lsGetJson('fam_cfg_kids', DEFAULT_KIDS)
+          kids: lsGetJson('fam_cfg_kids', null) || getDefaultKids()
         };
       }
 
@@ -5869,7 +5872,7 @@
               </div>
               <div class="sticker-grid">${slots}</div>
               ${window.__lockedGrandRoom
-                ? `<div style="margin-top:10px;font-size:13px;color:var(--ink-soft);font-weight:500;">👀 아이들이 모은 스티커판을 구경하고 있어요</div>`
+                ? `<div style="margin-top:10px;font-size:13px;color:var(--ink-soft);font-weight:500;">👀 ${kidsPairLabel()}가 모은 스티커판을 구경하고 있어요</div>`
                 : `<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
                 <button class="primary-btn tap" data-give-daily="${k.id}" ${gotToday ? 'disabled style="opacity:0.5"' : ''}>
                   ${gotToday ? '✅ 오늘 스티커 완료' : '⭐ 오늘의 포켓몬 스티커 뽑기'}
@@ -9111,10 +9114,22 @@
         });
       }
 
+      /* ── 잠긴 DB의 가족 이름을 로그인 후 화면 제목에 반영 ── */
+      function applyFamilyNames(n) {
+        if (!n || !n.kid1) return;
+        var t = n.kid1 + ' 가족 대시보드';
+        document.title = t;
+        var meta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+        if (meta) meta.setAttribute('content', t);
+        renderAll();
+      }
+
       switchTab(currentTab);
       tickClock();
       setInterval(tickClock, 1000);
       startRealtimeSync();
+      if (window.__onFamilyNames__) window.__onFamilyNames__(applyFamilyNames);
+      if (window.__FAMILY_NAMES_READY__ && window.__FAMILY_NAMES__) applyFamilyNames(window.__FAMILY_NAMES__);
 
     })();
   </script>
