@@ -1,0 +1,2839 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>장병 정신전력 대시보드</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --camo-dark: #1d261a;
+      --camo-olive: #34442b;
+      --camo-khaki: #536141;
+      --camo-sand: #7c7a58;
+      --card-bg: #ffffff;
+      --card-border: rgba(31, 51, 34, 0.36);
+      --ink: #111912;
+      --ink-soft: #334235;
+      --accent-green: #1e5631;
+      --accent-gold: #c88a1e;
+      --accent-navy: #1b3650;
+      --accent-red: #b9382c;
+      --shadow: 0 12px 28px rgba(10, 16, 10, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      /* 세련된 다크 올리브 미세 디지털 카모플라주 패턴 (톤 다운) */
+      background-color: #172018;
+      background-image:
+        linear-gradient(180deg, rgba(16, 23, 17, 0.72) 0%, rgba(14, 20, 15, 0.82) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%231c271d'/%3E%3Crect x='0' y='0' width='16' height='8' fill='%23233124'/%3E%3Crect x='24' y='8' width='16' height='8' fill='%232a3a2b'/%3E%3Crect x='48' y='0' width='24' height='8' fill='%23151d16'/%3E%3Crect x='80' y='8' width='16' height='16' fill='%232f3f2d'/%3E%3Crect x='104' y='0' width='16' height='8' fill='%23233124'/%3E%3Crect x='8' y='24' width='24' height='8' fill='%23151d16'/%3E%3Crect x='40' y='24' width='16' height='16' fill='%232a3a2b'/%3E%3Crect x='64' y='32' width='16' height='8' fill='%23233124'/%3E%3Crect x='96' y='24' width='24' height='8' fill='%23151d16'/%3E%3Crect x='0' y='48' width='16' height='16' fill='%232a3a2b'/%3E%3Crect x='24' y='56' width='24' height='8' fill='%232f3f2d'/%3E%3Crect x='56' y='48' width='16' height='16' fill='%23151d16'/%3E%3Crect x='80' y='56' width='24' height='8' fill='%23233124'/%3E%3Crect x='16' y='72' width='16' height='16' fill='%23151d16'/%3E%3Crect x='40' y='80' width='24' height='8' fill='%23233124'/%3E%3Crect x='72' y='72' width='16' height='16' fill='%232a3a2b'/%3E%3Crect x='96' y='80' width='24' height='8' fill='%232f3f2d'/%3E%3Crect x='0' y='96' width='24' height='8' fill='%23233124'/%3E%3Crect x='32' y='104' width='16' height='16' fill='%232f3f2d'/%3E%3Crect x='56' y='96' width='24' height='8' fill='%232a3a2b'/%3E%3Crect x='88' y='104' width='16' height='16' fill='%23151d16'/%3E%3C/svg%3E");
+      background-size: 120px 120px;
+      padding: 14px 16px 24px;
+    }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 상단 헤더 */
+    .top-bar {
+      background: rgba(20, 28, 19, 0.88);
+      border: 1.5px solid rgba(200, 160, 70, 0.45);
+      border-radius: 16px;
+      padding: 12px 18px;
+      color: #f4f6ef;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .unit-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #c88a1e, #8d5c0b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .anon-tag {
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #e4e9dc;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: #c5cfb9;
+      margin-top: 2px;
+    }
+
+    .status-area {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .xp-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 6px 12px;
+      min-width: 170px;
+    }
+
+    .xp-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: #f3cf7a;
+      margin-bottom: 4px;
+    }
+
+    .xp-bar {
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .xp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #e0a82e, #66bb6a);
+      width: 68%;
+      transition: width 0.3s ease;
+    }
+
+    .clock-box {
+      text-align: right;
+    }
+
+    .clock-time {
+      font-size: 20px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .clock-date {
+      font-size: 11px;
+      color: #c5cfb9;
+    }
+
+    /* 탭 네비게이션 */
+    .tab-nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .tab-btn {
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      background: rgba(24, 33, 22, 0.78);
+      color: #e4eadc;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 9px 15px;
+      border-radius: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+    }
+
+    .tab-btn:hover {
+      background: rgba(45, 62, 40, 0.92);
+    }
+
+    .tab-btn.active {
+      background: #f5f6f0;
+      color: #1c2819;
+      border-color: #c88a1e;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.28);
+    }
+
+    /* 공통 카드 */
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 12px;
+    }
+
+    .grid-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 16px;
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #e1e8da;
+      color: #2c4327;
+    }
+
+    .badge-gold {
+      background: #fbe8c2;
+      color: #825305;
+    }
+
+    .badge-navy {
+      background: #dce8f2;
+      color: #193b57;
+    }
+
+    /* 미션 리스트 */
+    .mission-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mission-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ffffff;
+      border: 1.5px solid #d5ddd0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mission-item:hover {
+      border-color: var(--accent-green);
+    }
+
+    .mission-item.done {
+      background: #e3f2e6;
+      border-color: #4b945c;
+    }
+
+    .mission-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mission-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid #7e8c76;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .mission-item.done .mission-check {
+      background: #2c7a43;
+      border-color: #2c7a43;
+    }
+
+    .mission-text {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .mission-sub {
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      margin-top: 1px;
+    }
+
+    .mission-xp {
+      font-size: 12px;
+      font-weight: 900;
+      color: #9e6709;
+      background: #fdf0d5;
+      padding: 3px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    /* 오늘의 한 줄 가치 & 효과 KPI */
+    .quote-box {
+      background: linear-gradient(135deg, #1f3322, #2d432a);
+      color: #f4f7ef;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .quote-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #f0c96e;
+      margin-bottom: 4px;
+    }
+
+    .quote-text {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .kpi-box {
+      background: #ffffff;
+      border: 1px solid #d5ddd0;
+      border-radius: 10px;
+      padding: 9px 8px;
+      text-align: center;
+    }
+
+    .kpi-val {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--accent-green);
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-lbl {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin-top: 3px;
+    }
+
+    /* 소대 랭킹 */
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .rank-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid #d5ddd0;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .rank-name {
+      font-size: 13px;
+      font-weight: 700;
+      width: 66px;
+    }
+
+    .rank-track {
+      flex: 1;
+      height: 10px;
+      background: #e5ebe0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .rank-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #3c6e47, #68a357);
+      border-radius: 999px;
+    }
+
+    .rank-pct {
+      font-size: 12px;
+      font-weight: 900;
+      width: 38px;
+      text-align: right;
+    }
+
+    /* 안보 뉴스 & 인지전 팩트체크 */
+    .news-card {
+      background: #ffffff;
+      border: 1.5px solid #d5ddd0;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .news-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      width: fit-content;
+    }
+
+    .tag-fact { background: #e1eef9; color: #164870; }
+    .tag-psyops { background: #fbe4e1; color: #9c2419; }
+
+    .news-title {
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1.35;
+    }
+
+    .news-body {
+      font-size: 13px;
+      color: var(--ink-soft);
+      line-height: 1.5;
+    }
+
+    .fact-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn-sm {
+      border: 1.5px solid #c6d0be;
+      background: #f6f8f4;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .btn-sm.correct {
+      background: #dcf3e2;
+      border-color: #35874b;
+      color: #1c592c;
+    }
+
+    .btn-sm.wrong {
+      background: #fde4e1;
+      border-color: #c24135;
+      color: #8c2319;
+    }
+
+    .fact-result {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #eef3ea;
+      display: none;
+    }
+
+    .fact-result.show {
+      display: block;
+    }
+
+    /* 퀴즈 배틀 */
+    .quiz-stage {
+      background: #ffffff;
+      border: 1.5px solid #d5ddd0;
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .quiz-q {
+      font-size: 16px;
+      font-weight: 900;
+      margin: 8px 0 14px;
+      line-height: 1.45;
+    }
+
+    .quiz-opts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .quiz-opt {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1.5px solid #cfd8c9;
+      background: #f8faf6;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--accent-green);
+      background: #edf5ea;
+    }
+
+    .quiz-feedback {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: #dcf3e2; color: #195629; }
+    .quiz-feedback.no { background: #fde4e1; color: #8c2319; }
+
+    /* 영웅·장비 도감 */
+    .dex-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .dex-card {
+      background: #ffffff;
+      border: 1.5px solid #cfd8c9;
+      border-radius: 13px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .dex-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-gold);
+    }
+
+    .dex-card.locked {
+      background: #e6eae2;
+      opacity: 0.72;
+    }
+
+    .dex-emoji {
+      font-size: 32px;
+      margin-bottom: 6px;
+    }
+
+    .dex-name {
+      font-size: 13.5px;
+      font-weight: 900;
+    }
+
+    .dex-sub {
+      font-size: 11px;
+      color: var(--ink-soft);
+      margin-top: 2px;
+    }
+
+    /* 소대 톡 */
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 250px;
+      overflow-y: auto;
+      padding: 4px 2px;
+      margin-bottom: 10px;
+    }
+
+    .chat-msg {
+      background: #ffffff;
+      border: 1px solid #d5ddd0;
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+
+    .chat-who {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: var(--accent-green);
+      margin-bottom: 2px;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chat-input {
+      flex: 1;
+      border: 1.5px solid #c6d0be;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    .btn-primary {
+      background: var(--accent-green);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    @media (max-width: 767px) {
+      .grid-2, .grid-equal, .grid-3, .quiz-opts {
+        grid-template-columns: 1fr;
+      }
+      .dex-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .brand-title {
+        font-size: 17px;
+      }
+    }
+
+    /* Call of Duty 스타일 AR 전술 HUD */
+    .ar-stage {
+      position: relative;
+      width: 100%;
+      height: 430px;
+      border-radius: 16px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(28, 62, 38, 0.45), rgba(8, 14, 10, 0.92)),
+        repeating-linear-gradient(0deg, rgba(80, 220, 120, 0.04) 0px, rgba(80, 220, 120, 0.04) 1px, transparent 1px, transparent 28px),
+        repeating-linear-gradient(90deg, rgba(80, 220, 120, 0.04) 0px, rgba(80, 220, 120, 0.04) 1px, transparent 1px, transparent 28px);
+      border: 2px solid #598a49;
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.75);
+      user-select: none;
+      touch-action: manipulation;
+      cursor: crosshair;
+    }
+
+    .ar-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+      filter: contrast(1.08) saturate(0.85);
+    }
+
+    .ar-scanlines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 3px, rgba(0, 255, 110, 0.04) 4px);
+    }
+
+    .ar-hud-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .ar-radar {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: rgba(8, 22, 14, 0.78);
+      border: 2px solid rgba(116, 240, 152, 0.7);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 14px rgba(80, 220, 120, 0.28);
+    }
+
+    .ar-radar-sweep {
+      position: absolute;
+      inset: 0;
+      background: conic-gradient(from 0deg, rgba(90, 255, 140, 0.42) 0deg, rgba(90, 255, 140, 0) 75deg);
+      animation: radarSpin 2.4s linear infinite;
+    }
+
+    @keyframes radarSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .ar-radar-dot {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ff4d4d;
+      box-shadow: 0 0 6px #ff4d4d;
+    }
+
+    .ar-score-hud {
+      background: rgba(10, 18, 12, 0.8);
+      border: 1.5px solid rgba(240, 195, 80, 0.65);
+      border-radius: 10px;
+      padding: 7px 12px;
+      color: #e9f5e6;
+      text-align: right;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .ar-score-big {
+      font-size: 19px;
+      font-weight: 900;
+      color: #f6c954;
+      line-height: 1.15;
+    }
+
+    .ar-crosshair {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 56px;
+      height: 56px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0.75;
+    }
+
+    .ar-crosshair::before,
+    .ar-crosshair::after {
+      content: '';
+      position: absolute;
+      background: rgba(116, 255, 160, 0.85);
+    }
+
+    .ar-crosshair::before {
+      left: 50%;
+      top: 0;
+      width: 2px;
+      height: 100%;
+      transform: translateX(-50%);
+    }
+
+    .ar-crosshair::after {
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      transform: translateY(-50%);
+    }
+
+    .ar-target {
+      position: absolute;
+      z-index: 5;
+      transform: translate(-50%, -50%);
+      background: rgba(16, 24, 18, 0.84);
+      border: 2px solid #ff5252;
+      border-radius: 12px;
+      padding: 7px 11px;
+      color: #fff;
+      text-align: center;
+      cursor: crosshair;
+      box-shadow: 0 0 18px rgba(255, 68, 68, 0.45);
+      transition: transform 0.1s ease;
+    }
+
+    .ar-target.supply {
+      border-color: #f6c954;
+      box-shadow: 0 0 18px rgba(246, 201, 84, 0.45);
+    }
+
+    .ar-target:active {
+      transform: translate(-50%, -50%) scale(0.88);
+    }
+
+    .ar-target-icon {
+      font-size: 26px;
+      line-height: 1.1;
+    }
+
+    .ar-target-label {
+      font-size: 11px;
+      font-weight: 900;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .ar-hitmarker {
+      position: absolute;
+      z-index: 6;
+      pointer-events: none;
+      color: #ffea61;
+      font-size: 15px;
+      font-weight: 900;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+      transform: translate(-50%, -50%);
+      animation: hitPop 0.55s ease-out forwards;
+    }
+
+    @keyframes hitPop {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.9); }
+      100% { opacity: 0; transform: translate(-50%, -95%) scale(1.15); }
+    }
+
+    .ar-hud-bottom {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      z-index: 6;
+      flex-wrap: wrap;
+    }
+
+    .ar-weapon-box {
+      background: rgba(10, 18, 12, 0.84);
+      border: 1px solid rgba(116, 240, 152, 0.45);
+      border-radius: 10px;
+      padding: 6px 12px;
+      color: #a7f3be;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .ar-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ar-compass {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(10, 18, 12, 0.78);
+      border: 1px solid rgba(116, 240, 152, 0.45);
+      border-radius: 999px;
+      padding: 4px 14px;
+      color: #a7f3be;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .ar-killfeed {
+      position: absolute;
+      top: 66px;
+      right: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: flex-end;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .ar-kill-item {
+      background: rgba(12, 18, 14, 0.82);
+      border-right: 3px solid #f6c954;
+      color: #f4f7ef;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .ar-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .ar-btn-cam {
+      background: #c88a1e;
+      color: #fff;
+    }
+
+    .ar-btn-sim {
+      background: #2c7a43;
+      color: #fff;
+    }
+
+    /* 딜레마 시나리오 & 라이브 투표 & 도그태그 */
+    .dilemma-meters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .meter-box {
+      background: #ffffff;
+      border: 1px solid #d5ddd0;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .meter-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+    .meter-track {
+      height: 8px;
+      background: #e5ebe0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .meter-fill-sec { height: 100%; background: #2c7a43; transition: width 0.3s; }
+    .meter-fill-mor { height: 100%; background: #c88a1e; transition: width 0.3s; }
+
+    .dilemma-story {
+      background: #1b271a;
+      color: #f2f6ec;
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+    .dilemma-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .dilemma-btn {
+      text-align: left;
+      background: #ffffff;
+      border: 1.5px solid #cfd8c9;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dilemma-btn:hover { border-color: var(--accent-green); background: #edf5ea; }
+
+    .vote-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .vote-opt-btn {
+      width: 100%;
+      text-align: left;
+      background: #ffffff;
+      border: 1.5px solid #cfd8c9;
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .vote-opt-btn:hover { border-color: var(--accent-navy); }
+    .vote-opt-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+    .vote-track {
+      height: 11px;
+      background: #e5ebe0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .vote-fill-a { height: 100%; background: linear-gradient(90deg, #1f3a52, #3b6f9c); transition: width 0.4s; }
+    .vote-fill-b { height: 100%; background: linear-gradient(90deg, #b9382c, #e06b5e); transition: width 0.4s; }
+
+    /* 디지털 도그태그(인식표) */
+    .dogtag-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 10px;
+    }
+    .dt-chip {
+      border: 1.5px solid #c6d0be;
+      background: #ffffff;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dt-chip.selected {
+      background: #2c5e3b;
+      color: #fff;
+      border-color: #2c5e3b;
+    }
+    .dogtag-plate {
+      background: linear-gradient(135deg, #cfd6d2, #9aa49e 45%, #d9dfdb);
+      border: 2px solid #6b756f;
+      border-radius: 18px;
+      padding: 12px 16px;
+      color: #1c2420;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 6px 14px rgba(0,0,0,0.22);
+      position: relative;
+    }
+    .dogtag-hole {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #2a3726;
+      border: 2px solid #758079;
+      position: absolute;
+      top: 12px;
+      right: 14px;
+    }
+    .dogtag-title {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #36413b;
+    }
+    .dogtag-values {
+      font-size: 14px;
+      font-weight: 900;
+      margin-top: 4px;
+      letter-spacing: -0.02em;
+    }
+
+    /* 마인크래프트 스타일 블록 탐험 게임 */
+    .mc-wrap {
+      position: relative;
+      background: #141c14;
+      border: 2px solid #598a49;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .mc-canvas {
+      display: block;
+      width: 100%;
+      height: 360px;
+      background: #233024;
+    }
+    .mc-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: rgba(15, 22, 15, 0.92);
+      color: #e8f3e4;
+      font-size: 12.5px;
+      font-weight: 700;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mc-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: rgba(20, 28, 19, 0.95);
+      border-top: 1px solid rgba(255,255,255,0.1);
+      gap: 10px;
+    }
+    .dpad {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .dpad-btn {
+      width: 42px;
+      height: 38px;
+      border-radius: 8px;
+      border: 1.5px solid #6b8760;
+      background: #2a3a26;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .dpad-btn:active { background: #46693d; }
+    .mc-action-btn {
+      padding: 9px 15px;
+      border-radius: 9px;
+      border: none;
+      background: #c88a1e;
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* 실사 전쟁 참상 vs 평화 비교 뷰어 */
+    .real-compare-wrap {
+      position: relative;
+      width: 100%;
+      height: 410px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #598a49;
+      background: #141c14;
+      user-select: none;
+    }
+    .real-img-base, .real-img-top {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+    .real-img-top {
+      clip-path: inset(0 45% 0 0);
+    }
+    .real-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 55%;
+      width: 3px;
+      background: #f6c954;
+      box-shadow: 0 0 12px rgba(0,0,0,0.8);
+      z-index: 3;
+      pointer-events: none;
+    }
+    .real-label-left, .real-label-right {
+      position: absolute;
+      top: 14px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .real-label-left {
+      left: 14px;
+      background: rgba(185, 56, 44, 0.9);
+      color: #fff;
+    }
+    .real-label-right {
+      right: 14px;
+      background: rgba(44, 94, 59, 0.92);
+      color: #fff;
+    }
+    .real-pin {
+      position: absolute;
+      z-index: 5;
+      transform: translate(-50%, -50%);
+      background: rgba(20, 26, 20, 0.88);
+      border: 2px solid #f6c954;
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+    }
+    .real-pin.done {
+      border-color: #4caf50;
+      background: rgba(25, 65, 35, 0.92);
+    }
+    .real-slider-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 10px;
+      background: #ffffff;
+      border: 1px solid #d5ddd0;
+      border-radius: 11px;
+      padding: 9px 14px;
+    }
+    .real-slider-bar input[type=range] {
+      flex: 1;
+      accent-color: #2c5e3b;
+      cursor: pointer;
+    }
+
+    /* 특별 교육자료 3종 */
+    .letter-box {
+      background: #fdfaf0;
+      border: 1.5px solid #d6c7a1;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12.8px;
+      line-height: 1.55;
+      color: #2f2818;
+      margin-bottom: 10px;
+    }
+    .timer-pill {
+      font-size: 13px;
+      font-weight: 900;
+      color: #b9382c;
+      background: #fde4e1;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .econ-item {
+      background: #ffffff;
+      border: 1px solid #d5ddd0;
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 7px;
+    }
+    .econ-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--accent-navy);
+      margin-bottom: 2px;
+    }
+    .econ-desc {
+      font-size: 12px;
+      color: var(--ink-soft);
+      line-height: 1.4;
+    }
+
+    /* 설정 모달 */
+    .profile-modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 24, 18, 0.62);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .profile-modal-bg.open {
+      display: flex;
+    }
+    .profile-modal-card {
+      background: #f8faf5;
+      border: 2px solid #2c5e3b;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      color: var(--ink);
+    }
+    .profile-field {
+      margin-bottom: 10px;
+    }
+    .profile-field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #3e4e41;
+      margin-bottom: 4px;
+    }
+    .profile-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1.5px solid #cbd6c6;
+      border-radius: 9px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #ffffff;
+      color: var(--ink);
+    }
+    .profile-grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* 전체 가시화 강화 */
+    .tab-nav {
+      flex-wrap: wrap;
+      gap: 6px !important;
+    }
+    .tab-btn {
+      padding: 8px 11px !important;
+      font-size: 12.5px !important;
+      font-weight: 700 !important;
+    }
+    .tab-btn.active {
+      background: #1e5631 !important;
+      color: #ffffff !important;
+      border-color: #f0c96e !important;
+      box-shadow: 0 4px 12px rgba(240, 201, 110, 0.35) !important;
+    }
+    .card-title {
+      font-size: 16.5px !important;
+      font-weight: 900 !important;
+      color: #111912 !important;
+    }
+    .badge {
+      font-size: 11.5px !important;
+      font-weight: 800 !important;
+    }
+    .unit-eval-row {
+      background: #f6f9f5;
+      border: 1.5px solid #cbd9c8;
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 7px;
+    }
+    .unit-eval-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+    .presence-pill-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .pres-pill {
+      flex: 1;
+      text-align: center;
+      padding: 7px 8px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 900;
+    }
+    .pres-on { background: #dcf3e2; color: #14532d; border: 1.5px solid #86efac; }
+    .pres-off { background: #fee2e2; color: #991b1b; border: 1.5px solid #fca5a5; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 상단 바 -->
+    <header class="top-bar">
+      <div class="brand-area">
+        <div class="unit-badge">🎖️</div>
+        <div>
+          <div class="brand-title">
+            장병 정신전력 대시보드
+            <span class="anon-tag" id="headerAnonTag" style="display:none;"></span>
+          </div>
+          <div class="brand-sub">오늘도 내가 지키는 자유와 일상 · 참여형 안보·국가관 플랫폼</div>
+        </div>
+      </div>
+
+      <div class="status-area">
+        <div class="xp-box">
+          <div class="xp-top">
+            <span id="rankText">계급 Lv.3 · 상병</span>
+            <span id="xpText">680 / 1000 XP</span>
+          </div>
+          <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+        </div>
+        <div class="clock-box">
+          <div class="clock-time" id="clockTime">13:45</div>
+          <div class="clock-date" id="clockDate">2026.12.04 (금)</div>
+        </div>
+        <button class="btn-sm" id="btnOpenProfileSettings" onclick="openProfileModal()" style="background:rgba(255,255,255,0.16); color:#f4f7ef; border:1px solid rgba(255,255,255,0.32); font-weight:700; padding:7px 11px;">⚙️ 설정</button>
+      </div>
+    </header>
+
+    <!-- 상단 탭 -->
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="home">🏠 대시보드</button>
+      <button class="tab-btn" data-tab="sim">🎮 딜레마 · 라이브 투표</button>
+      <button class="tab-btn" data-tab="ar">🎯 AR 전술 작전</button>
+      <button class="tab-btn" data-tab="block">🌍 실사 현장 체감</button>
+      <button class="tab-btn" data-tab="special">💌 특별 교육자료</button>
+      <button class="tab-btn" data-tab="news">📰 안보 뉴스 · 현장 뷰</button>
+      <button class="tab-btn" data-tab="quiz">⚔️ 퀴즈 배틀</button>
+      <button class="tab-btn" data-tab="dex">📖 도감</button>
+      <button class="tab-btn" data-tab="talk">💬 소대 톡</button>
+      <button class="tab-btn" data-tab="commander">📊 지휘관 리포트</button>
+    </nav>
+
+    <!-- 1. 메인 대시보드 -->
+    <section id="tab-home" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">🎯 오늘의 정신전력 미션</div>
+            <span class="badge badge-gold" id="missionCountBadge">1 / 3 완료</span>
+          </div>
+          <div class="mission-list" id="missionList">
+            <div class="mission-item done" data-xp="100">
+              <div class="mission-left">
+                <div class="mission-check">✓</div>
+                <div>
+                  <div class="mission-text">교육 전 사전 인식 체크 (익명 3문항)</div>
+                  <div class="mission-sub">국가관·안보관 사전 이해도 측정</div>
+                </div>
+              </div>
+              <span class="mission-xp">+100 XP</span>
+            </div>
+            <div class="mission-item" data-xp="150">
+              <div class="mission-left">
+                <div class="mission-check"></div>
+                <div>
+                  <div class="mission-text">오늘의 안보 뉴스 & 가짜뉴스 판별하기</div>
+                  <div class="mission-sub">인지전 대응 팩트체크 1건 완료</div>
+                </div>
+              </div>
+              <span class="mission-xp">+150 XP</span>
+            </div>
+            <div class="mission-item" data-xp="200">
+              <div class="mission-left">
+                <div class="mission-check"></div>
+                <div>
+                  <div class="mission-text">안보관·국가관 퀴즈 배틀 도전</div>
+                  <div class="mission-sub">정답 시 호국·장비 도감 카드 해금</div>
+                </div>
+              </div>
+              <span class="mission-xp">+200 XP</span>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-val" id="kpiAttend">12일</div>
+              <div class="kpi-lbl">연속 참여</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-val">92%</div>
+              <div class="kpi-lbl">사후 이해도</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-val">5 / 8</div>
+              <div class="kpi-lbl">수집한 도감</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">🧭 이번 주 정신전력 핵심 주제</div>
+            <span class="badge badge-gold" id="weeklyTopicBadge">금요일 국방일보 연동</span>
+          </div>
+          <div class="quote-box">
+            <div class="quote-label" id="weeklyTopicWeek">WEEKLY TOPIC · 12월 1주차</div>
+            <div class="quote-text" id="weeklyTopicText">“안보는 거창한 구호가 아니라, 내 가족과 전우의 평범한 오늘을 지키는 가장 확실한 약속이다.”</div>
+          </div>
+
+          <div class="card-head" style="margin-top:8px; margin-bottom:4px;">
+            <div class="card-title" style="font-size:14.5px;">🪪 내가 지키는 가치 · 디지털 인식표</div>
+            <span class="badge badge-gold" id="dtCount">3개 선택됨</span>
+          </div>
+          <div class="dogtag-chips" id="dtChips">
+            <button class="dt-chip selected" onclick="toggleDogtag(this)">👨‍👩‍👧‍👦 우리 가족</button>
+            <button class="dt-chip selected" onclick="toggleDogtag(this)">🏘️ 내 고향 일상</button>
+            <button class="dt-chip selected" onclick="toggleDogtag(this)">🤝 전우의 안전</button>
+            <button class="dt-chip" onclick="toggleDogtag(this)">🇰🇷 자유민주주의</button>
+            <button class="dt-chip" onclick="toggleDogtag(this)">🚀 전역 후 내 꿈</button>
+          </div>
+          <div class="dogtag-plate">
+            <div class="dogtag-hole"></div>
+            <div class="dogtag-title">ROK ARMY · PERSONAL GUARD TAG (2기-A조)</div>
+            <div class="dogtag-values" id="dtPreview">내가 지키는 것: 우리 가족 · 내 고향 일상 · 전우의 안전</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 국방홍보원 · 오늘의 국방일보 (메인 대시보드 하단) -->
+      <div class="card" style="margin-top:12px;">
+        <div class="card-head">
+          <div class="card-title">📰 국방홍보원 · 오늘의 국방일보 주요 소식</div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span class="badge badge-navy">2026.12.04 기준</span>
+            <a href="https://kookbang.dema.mil.kr/newsWeb/allToday.do" target="_blank" rel="noopener" class="btn-sm" style="text-decoration:none; background:#1e5631; color:#fff; border-color:#1e5631; font-weight:700;">국방일보 오늘의 지면 ↗</a>
+          </div>
+        </div>
+        <div class="grid-3">
+          <a href="https://kookbang.dema.mil.kr/newsWeb/allToday.do" target="_blank" rel="noopener" class="econ-item" style="text-decoration:none; color:inherit; margin-bottom:0; display:block;">
+            <div class="econ-title">① “강한 육군, 하나 되는 육군 만들 것”</div>
+            <div class="econ-desc">권대원 신임 육군참모총장 취임… 전사정신 함양·야전성 강화 및 AI 기반 ‘아미타이거 플러스’ 첨단 육군 도약 강조.</div>
+          </a>
+          <a href="https://kookbang.dema.mil.kr/newsWeb/allToday.do" target="_blank" rel="noopener" class="econ-item" style="text-decoration:none; color:inherit; margin-bottom:0; display:block;">
+            <div class="econ-title">② 첫 70조 시대… 2027년 국방예산 72.6조</div>
+            <div class="econ-desc">올해 대비 7.3% 증가. 자주국방 핵심전력과 인공지능(AI)·유·무인 복합체계 구축에 집중 투자.</div>
+          </a>
+          <a href="https://kookbang.dema.mil.kr/newsWeb/allToday.do" target="_blank" rel="noopener" class="econ-item" style="text-decoration:none; color:inherit; margin-bottom:0; display:block;">
+            <div class="econ-title">③ “연중 지속 훈련으로 한미 연합 대비태세 강화”</div>
+            <div class="econ-desc">브런슨 한미연합군사령관 간담회… 실제 작전환경을 반영한 실전적 연합연습으로 압도적 억제력 유지.</div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1-2. 위기 상황 딜레마 & 강당 200명 실시간 라이브 투표 -->
+    <section id="tab-sim" class="tab-panel">
+      <div class="grid-equal">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">🎮 위기 상황 딜레마 선택 게임</div>
+            <span class="badge badge-gold" id="dilStepBadge">상황 1 / 2</span>
+          </div>
+          <div class="dilemma-meters">
+            <div class="meter-box">
+              <div class="meter-head"><span>🛡️ 부대 보안력</span><span id="secVal">80%</span></div>
+              <div class="meter-track"><div class="meter-fill-sec" id="secBar" style="width:80%"></div></div>
+            </div>
+            <div class="meter-box">
+              <div class="meter-head"><span>🔥 전우 신뢰·사기</span><span id="morVal">75%</span></div>
+              <div class="meter-track"><div class="meter-fill-mor" id="morBar" style="width:75%"></div></div>
+            </div>
+          </div>
+          <div class="dilemma-story" id="dilStory">
+            [상황 1] 휴가 중 동기 단톡방에 “오늘 밤 우리 사단 비상 출동 대기 걸렸다”는 출처 불명 캡처가 올라왔다. 동기들이 사실이냐며 술렁인다. 나의 선택은?
+          </div>
+          <div class="dilemma-choices" id="dilChoices">
+            <button class="dilemma-btn" onclick="pickDilemma(0)">① “어 나도 들은 듯?” 하고 다른 방에도 공유한다</button>
+            <button class="dilemma-btn" onclick="pickDilemma(1)">② “비공식 캡처는 낚시일 수 있으니 부대 공식 공지 전까진 멈추자”고 알린다</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">📊 강당 200명 실시간 라이브 투표</div>
+            <span class="badge badge-navy" id="voteTotalBadge">현재 198 / 200명 참여</span>
+          </div>
+          <div style="font-size:14px; font-weight:900; line-height:1.45; margin-bottom:4px;">
+            Q. 현대전(미래전)에서 우리 군이 더 경계해야 할 위협은 무엇이라고 생각하나요?
+          </div>
+          <div style="font-size:12px; color:var(--ink-soft);">투표 시 강당 메인 스크린과 소대 대항전 그래프가 즉시 업데이트됩니다.</div>
+          <div class="vote-bar-wrap">
+            <button class="vote-opt-btn" onclick="castVote('A')">
+              <div class="vote-opt-top">
+                <span>A. SNS 가짜뉴스·AI 딥페이크 등 ‘인지전·사이버 위협’</span>
+                <span id="votePctA">61% (121명)</span>
+              </div>
+              <div class="vote-track"><div class="vote-fill-a" id="voteBarA" style="width:61%"></div></div>
+            </button>
+            <button class="vote-opt-btn" onclick="castVote('B')">
+              <div class="vote-opt-top">
+                <span>B. 미사일·드론·포격 등 ‘직접적 물리적 도발’</span>
+                <span id="votePctB">39% (77명)</span>
+              </div>
+              <div class="vote-track"><div class="vote-fill-b" id="voteBarB" style="width:39%"></div></div>
+            </button>
+          </div>
+          <div class="fact-result show" id="voteNotice" style="margin-top:12px;">
+            💡 2소대는 현재 A안(인지전·사이버 위협) 선택 비율이 가장 높습니다!
+          </div>
+        </div>
+      </div>
+
+      <!-- 추가 참여형 콘텐츠 2종: 스피드 O/X 콤보 & 전우 응원 릴레이 -->
+      <div class="grid-equal" style="margin-top:12px;">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">⚡ 스피드 안보 O/X 5연속 콤보</div>
+            <span class="badge badge-gold" id="oxBadge">1 / 5 · 0콤보</span>
+          </div>
+          <div style="font-size:13.5px; font-weight:900; line-height:1.45; margin-bottom:10px;" id="oxQuestion">
+            Q1. 출처가 불명확한 군 관련 SNS 공지는 사실 확인 전까지 단톡방에 공유하지 않는다.
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button class="btn-primary" style="flex:1; background:#2c5e3b;" onclick="answerOx(true)">⭕ 그렇다 (O)</button>
+            <button class="btn-primary" style="flex:1; background:#b9382c;" onclick="answerOx(false)">❌ 아니다 (X)</button>
+          </div>
+          <div class="fact-result" id="oxResult" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">🫡 전우 응원 · 안보 다짐 릴레이</div>
+            <span class="badge badge-navy" id="pledgeCountBadge">누적 참여 1,042명</span>
+          </div>
+          <div style="font-size:12.5px; color:var(--ink-soft); margin-bottom:8px;">
+            오늘 교육 후 나의 다짐 스탬프를 하나 눌러 릴레이에 동참해 보세요!
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:7px;">
+            <button class="dt-chip" onclick="joinPledge(this, '오늘도 전우와 함께 안전하게!')">🤝 전우와 함께 안전하게</button>
+            <button class="dt-chip" onclick="joinPledge(this, '가짜뉴스에 흔들리지 않겠습니다!')">🛡️ 가짜뉴스 철통 방어</button>
+            <button class="dt-chip" onclick="joinPledge(this, '내 가족의 평범한 오늘을 지킵니다!')">🇰🇷 가족의 오늘 수호</button>
+          </div>
+          <div class="fact-result" id="pledgeResult" style="margin-top:8px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-3. 리얼 실사 현장 체감 (전쟁 참상 vs 평화 비교) -->
+    <section id="tab-block" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">🌍 리얼 실사 현장 체감 · 전쟁이 빼앗는 것, 우리가 지키는 것</div>
+          <span class="badge badge-gold" id="mcProgressBadge">현장 포인트 확인: 0 / 3곳</span>
+        </div>
+
+        <div class="real-compare-wrap" id="realCompareWrap">
+          <img class="real-img-base" src="peace_korea_real.jpg" alt="평화로운 대한민국 거리" />
+          <img class="real-img-top" id="realWarImg" src="war_ruins_real.jpg" alt="전쟁 피해 폐허 거리" />
+          <div class="real-divider" id="realDivider"></div>
+          <div class="real-label-left">💥 전쟁 참상 (파괴된 일상)</div>
+          <div class="real-label-right">🇰🇷 우리가 지키는 오늘의 평화</div>
+
+          <button class="real-pin" style="left:22%; top:46%;" onclick="inspectRealSpot(this, 1, '🏚️ [무너진 주거지] 불과 며칠 전까지 가족이 웃고 쉬던 아파트가 포격 한 번에 잿더미가 됐습니다.')">📍 무너진 아파트</button>
+          <button class="real-pin" style="left:42%; top:74%;" onclick="inspectRealSpot(this, 2, '🚧 [멈춰 선 일상] 출근길과 아이들의 등굣길이던 아스팔트가 잔해로 뒤덮였습니다. 평화는 공짜가 아닙니다.')">📍 파괴된 도로</button>
+          <button class="real-pin" style="left:78%; top:55%;" onclick="inspectRealSpot(this, 3, '🛡️ [수호의 가치] 오늘 대한민국 거리가 이토록 평화로운 이유는 최전선 장병들의 헌신 덕분입니다! (+200 XP)')">📍 평화로운 일상</button>
+        </div>
+
+        <div class="real-slider-bar">
+          <span style="font-size:12.5px; font-weight:900; color:#b9382c;">💥 전쟁</span>
+          <input type="range" id="realSlider" min="0" max="100" value="55" oninput="slideRealCompare(this.value)" />
+          <span style="font-size:12.5px; font-weight:900; color:#2c5e3b;">🇰🇷 평화</span>
+        </div>
+
+        <div class="fact-result show" id="mcStoryText" style="margin-top:8px;">
+          💡 가운데 슬라이더를 좌우로 밀어보며 전쟁과 평화의 대비를 확인하고, 사진 위 3개의 📍 현장 포인트를 눌러보세요!
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-4. 특별 교육자료 3종 (20살 편지 · 60초 타임어택 · 안보와 내 일상) -->
+    <section id="tab-special" class="tab-panel">
+      <div class="grid-3">
+        <!-- 1) 그날의 20살 · 학도병·영웅의 편지 (3편 전환) -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">✉️ 그날의 20살 · 영웅의 편지</div>
+            <span class="badge badge-gold" id="letterBadge">1 / 3편</span>
+          </div>
+          <div class="letter-box">
+            <b id="letterBody">“어머니, 저는 지금 전우들과 함께 고지를 지키고 있습니다. 두렵기도 하지만, 동생이 마음껏 공부할 수 있는 내일을 지키기 위해 물러서지 않겠습니다.”</b>
+            <div id="letterAuthor" style="margin-top:6px; font-size:11.5px; color:#6e5e3b;">— 1950년 포항 전투 참전 20세 학도병의 기록 각색</div>
+          </div>
+          <div style="display:flex; gap:6px; margin-bottom:8px;">
+            <button class="btn-sm" style="flex:1;" onclick="changeLetter(-1)">◀ 이전 편지</button>
+            <button class="btn-sm" style="flex:1;" onclick="changeLetter(1)">다음 편지 ▶</button>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <input class="chat-input" id="letterInput" type="text" placeholder="내가 그 나이였다면? 한 줄 소감" style="padding:7px 10px; font-size:12px;" />
+            <button class="btn-primary" style="padding:7px 12px; font-size:12px;" onclick="saveLetterNote()">기록</button>
+          </div>
+          <div class="fact-result" id="letterSaved" style="margin-top:8px;"></div>
+        </div>
+
+        <!-- 2) 60초 비상상황 초동대처 타임어택 (3단계) -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">⏱️ 60초 초동대처 타임어택</div>
+            <span class="timer-pill" id="taTimer">60s · 1/3</span>
+          </div>
+          <div style="font-size:12.5px; font-weight:700; margin-bottom:8px; line-height:1.45;" id="taQuestion">
+            [상황 1] 영내 통신 장애와 동시에 SNS에 “전역 연기” 가짜뉴스가 퍼지고, 공습경보가 울렸다! 가장 먼저 해야 할 행동은?
+          </div>
+          <div class="dilemma-choices" id="taChoices">
+            <button class="dilemma-btn" style="font-size:12px; padding:8px 10px;" onclick="answerTimeAttack(false)">① 개인 폰으로 가족·동기에게 SNS 내용부터 물어본다</button>
+            <button class="dilemma-btn" style="font-size:12px; padding:8px 10px;" onclick="answerTimeAttack(true)">② 방독면·전투장구류 착용 후 지휘통제실/간부 지시에 따라 대피·경계한다</button>
+            <button class="dilemma-btn" style="font-size:12px; padding:8px 10px;" onclick="answerTimeAttack(false)">③ 소문을 잠재우기 위해 내가 직접 SNS에 반박 글을 올린다</button>
+          </div>
+          <div class="fact-result" id="taResult" style="margin-top:8px;"></div>
+        </div>
+
+        <!-- 3) 전역 후 내가 돌아갈 대한민국 · 안보와 내 일상 -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">🇰🇷 안보와 내 일상 · 경제 팩트</div>
+            <span class="badge badge-navy">현실 체감</span>
+          </div>
+          <div class="econ-item">
+            <div class="econ-title">1. 반도체 · 수출입 99.7% 해상 수송로</div>
+            <div class="econ-desc">대한민국 무역의 대부분은 바다를 통합니다. 해·공군 안보가 곧 내 일자리와 기업 경쟁력을 지킵니다.</div>
+          </div>
+          <div class="econ-item">
+            <div class="econ-title">2. 국가 신용등급과 환율 · 물가 안정</div>
+            <div class="econ-desc">확고한 군사 대비태세는 외국인 투자와 금융 시장 안정의 전제 조건입니다.</div>
+          </div>
+          <div class="econ-item" style="margin-bottom:0;">
+            <div class="econ-title">3. 전력망 · 통신망 사이버 방어</div>
+            <div class="econ-desc">전역 후 내가 쓸 은행, 교통, 의료 시스템 모두 24시간 사이버 안보 위에서 돌아갑니다.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4) 4대 핵심 정신전력 교육자료실 -->
+      <div class="card" style="margin-top:12px;">
+        <div class="card-head">
+          <div class="card-title">📚 정신전력 4대 핵심 교육자료실</div>
+          <span class="badge">국가관 · 안보관 · 군인정신 · 인지전</span>
+        </div>
+        <div class="grid-equal">
+          <div class="econ-item" style="margin-bottom:0;">
+            <div class="econ-title">① 국가관 · 자유민주적 기본질서</div>
+            <div class="econ-desc">대한민국 헌법이 보장하는 자유·인권·법치의 가치와, 산업화·민주화를 거쳐 이룬 오늘의 대한민국을 지키는 자부심.</div>
+          </div>
+          <div class="econ-item" style="margin-bottom:0;">
+            <div class="econ-title">② 안보관 · 한반도 안보 현실과 3축 체계</div>
+            <div class="econ-desc">북한의 핵·미사일·드론 도발에 맞선 한국형 3축 체계(킬체인·KAMD·KMPR)와 굳건한 한미동맹의 억제력.</div>
+          </div>
+          <div class="econ-item" style="margin-bottom:0;">
+            <div class="econ-title">③ 군인정신 · 위국헌신과 전우애</div>
+            <div class="econ-desc">충무공의 필사즉생에서 이어진 호국정신, 그리고 오늘 내 옆의 전우와 국민을 지키는 명예로운 사명감.</div>
+          </div>
+          <div class="econ-item" style="margin-bottom:0;">
+            <div class="econ-title">④ 인지전 · AI 시대 가짜뉴스 &amp; 보안</div>
+            <div class="econ-desc">딥페이크·허위정보로 군과 국민의 신뢰를 흔드는 인지전 수법을 꿰뚫어 보고, 영내·SNS 군사보안을 철저히 준수하는 자세.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 안보 뉴스 & 인지전 대응 -->
+    <section id="tab-news" class="tab-panel">
+      <div class="grid-equal">
+        <div class="news-card">
+          <span class="news-tag tag-psyops">🛡️ 인지전 팩트체크 훈련</span>
+          <div class="news-title">SNS에 퍼진 “특정 지역 훈련 전면 취소” 게시물, 진짜일까?</div>
+          <div class="news-body">최근 AI 합성 이미지와 출처 불명 공지문으로 장병·국민의 불안을 조장하는 인지전 사례가 늘고 있습니다. 아래 보기 중 올바른 대응을 고르세요.</div>
+          <div class="fact-btns">
+            <button class="btn-sm" onclick="checkFact(this, false, '출처가 불분명한 SNS 캡처는 조작 가능성이 높습니다. 공식 채널 확인 전 공유는 금물!')">바로 단톡방에 공유한다</button>
+            <button class="btn-sm" onclick="checkFact(this, true, '정답! 공식 국방·부대 공지 채널로 사실 여부를 교차 확인하는 것이 인지전 대응의 기본입니다. (+150 XP)')">공식 채널에서 교차 확인한다</button>
+          </div>
+          <div class="fact-result" id="factResult1"></div>
+        </div>
+
+        <div class="news-card">
+          <span class="news-tag tag-fact">🇰🇷 오늘의 국방 브리핑</span>
+          <div class="news-title">한국형 3축 체계 고도화 및 AI 기반 감시정찰 자산 확대</div>
+          <div class="news-body">변화하는 안보 환경에 대응해 우리 군은 첨단 유·무인 복합전투체계와 사이버·우주 영역의 방어 역량을 지속적으로 강화하고 있습니다.</div>
+          <div class="fact-btns">
+            <button class="btn-sm" onclick="checkFact(this, true, '핵심 정리 완료! 첨단 전력과 함께 이를 운용하는 장병의 투철한 군인정신이 핵심입니다.')">핵심 요약 확인 완료 ✓</button>
+          </div>
+          <div class="fact-result" id="factResult2"></div>
+        </div>
+      </div>
+
+      <!-- 전쟁 참상 · 안보 현장 스트리트뷰 -->
+      <div class="card" style="margin-top:12px;">
+        <div class="card-head">
+          <div class="card-title">🗺️ 전쟁 참상 · 안보 현장 스트리트뷰 체감</div>
+          <span class="badge badge-gold">구글 스트리트뷰 · 네이버지도 바로 연결</span>
+        </div>
+        <div style="font-size:13px; color:var(--ink-soft); margin-bottom:10px; line-height:1.45;">
+          전쟁이 남긴 파괴된 일상과 분단의 현장을 사진 한 장이 아닌 <b>실제 360° 거리뷰</b>로 직접 둘러보며 평화와 안보의 가치를 체감합니다.
+        </div>
+        <div class="grid-3">
+          <div class="news-card" style="padding:12px;">
+            <span class="news-tag tag-psyops">🇺🇦 전쟁의 참상</span>
+            <div class="news-title" style="font-size:14px;">우크라이나 이르핀·부차 일대</div>
+            <div class="news-body" style="font-size:12px;">전쟁으로 무너진 도시와 일상의 흔적을 실제 거리뷰로 확인</div>
+            <a class="btn-sm" style="text-align:center; text-decoration:none; color:#1c2819; background:#fbe8c2; border-color:#c88a1e; margin-top:auto;" target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&amp;map_action=pano&amp;viewpoint=50.5208,30.2464">🌐 구글 스트리트뷰 열기</a>
+          </div>
+          <div class="news-card" style="padding:12px;">
+            <span class="news-tag tag-fact">🇰🇷 분단의 현장</span>
+            <div class="news-title" style="font-size:14px;">파주 임진각 · DMZ 일대</div>
+            <div class="news-body" style="font-size:12px;">분단의 최전선과 통일·안보 현장을 360° 거리뷰로 체험</div>
+            <div style="display:flex; gap:6px; margin-top:auto;">
+              <a class="btn-sm" style="flex:1; text-align:center; text-decoration:none; color:#1c2819;" target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&amp;map_action=pano&amp;viewpoint=37.8895,126.7405">🌐 구글뷰</a>
+              <a class="btn-sm" style="flex:1; text-align:center; text-decoration:none; color:#165c2e; background:#e3f2e6;" target="_blank" rel="noopener" href="https://map.naver.com/p/search/%EC%9E%84%EC%A7%84%EA%B0%81">🗺️ 네이버</a>
+            </div>
+          </div>
+          <div class="news-card" style="padding:12px;">
+            <span class="news-tag tag-fact">🏛️ 호국의 기억</span>
+            <div class="news-title" style="font-size:14px;">용산 전쟁기념관</div>
+            <div class="news-body" style="font-size:12px;">6·25 전쟁의 아픔과 호국영웅의 헌신을 기리는 공간</div>
+            <div style="display:flex; gap:6px; margin-top:auto;">
+              <a class="btn-sm" style="flex:1; text-align:center; text-decoration:none; color:#1c2819;" target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&amp;map_action=pano&amp;viewpoint=37.5365,126.9771">🌐 구글뷰</a>
+              <a class="btn-sm" style="flex:1; text-align:center; text-decoration:none; color:#165c2e; background:#e3f2e6;" target="_blank" rel="noopener" href="https://map.naver.com/p/search/%EC%A0%84%EC%9F%81%EA%B8%B0%EB%85%90%EA%B4%80">🗺️ 네이버</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 퀴즈 배틀 -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">⚔️ 안보관·국가관 퀴즈 배틀</div>
+          <span class="badge badge-gold">강당 200명 실시간 참여 · 효과 측정</span>
+        </div>
+        <div class="quiz-stage">
+          <span class="badge badge-navy" id="quizStep">Q1 / 3 · 국가관</span>
+          <div class="quiz-q" id="quizQuestion">대한민국 헌법이 지향하는 기본 가치이자, 우리 군이 수호해야 할 핵심 질서는 무엇일까요?</div>
+          <div class="quiz-opts" id="quizOptions">
+            <button class="quiz-opt" onclick="answerQuiz(0)">① 자유민주적 기본질서와 국민의 생명·재산</button>
+            <button class="quiz-opt" onclick="answerQuiz(1)">② 특정 집단의 이익만을 위한 통제 질서</button>
+            <button class="quiz-opt" onclick="answerQuiz(2)">③ 법치주의를 배제한 임의적 행정</button>
+            <button class="quiz-opt" onclick="answerQuiz(3)">④ 대외 고립주의와 동맹 전면 폐기</button>
+          </div>
+          <div class="quiz-feedback" id="quizFeedback"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-2. AR 전술 작전 (CoD/배틀 스타일 · 카메라 미사용 보안 모드) -->
+    <section id="tab-ar" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">🎯 전술 시뮬레이션 작전 · 인지전 위협 요격</div>
+          <span class="badge badge-gold">군 보안 준수 · 카메라 미사용 가상 HUD</span>
+        </div>
+
+        <div class="ar-stage" id="arStage">
+          <div class="ar-scanlines"></div>
+
+          <div class="ar-compass">NW · 315° ··· N · 000° ··· NE · 045°</div>
+
+          <div class="ar-hud-top">
+            <div class="ar-radar">
+              <div class="ar-radar-sweep"></div>
+              <div class="ar-radar-dot" style="top:24%; left:62%;"></div>
+              <div class="ar-radar-dot" style="top:65%; left:30%;"></div>
+              <div class="ar-radar-dot" style="top:42%; left:72%; background:#f6c954; box-shadow:0 0 6px #f6c954;"></div>
+            </div>
+            <div class="ar-score-hud">
+              <div>SCORE <span class="ar-score-big" id="arScore">0</span></div>
+              <div id="arStreak">연속 요격: 0 · 남은 시간: 30s</div>
+            </div>
+          </div>
+
+          <div class="ar-killfeed" id="arKillfeed"></div>
+          <div class="ar-crosshair"></div>
+          <div id="arTargetsLayer"></div>
+
+          <div class="ar-hud-bottom">
+            <div class="ar-weapon-box" id="arStatusText">MODE: TACTICAL SIM (NO-CAM) · 작전 대기 중</div>
+            <div class="ar-controls">
+              <button class="ar-btn ar-btn-sim" onclick="startArMission()">🎯 전술 작전 출격 (30초)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 호국·장비 도감 -->
+    <section id="tab-dex" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">📖 호국영웅 · 국군 전력 도감</div>
+          <span class="badge">미션·퀴즈 완료 시 자동 해금</span>
+        </div>
+        <div class="dex-grid">
+          <div class="dex-card" onclick="alert('No.01 충무공 이순신: 필사즉생의 정신으로 나라를 지킨 호국 영웅!')">
+            <div class="dex-emoji">⚔️</div>
+            <div class="dex-name">No.01 충무공 이순신</div>
+            <div class="dex-sub">호국영웅 · 해금됨</div>
+          </div>
+          <div class="dex-card" onclick="alert('No.02 안중근 의사: 동양평화와 조국 독립을 위해 헌신한 의병장!')">
+            <div class="dex-emoji">🕯️</div>
+            <div class="dex-name">No.02 안중근 의사</div>
+            <div class="dex-sub">독립영웅 · 해금됨</div>
+          </div>
+          <div class="dex-card" onclick="alert('No.03 K2 흑표 전차: 대한민국 육군의 주력 3.5세대 첨단 전차!')">
+            <div class="dex-emoji">🛡️</div>
+            <div class="dex-name">No.03 K2 흑표</div>
+            <div class="dex-sub">지상전력 · 해금됨</div>
+          </div>
+          <div class="dex-card" onclick="alert('No.04 KF-21 보라매: 대한민국 독자 기술로 개발한 초음속 전투기!')">
+            <div class="dex-emoji">✈️</div>
+            <div class="dex-name">No.04 KF-21 보라매</div>
+            <div class="dex-sub">공중전력 · 해금됨</div>
+          </div>
+          <div class="dex-card" onclick="alert('No.05 정조대왕함(이지스): 해상 3축 체계의 핵심 탄도탄 요격 구축함!')">
+            <div class="dex-emoji">🚢</div>
+            <div class="dex-name">No.05 정조대왕함</div>
+            <div class="dex-sub">해상전력 · 해금됨</div>
+          </div>
+          <div class="dex-card locked">
+            <div class="dex-emoji">🔒</div>
+            <div class="dex-name">No.06 유관순 열사</div>
+            <div class="dex-sub">퀴즈 배틀 1회 시 해금</div>
+          </div>
+          <div class="dex-card locked">
+            <div class="dex-emoji">🔒</div>
+            <div class="dex-name">No.07 K9 자주포</div>
+            <div class="dex-sub">인지전 팩트체크 시 해금</div>
+          </div>
+          <div class="dex-card locked">
+            <div class="dex-emoji">🔒</div>
+            <div class="dex-name">No.08 천궁-II</div>
+            <div class="dex-sub">주간 미션 100% 시 해금</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 소대 톡 -->
+    <section id="tab-talk" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">💬 2소대 정신전력 한마디 & 질문방</div>
+          <span class="badge">익명 질문 가능</span>
+        </div>
+        <div class="chat-box" id="chatBox">
+          <div class="chat-msg">
+            <div class="chat-who">정훈교관 (2026-12-04 13:20)</div>
+            오늘 강당 교육 시작 전, 각자 ‘사전 인식 체크’ 3문항 먼저 완료해 주세요!
+          </div>
+          <div class="chat-msg">
+            <div class="chat-who">2소대 김○○ 상병</div>
+            오늘 인지전 가짜뉴스 팩트체크 문제가 실제 SNS 사례라 기억에 잘 남았습니다!
+          </div>
+          <div class="chat-msg">
+            <div class="chat-who">2소대 박○○ 일병</div>
+            KF-21 보라매 도감 해금 완료했습니다 ㅎㅎ
+          </div>
+        </div>
+        <div class="chat-input-row">
+          <input class="chat-input" id="chatInput" type="text" placeholder="소감이나 궁금한 안보 질문을 남겨 보세요 (익명 전송)" />
+          <button class="btn-primary" onclick="sendChat()">전송</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. 지휘관 교육효과 · 부대평가 리포트 -->
+    <section id="tab-commander" class="tab-panel">
+      <div class="grid-equal">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">📈 부대평가 · 교육 전/후 객관 지표</div>
+            <span class="badge badge-gold">부대평가 S등급 · +27.6점</span>
+          </div>
+          <div class="kpi-grid" style="margin-bottom:10px;">
+            <div class="kpi-box">
+              <div class="kpi-val" style="color:#6b7280;">64.2점</div>
+              <div class="kpi-lbl">교육 전 사전 평균</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-val">91.8점</div>
+              <div class="kpi-lbl">교육 후 사후 평균</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-val" style="color:#2b4c7e;">98.5%</div>
+              <div class="kpi-lbl">부대 전체 이수율</div>
+            </div>
+          </div>
+          <div style="font-size:13px; font-weight:900; margin-bottom:7px; color:var(--accent-navy);">🏅 부대별 교육평가 현황 (1중대 기준)</div>
+          <div class="unit-eval-row">
+            <div class="unit-eval-top">
+              <span>1소대 · 65/65명 이수 (100%)</span>
+              <span class="badge badge-gold">94.1점 · S등급</span>
+            </div>
+            <div class="vote-bar-bg"><div class="vote-bar-fill a" style="width:94.1%"></div></div>
+          </div>
+          <div class="unit-eval-row">
+            <div class="unit-eval-top">
+              <span>2소대 · 68/70명 이수 (97%)</span>
+              <span class="badge badge-navy">91.5점 · S등급</span>
+            </div>
+            <div class="vote-bar-bg"><div class="vote-bar-fill a" style="width:91.5%"></div></div>
+          </div>
+          <div class="unit-eval-row" style="margin-bottom:0;">
+            <div class="unit-eval-top">
+              <span>3소대 · 64/65명 이수 (98%)</span>
+              <span class="badge badge-navy">89.8점 · A+등급</span>
+            </div>
+            <div class="vote-bar-bg"><div class="vote-bar-fill a" style="width:89.8%"></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">🗄️ 영역별 이해도 &amp; 데이터 내보내기</div>
+            <span class="badge badge-navy">DB · CSV 연동</span>
+          </div>
+          <div class="vote-opt">
+            <div class="vote-row"><span>① 국가관 · 자유민주주의 이해도</span><span>94%</span></div>
+            <div class="vote-bar-bg"><div class="vote-bar-fill a" style="width:94%"></div></div>
+          </div>
+          <div class="vote-opt">
+            <div class="vote-row"><span>② 안보관 · 한반도 안보 및 3축 체계</span><span>89%</span></div>
+            <div class="vote-bar-bg"><div class="vote-bar-fill a" style="width:89%"></div></div>
+          </div>
+          <div class="vote-opt">
+            <div class="vote-row"><span>③ 인지전 · 가짜뉴스 판별 및 군사보안</span><span>96%</span></div>
+            <div class="vote-bar-bg"><div class="vote-bar-fill a" style="width:96%"></div></div>
+          </div>
+          <div class="econ-item" id="cmdLiveSummary" style="font-size:11.8px; line-height:1.5; margin-top:8px;">
+            데이터 불러오는 중...
+          </div>
+          <div class="econ-item" style="margin-top:6px; background:#fffdf5; border-color:#e5d3a1;">
+            <div style="font-size:12px; font-weight:900; color:#7a5308; margin-bottom:5px;">📅 이번 주 교육 주제 변경 (금요일 국방일보 연동)</div>
+            <div style="display:flex; gap:6px;">
+              <input class="chat-input" id="adminTopicInput" type="text" placeholder="이번 주 국방일보 교육 주제 입력" style="padding:6px 9px; font-size:12px;" />
+              <button class="btn-primary" style="padding:6px 11px; font-size:12px; white-space:nowrap;" onclick="applyWeeklyTopic()">적용</button>
+            </div>
+          </div>
+          <div class="econ-item" id="cmdPresenceBox" style="font-size:11.8px; line-height:1.5; margin-top:6px; background:#f2f8f3; border-color:#b7d6be;">
+            🟢 접속 유무 체크 중...
+          </div>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button class="btn-primary" style="flex:1;" onclick="exportCommanderCsv()">📥 부대평가 CSV 다운로드</button>
+            <button class="btn-sm" onclick="refreshCommanderReport()">🔄 새로고침</button>
+          </div>
+          <div class="fact-result" id="cmdExportMsg" style="margin-top:8px;"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 개인정보 설정 모달 (추후 DB 연동 대비) -->
+  <div class="profile-modal-bg" id="profileModalBackdrop" onclick="if(event.target===this) closeProfileModal()">
+    <div class="profile-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div style="font-size:16px; font-weight:900; color:#1f3322;">⚙️ 장병 개인정보 설정</div>
+        <span class="badge badge-navy">DB 연동 대비</span>
+      </div>
+      <div style="font-size:11.5px; color:var(--ink-soft); margin-bottom:12px;">
+        현재는 브라우저에 안전하게 임시 저장되며, 추후 부대 DB 연동 시 식별 정보로 그대로 연결됩니다.
+      </div>
+      <div class="profile-grid2">
+        <div class="profile-field">
+          <label>성명 (또는 닉네임)</label>
+          <input class="profile-input" id="profName" placeholder="예: 김민수" />
+        </div>
+        <div class="profile-field">
+          <label>계급</label>
+          <select class="profile-input" id="profRank">
+            <option value="이병">이병</option>
+            <option value="일병">일병</option>
+            <option value="상병" selected>상병</option>
+            <option value="병장">병장</option>
+            <option value="하사">하사</option>
+            <option value="중사 이상">중사 이상</option>
+            <option value="장교 / 군무원">장교 / 군무원</option>
+          </select>
+        </div>
+      </div>
+      <div class="profile-field">
+        <label>소속 (부대 / 중대 / 소대)</label>
+        <input class="profile-input" id="profUnit" placeholder="예: 00사단 00여단 1중대 2소대" />
+      </div>
+      <div class="profile-grid2">
+        <div class="profile-field">
+          <label>기수 / 교육 조</label>
+          <input class="profile-input" id="profCohort" placeholder="예: 2기-A조" />
+        </div>
+        <div class="profile-field">
+          <label>군번 / 식별 ID</label>
+          <input class="profile-input" id="profMilId" placeholder="예: 26-71001234" />
+        </div>
+      </div>
+      <div class="profile-field">
+        <label>전역 예정일 (선택)</label>
+        <input class="profile-input" id="profDischarge" type="date" />
+      </div>
+      <div class="fact-result" id="profileSaveMsg" style="margin-bottom:10px;"></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn-sm" onclick="closeProfileModal()">닫기</button>
+        <button class="btn-primary" onclick="saveUserProfile()">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentXp = 680;
+
+    function updateXp(delta) {
+      currentXp = Math.min(1000, currentXp + delta);
+      document.getElementById('xpText').textContent = currentXp + ' / 1000 XP';
+      document.getElementById('xpFill').style.width = Math.round((currentXp / 1000) * 100) + '%';
+    }
+
+    // 탭 전환
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // 미션 체크
+    document.querySelectorAll('.mission-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const wasDone = item.classList.contains('done');
+        item.classList.toggle('done');
+        item.querySelector('.mission-check').textContent = wasDone ? '' : '✓';
+        updateXp(wasDone ? -Number(item.dataset.xp) : Number(item.dataset.xp));
+        const doneCount = document.querySelectorAll('.mission-item.done').length;
+        document.getElementById('missionCountBadge').textContent = doneCount + ' / 3 완료';
+      });
+    });
+
+    // 팩트체크
+    function checkFact(btn, isOk, msg) {
+      const box = btn.closest('.news-card');
+      box.querySelectorAll('.btn-sm').forEach(b => b.classList.remove('correct', 'wrong'));
+      btn.classList.add(isOk ? 'correct' : 'wrong');
+      const res = box.querySelector('.fact-result');
+      res.textContent = msg;
+      res.classList.add('show');
+      if (isOk) updateXp(150);
+    }
+
+    // 퀴즈 (5문항 연속)
+    const QUIZ_POOL = [
+      {
+        step: 'Q1 / 5 · 국가관',
+        q: '대한민국 헌법이 지향하는 기본 가치이자, 우리 군이 수호해야 할 핵심 질서는 무엇일까요?',
+        opts: ['① 자유민주적 기본질서와 국민의 생명·재산', '② 특정 집단의 이익만을 위한 통제 질서', '③ 법치주의를 배제한 임의적 행정', '④ 대외 고립주의와 동맹 전면 폐기'],
+        ans: 0,
+        okMsg: '정답입니다! 우리 군의 사명은 자유민주적 기본질서를 수호하고 국민의 생명과 재산을 지키는 것입니다. (+200 XP)'
+      },
+      {
+        step: 'Q2 / 5 · 안보관',
+        q: '북한의 핵·미사일 위협에 대비한 우리 군의 「한국형 3축 체계」에 해당하지 않는 것은?',
+        opts: ['① 킬체인 (Kill Chain)', '② 한국형 미사일방어체계 (KAMD)', '③ 대량응징보복 (KMPR)', '④ 일방적 무장 해제 선언'],
+        ans: 3,
+        okMsg: '정답입니다! 킬체인·KAMD·KMPR 3축 체계로 도발을 억제하고 즉각 대응합니다. (+200 XP)'
+      },
+      {
+        step: 'Q3 / 5 · 인지전 대응',
+        q: '부대 훈련이나 비상 상황과 관련된 출처 불명 SNS 캡처가 돌 때 가장 올바른 행동은?',
+        opts: ['① 사실 확인 전 동기 방에 먼저 퍼 나른다', '② 공식 국방·부대 채널로 교차 확인하고 유포를 멈춘다', '③ 댓글로 부대 위치 정보를 적어 반박한다', '④ 캡처 이미지를 저장해 외부 커뮤니티에 올린다'],
+        ans: 1,
+        okMsg: '정답입니다! 출처 불명 정보는 공식 채널 확인 전 공유하지 않는 것이 인지전 방어의 핵심입니다. (+200 XP)'
+      },
+      {
+        step: 'Q4 / 5 · 군사보안',
+        q: '영내·훈련장 주변에서 스마트폰 사용 시 반드시 지켜야 할 보안 수칙은?',
+        opts: ['① 군사시설·작전지도·장비 배경 사진 촬영 및 SNS 업로드 금지', '② 야간에는 보안 앱을 꺼두고 자유롭게 촬영', '③ 부대 좌표가 나온 지도 화면을 단체방에 공개 공유', '④ 비인가 USB로 업무 자료 개인 보관'],
+        ans: 0,
+        okMsg: '정답입니다! 사소한 사진 한 장의 배경·위치정보도 적에게 노출될 수 있으므로 보안 수칙을 준수해야 합니다. (+200 XP)'
+      },
+      {
+        step: 'Q5 / 5 · 군인정신',
+        q: '안보가 나와 내 가족의 일상·경제와 연결되는 이유로 가장 옳은 것은?',
+        opts: ['① 안보는 군대 울타리 안에서만 의미가 있다', '② 수출입 해상로·사이버망·국가 신용도 등 국민 일상이 튼튼한 안보 위에서 유지된다', '③ 경제와 국방은 서로 아무 관련이 없다', '④ 평화는 저절로 유지되므로 대비가 필요 없다'],
+        ans: 1,
+        okMsg: '완벽합니다! 5문항을 모두 풀었어요. 튼튼한 안보가 곧 나와 내 가족의 오늘을 지킵니다. (+200 XP)'
+      }
+    ];
+    let quizIdx = 0;
+
+    function renderQuiz() {
+      const q = QUIZ_POOL[quizIdx];
+      document.getElementById('quizStep').textContent = q.step;
+      document.getElementById('quizQuestion').textContent = q.q;
+      const optsEl = document.getElementById('quizOptions');
+      optsEl.innerHTML = q.opts.map((t, i) => '<button class="quiz-opt" onclick="answerQuiz(' + i + ')">' + t + '</button>').join('');
+      const fb = document.getElementById('quizFeedback');
+      fb.className = 'quiz-feedback';
+      fb.textContent = '';
+    }
+
+    function answerQuiz(idx) {
+      const q = QUIZ_POOL[quizIdx];
+      const fb = document.getElementById('quizFeedback');
+      fb.classList.add('show');
+      if (idx === q.ans) {
+        fb.className = 'quiz-feedback show ok';
+        fb.innerHTML = q.okMsg + ' <button class="btn-sm" style="margin-left:8px;" onclick="nextQuiz()">다음 문제 ▶</button>';
+        updateXp(200);
+      } else {
+        fb.className = 'quiz-feedback show no';
+        fb.textContent = '아쉬워요! 핵심 개념을 다시 떠올려 보고 다른 보기를 골라 보세요.';
+      }
+    }
+
+    function nextQuiz() {
+      quizIdx = (quizIdx + 1) % QUIZ_POOL.length;
+      renderQuiz();
+    }
+
+    // 소대 톡
+    function sendChat() {
+      const input = document.getElementById('chatInput');
+      const txt = input.value.trim();
+      if (!txt) return;
+      const box = document.getElementById('chatBox');
+      const div = document.createElement('div');
+      div.className = 'chat-msg';
+      div.innerHTML = '<div class="chat-who">익명 장병 (방금)</div>' + txt.replace(/</g, '&lt;');
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      input.value = '';
+    }
+
+    // 시계
+    function tickClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('clockTime').textContent = hh + ':' + mm;
+    }
+    tickClock();
+    setInterval(tickClock, 15000);
+
+    // CoD/배틀 스타일 전술 시뮬레이션 작전 (카메라 미사용 군 보안 모드)
+    let arScore = 0;
+    let arStreak = 0;
+    let arTimeLeft = 30;
+    let arTimer = null;
+    let arSpawner = null;
+
+    const AR_ENEMIES = [
+      { icon: '🛸', label: '가짜뉴스 드론', xp: 100, supply: false },
+      { icon: '👾', label: '딥페이크 교란기', xp: 120, supply: false },
+      { icon: '💣', label: '사이버 심리전', xp: 150, supply: false },
+      { icon: '📦', label: '호국영웅 보급', xp: 200, supply: true }
+    ];
+
+    function playShotBeep(isSupply) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = isSupply ? 'triangle' : 'square';
+        osc.frequency.setValueAtTime(isSupply ? 660 : 220, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(isSupply ? 990 : 75, ctx.currentTime + 0.09);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.1);
+      } catch (e) {}
+    }
+
+    function startArMission() {
+      clearInterval(arTimer);
+      clearInterval(arSpawner);
+      arScore = 0;
+      arStreak = 0;
+      arTimeLeft = 30;
+      document.getElementById('arTargetsLayer').innerHTML = '';
+      document.getElementById('arKillfeed').innerHTML = '';
+      document.getElementById('arScore').textContent = '0';
+
+      const status = document.getElementById('arStatusText');
+      status.textContent = 'MODE: TACTICAL SIM (NO-CAM) · 표적 터치 요격!';
+
+      spawnArTarget();
+      spawnArTarget();
+
+      arSpawner = setInterval(() => {
+        if (document.getElementById('arTargetsLayer').children.length < 4) {
+          spawnArTarget();
+        }
+      }, 1050);
+
+      arTimer = setInterval(() => {
+        arTimeLeft -= 1;
+        document.getElementById('arStreak').textContent = '연속 요격: ' + arStreak + ' · 남은 시간: ' + arTimeLeft + 's';
+        if (arTimeLeft <= 0) {
+          clearInterval(arTimer);
+          clearInterval(arSpawner);
+          document.getElementById('arTargetsLayer').innerHTML = '';
+          status.textContent = 'MISSION COMPLETE! 최종 점수 ' + arScore + '점 (경험치 반영됨)';
+        }
+      }, 1000);
+    }
+
+    function spawnArTarget() {
+      const layer = document.getElementById('arTargetsLayer');
+      const item = AR_ENEMIES[Math.floor(Math.random() * AR_ENEMIES.length)];
+      const el = document.createElement('div');
+      el.className = 'ar-target' + (item.supply ? ' supply' : '');
+      const x = 16 + Math.random() * 68;
+      const y = 26 + Math.random() * 48;
+      el.style.left = x + '%';
+      el.style.top = y + '%';
+      el.innerHTML = '<div class="ar-target-icon">' + item.icon + '</div><div class="ar-target-label">' + item.label + '</div>';
+
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        playShotBeep(item.supply);
+        arScore += item.xp;
+        arStreak += 1;
+        document.getElementById('arScore').textContent = arScore;
+        document.getElementById('arStreak').textContent = '연속 요격: ' + arStreak + ' · 남은 시간: ' + arTimeLeft + 's';
+        updateXp(25);
+
+        const feed = document.getElementById('arKillfeed');
+        const k = document.createElement('div');
+        k.className = 'ar-kill-item';
+        k.textContent = (item.supply ? '보급 획득: ' : '요격: ') + item.label + ' +' + item.xp;
+        feed.prepend(k);
+        while (feed.children.length > 3) feed.removeChild(feed.lastChild);
+
+        const hit = document.createElement('div');
+        hit.className = 'ar-hitmarker';
+        hit.style.left = x + '%';
+        hit.style.top = y + '%';
+        hit.textContent = '✕ +' + item.xp;
+        document.getElementById('arStage').appendChild(hit);
+        setTimeout(() => hit.remove(), 550);
+        el.remove();
+      });
+
+      layer.appendChild(el);
+      setTimeout(() => { if (el.parentNode) el.remove(); }, 3400);
+    }
+
+    // 디지털 인식표(도그태그) 선택
+    function toggleDogtag(btn) {
+      const chips = Array.from(document.querySelectorAll('#dtChips .dt-chip'));
+      if (btn.classList.contains('selected')) {
+        if (chips.filter(c => c.classList.contains('selected')).length <= 1) return;
+        btn.classList.remove('selected');
+      } else {
+        if (chips.filter(c => c.classList.contains('selected')).length >= 3) {
+          const first = chips.find(c => c.classList.contains('selected'));
+          if (first) first.classList.remove('selected');
+        }
+        btn.classList.add('selected');
+      }
+      const picked = chips.filter(c => c.classList.contains('selected')).map(c => c.textContent.replace(/^[^\s]+\s/, ''));
+      document.getElementById('dtCount').textContent = picked.length + '개 선택됨';
+      document.getElementById('dtPreview').textContent = '내가 지키는 것: ' + picked.join(' · ');
+    }
+
+    // 위기 상황 딜레마 선택 게임
+    let dilStep = 1;
+    let secScore = 80;
+    let morScore = 75;
+    function pickDilemma(choiceIdx) {
+      const story = document.getElementById('dilStory');
+      const choices = document.getElementById('dilChoices');
+      const badge = document.getElementById('dilStepBadge');
+      if (dilStep === 1) {
+        if (choiceIdx === 0) {
+          secScore = Math.max(20, secScore - 25);
+          morScore = Math.max(30, morScore - 15);
+          story.textContent = '⚠️ [결과] 확인되지 않은 정보가 퍼지며 부대 보안 점검이 강화됐습니다! 다음 상황: 초병 근무 중 영내 주변에 정체불명 드론이 떠 있다.';
+        } else {
+          secScore = Math.min(100, secScore + 15);
+          morScore = Math.min(100, morScore + 10);
+          updateXp(100);
+          story.textContent = '✅ [최고의 선택] 가짜뉴스 확산을 막고 전우들의 동요를 잠재웠습니다! 다음 상황: 초병 근무 중 영내 주변에 미상 드론이 포착됐다.';
+        }
+        dilStep = 2;
+        badge.textContent = '상황 2 / 2';
+        choices.innerHTML =
+          '<button class="dilemma-btn" onclick="pickDilemma(0)">① 일단 개인 폰으로 사진부터 찍어 SNS에 올린다</button>' +
+          '<button class="dilemma-btn" onclick="pickDilemma(1)">② 즉시 지휘통제실에 보고하고 시선·경로를 추적한다</button>';
+      } else {
+        if (choiceIdx === 0) {
+          secScore = Math.max(10, secScore - 30);
+          story.textContent = '🚨 [작전 경고] 군사보안 위반 위험! 경계 작전 중 임의 촬영·업로드는 적에게 정보를 노출할 수 있습니다.';
+        } else {
+          secScore = Math.min(100, secScore + 10);
+          morScore = Math.min(100, morScore + 15);
+          updateXp(150);
+          story.textContent = '🏆 [작전 성공!] 신속한 보고와 보안 준수로 부대와 전우를 완벽히 지켜냈습니다. (+150 XP)';
+        }
+        badge.textContent = '작전 종료';
+        choices.innerHTML = '<button class="dilemma-btn" onclick="resetDilemma()">🔄 처음부터 다시 시뮬레이션하기</button>';
+      }
+      document.getElementById('secVal').textContent = secScore + '%';
+      document.getElementById('morVal').textContent = morScore + '%';
+      document.getElementById('secBar').style.width = secScore + '%';
+      document.getElementById('morBar').style.width = morScore + '%';
+    }
+    function resetDilemma() {
+      dilStep = 1; secScore = 80; morScore = 75;
+      document.getElementById('secVal').textContent = '80%';
+      document.getElementById('morVal').textContent = '75%';
+      document.getElementById('secBar').style.width = '80%';
+      document.getElementById('morBar').style.width = '75%';
+      document.getElementById('dilStepBadge').textContent = '상황 1 / 2';
+      document.getElementById('dilStory').textContent = '[상황 1] 휴가 중 동기 단톡방에 “오늘 밤 우리 사단 비상 출동 대기 걸렸다”는 출처 불명 캡처가 올라왔다. 동기들이 사실이냐며 술렁인다. 나의 선택은?';
+      document.getElementById('dilChoices').innerHTML =
+        '<button class="dilemma-btn" onclick="pickDilemma(0)">① “어 나도 들은 듯?” 하고 다른 방에도 공유한다</button>' +
+        '<button class="dilemma-btn" onclick="pickDilemma(1)">② “비공식 캡처는 낚시일 수 있으니 부대 공식 공지 전까진 멈추자”고 알린다</button>';
+    }
+
+    // 강당 200명 실시간 라이브 투표
+    let voteA = 121;
+    let voteB = 77;
+    let hasVoted = false;
+    function castVote(side) {
+      if (!hasVoted) {
+        if (side === 'A') voteA += 1; else voteB += 1;
+        hasVoted = true;
+        updateXp(80);
+      }
+      const total = voteA + voteB;
+      const pctA = Math.round((voteA / total) * 100);
+      const pctB = 100 - pctA;
+      document.getElementById('voteTotalBadge').textContent = '현재 ' + total + ' / 200명 참여';
+      document.getElementById('votePctA').textContent = pctA + '% (' + voteA + '명)';
+      document.getElementById('votePctB').textContent = pctB + '% (' + voteB + '명)';
+      document.getElementById('voteBarA').style.width = pctA + '%';
+      document.getElementById('voteBarB').style.width = pctB + '%';
+      document.getElementById('voteNotice').textContent = '✅ 투표 반영 완료! 강당 메인 스크린에 내 의견이 실시간 반영되었습니다. (+80 XP)';
+    }
+
+    // 실사 현장 체감 비교 슬라이더 & 핀 조사
+    const realDone = new Set();
+    function slideRealCompare(val) {
+      const warImg = document.getElementById('realWarImg');
+      const div = document.getElementById('realDivider');
+      if (warImg) warImg.style.clipPath = 'inset(0 ' + (100 - val) + '% 0 0)';
+      if (div) div.style.left = val + '%';
+    }
+    function inspectRealSpot(btn, id, msg) {
+      if (!realDone.has(id)) {
+        realDone.add(id);
+        btn.classList.add('done');
+        updateXp(100);
+        document.getElementById('mcProgressBadge').textContent = '현장 포인트 확인: ' + realDone.size + ' / 3곳';
+      }
+      document.getElementById('mcStoryText').textContent = msg;
+    }
+    document.querySelector('[data-tab="block"]').addEventListener('click', () => {
+      setTimeout(() => slideRealCompare(document.getElementById('realSlider').value), 50);
+    });
+    window.addEventListener('resize', () => slideRealCompare(document.getElementById('realSlider').value));
+
+    // 특별 교육자료 인터랙션 (편지 3편 · 60초 타임어택 3단계)
+    const LETTERS = [
+      {
+        body: '“어머니, 저는 지금 전우들과 함께 고지를 지키고 있습니다. 두렵기도 하지만, 동생이 마음껏 공부할 수 있는 내일을 지키기 위해 물러서지 않겠습니다.”',
+        author: '— 1950년 포항 전투 참전 20세 학도병의 기록 각색'
+      },
+      {
+        body: '“전우의 손을 끝까지 놓지 않겠다는 약속, 바다 위 그 차가운 바람 속에서도 우리는 조국의 영해를 한 치도 내어주지 않았습니다.”',
+        author: '— 서해 수호 호국영웅들의 헌신을 기리며'
+      },
+      {
+        body: '“내가 지금 흘리는 땀방울이 내 가족의 평온한 저녁과 대한민국의 자유를 지키는 가장 단단한 방패임을 잊지 않겠습니다.”',
+        author: '— 2026 최전선을 지키는 20대 대한민국 장병의 다짐'
+      }
+    ];
+    let letterIdx = 0;
+    function changeLetter(delta) {
+      letterIdx = (letterIdx + delta + LETTERS.length) % LETTERS.length;
+      document.getElementById('letterBadge').textContent = (letterIdx + 1) + ' / ' + LETTERS.length + '편';
+      document.getElementById('letterBody').textContent = LETTERS[letterIdx].body;
+      document.getElementById('letterAuthor').textContent = LETTERS[letterIdx].author;
+    }
+
+    function saveLetterNote() {
+      const inp = document.getElementById('letterInput');
+      const res = document.getElementById('letterSaved');
+      if (!inp.value.trim()) return;
+      res.textContent = '✉️ 내 소감 기록 완료: “' + inp.value.trim() + '” (+100 XP)';
+      res.classList.add('show');
+      inp.value = '';
+      updateXp(100);
+    }
+
+    const TA_STEPS = [
+      {
+        q: '[상황 1] 영내 통신 장애와 동시에 SNS에 “전역 연기” 가짜뉴스가 퍼지고, 공습경보가 울렸다! 가장 먼저 해야 할 행동은?',
+        opts: [
+          { t: '① 개인 폰으로 가족·동기에게 SNS 내용부터 물어본다', ok: false },
+          { t: '② 방독면·전투장구류 착용 후 지휘통제실/간부 지시에 따라 대피·경계한다', ok: true },
+          { t: '③ 소문을 잠재우기 위해 내가 직접 SNS에 반박 글을 올린다', ok: false }
+        ]
+      },
+      {
+        q: '[상황 2] 야간 경계 근무 중 영내 울타리 너머에서 불빛이 깜빡이는 미상 드론을 발견했다! 올바른 초동 조치는?',
+        opts: [
+          { t: '① 즉시 지휘통제실(상황실)에 방향·고도·시각을 보고하고 감시를 유지한다', ok: true },
+          { t: '② 폰을 꺼내 동영상으로 찍어 동기 단톡방에 먼저 올린다', ok: false },
+          { t: '③ 새일 수도 있으니 교대 시간까지 기다렸다가 말한다', ok: false }
+        ]
+      },
+      {
+        q: '[상황 3] 모르는 번호로 “부대 긴급 공지 파일” 링크가 문자로 왔다. 어떻게 해야 할까?',
+        opts: [
+          { t: '① 급한 공지일 수 있으니 바로 눌러서 설치한다', ok: false },
+          { t: '② 동기들에게도 링크를 전달해 확인해 보라고 한다', ok: false },
+          { t: '③ 절대 클릭하지 않고 스미싱 의심 신고 및 부대 공식 공지를 확인한다', ok: true }
+        ]
+      }
+    ];
+    let taStep = 0;
+    let taSeconds = 60;
+    let taInterval = null;
+    document.querySelector('[data-tab="special"]').addEventListener('click', () => {
+      if (taInterval) return;
+      taInterval = setInterval(() => {
+        if (!document.getElementById('tab-special').classList.contains('active')) return;
+        if (taSeconds > 0) {
+          taSeconds -= 1;
+          document.getElementById('taTimer').textContent = taSeconds + 's · ' + (taStep + 1) + '/3';
+        }
+      }, 1000);
+    });
+
+    function renderTimeAttack() {
+      const cur = TA_STEPS[taStep];
+      document.getElementById('taTimer').textContent = taSeconds + 's · ' + (taStep + 1) + '/3';
+      document.getElementById('taQuestion').textContent = cur.q;
+      document.getElementById('taChoices').innerHTML = cur.opts.map(o =>
+        '<button class="dilemma-btn" style="font-size:12px; padding:8px 10px;" onclick="answerTimeAttack(' + o.ok + ')">' + o.t + '</button>'
+      ).join('');
+    }
+
+    function answerTimeAttack(isCorrect) {
+      const res = document.getElementById('taResult');
+      res.classList.add('show');
+      if (isCorrect) {
+        updateXp(150);
+        if (taStep < TA_STEPS.length - 1) {
+          taStep += 1;
+          renderTimeAttack();
+          res.style.background = '#dcf3e2';
+          res.style.color = '#195629';
+          res.textContent = '✅ 정확합니다! 다음 상황으로 넘어갑니다. (+150 XP)';
+        } else {
+          clearInterval(taInterval);
+          res.style.background = '#dcf3e2';
+          res.style.color = '#195629';
+          res.textContent = '🏆 3단계 초동대처 완주 성공! (' + (60 - taSeconds) + '초 소요 · +150 XP)';
+        }
+      } else {
+        res.style.background = '#fde4e1';
+        res.style.color = '#8c2319';
+        res.textContent = '⚠️ 위험! 군사보안과 지휘체계 원칙을 다시 확인해 보세요.';
+      }
+    }
+
+    // 스피드 O/X 5연속 콤보 & 전우 응원 릴레이
+    const OX_POOL = [
+      { q: 'Q1. 출처가 불명확한 군 관련 SNS 공지는 사실 확인 전까지 단톡방에 공유하지 않는다.', a: true },
+      { q: 'Q2. 영내 배경이 나온 사진이라도 내 비공개 계정에 올리는 건 군사보안에 전혀 문제없다.', a: false },
+      { q: 'Q3. 튼튼한 안보는 해상 수송로와 사이버망을 지켜 전역 후 내 경제·일상과도 직결된다.', a: true },
+      { q: 'Q4. AI 딥페이크 음성·영상은 실제와 똑같아 보이므로 공식 채널 교차 확인이 필수다.', a: true },
+      { q: 'Q5. 대한민국 국군의 핵심 사명은 자유민주적 기본질서 수호와 국민의 생명·재산 보호다.', a: true }
+    ];
+    let oxIdx = 0;
+    let oxCombo = 0;
+    function answerOx(pick) {
+      const cur = OX_POOL[oxIdx];
+      const res = document.getElementById('oxResult');
+      res.classList.add('show');
+      if (pick === cur.a) {
+        oxCombo += 1;
+        updateXp(60);
+        res.style.background = '#dcf3e2';
+        res.style.color = '#195629';
+        res.textContent = '⭕ 정답! (' + oxCombo + '연속 콤보 · +60 XP)';
+      } else {
+        oxCombo = 0;
+        res.style.background = '#fde4e1';
+        res.style.color = '#8c2319';
+        res.textContent = '❌ 아쉽지만 오답! 콤보가 초기화됐어요.';
+      }
+      oxIdx = (oxIdx + 1) % OX_POOL.length;
+      document.getElementById('oxBadge').textContent = (oxIdx + 1) + ' / 5 · ' + oxCombo + '콤보';
+      document.getElementById('oxQuestion').textContent = OX_POOL[oxIdx].q;
+    }
+
+    let pledgeCount = 1042;
+    let pledgeJoined = false;
+    function joinPledge(btn, text) {
+      document.querySelectorAll('#tab-sim .dt-chip').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      if (!pledgeJoined) {
+        pledgeCount += 1;
+        pledgeJoined = true;
+        updateXp(50);
+      }
+      document.getElementById('pledgeCountBadge').textContent = '누적 참여 ' + pledgeCount.toLocaleString() + '명';
+      const res = document.getElementById('pledgeResult');
+      res.textContent = '🫡 다짐 등록 완료: “' + text + '” (+50 XP)';
+      res.classList.add('show');
+    }
+
+    // 장병 개인정보 설정 (추후 DB 연동 대비 JSON 스키마)
+    const PROFILE_KEY = 'mil_user_profile_v1';
+    function loadUserProfile() {
+      try {
+        const raw = localStorage.getItem(PROFILE_KEY);
+        return raw ? JSON.parse(raw) : {
+          name: '',
+          rank: '상병',
+          unit: '',
+          cohort: '2기-A조',
+          milId: '',
+          dischargeDate: ''
+        };
+      } catch (e) {
+        return { name: '', rank: '상병', unit: '', cohort: '2기-A조', milId: '', dischargeDate: '' };
+      }
+    }
+
+    function applyUserProfileToUI(p) {
+      const tag = document.getElementById('headerAnonTag');
+      if (tag) {
+        if (p.name || p.unit) {
+          tag.style.display = 'inline-block';
+          tag.textContent = [p.unit, p.name].filter(Boolean).join(' · ');
+        } else {
+          tag.style.display = 'none';
+        }
+      }
+      const rankEl = document.getElementById('rankText');
+      if (rankEl && p.rank) {
+        rankEl.textContent = '계급 Lv.3 · ' + p.rank;
+      }
+      const dtHead = document.querySelector('.dogtag-head');
+      if (dtHead) {
+        dtHead.textContent = 'ROK ARMY · PERSONAL GUARD TAG (' + (p.cohort || '2기-A조') + (p.unit ? ' · ' + p.unit : '') + ')';
+      }
+    }
+
+    function openProfileModal() {
+      const p = loadUserProfile();
+      document.getElementById('profName').value = p.name || '';
+      document.getElementById('profRank').value = p.rank || '상병';
+      document.getElementById('profUnit').value = p.unit || '';
+      document.getElementById('profCohort').value = p.cohort || '2기-A조';
+      document.getElementById('profMilId').value = p.milId || '';
+      document.getElementById('profDischarge').value = p.dischargeDate || '';
+      const msg = document.getElementById('profileSaveMsg');
+      msg.className = 'fact-result';
+      msg.textContent = '';
+      document.getElementById('profileModalBackdrop').classList.add('open');
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profileModalBackdrop').classList.remove('open');
+    }
+
+    function saveUserProfile() {
+      const profile = {
+        name: document.getElementById('profName').value.trim(),
+        rank: document.getElementById('profRank').value,
+        unit: document.getElementById('profUnit').value.trim(),
+        cohort: document.getElementById('profCohort').value.trim() || '2기-A조',
+        milId: document.getElementById('profMilId').value.trim(),
+        dischargeDate: document.getElementById('profDischarge').value,
+        updatedAt: new Date().toISOString()
+      };
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+      applyUserProfileToUI(profile);
+      const msg = document.getElementById('profileSaveMsg');
+      msg.style.background = '#dcf3e2';
+      msg.style.color = '#195629';
+      msg.textContent = '✅ 개인정보 저장 완료! 상단 헤더와 인식표에 반영되었습니다.';
+      msg.classList.add('show');
+    }
+
+    applyUserProfileToUI(loadUserProfile());
+
+    // 지휘관 리포트 & 실시간 데이터화
+    const ANALYTICS_KEY = 'mil_analytics_v1';
+    function getAnalytics() {
+      try {
+        const raw = localStorage.getItem(ANALYTICS_KEY);
+        return raw ? JSON.parse(raw) : { quizCorrect: 0, quizTotal: 0, oxCorrect: 0, oxTotal: 0, taCleared: false };
+      } catch (e) {
+        return { quizCorrect: 0, quizTotal: 0, oxCorrect: 0, oxTotal: 0, taCleared: false };
+      }
+    }
+    function saveAnalytics(patch) {
+      const cur = Object.assign(getAnalytics(), patch);
+      localStorage.setItem(ANALYTICS_KEY, JSON.stringify(cur));
+      refreshCommanderReport();
+    }
+
+    const PRESENCE_KEY = 'mil_presence_v1';
+    function getPresence() {
+      try {
+        const raw = localStorage.getItem(PRESENCE_KEY);
+        return raw ? JSON.parse(raw) : { visits: 1, lastSeenText: new Date().toLocaleTimeString('ko-KR') };
+      } catch (e) {
+        return { visits: 1, lastSeenText: new Date().toLocaleTimeString('ko-KR') };
+      }
+    }
+    (function trackPresence() {
+      const cur = getPresence();
+      cur.visits = (cur.visits || 0) + 1;
+      cur.lastSeenText = new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      cur.online = true;
+      localStorage.setItem(PRESENCE_KEY, JSON.stringify(cur));
+      setInterval(() => {
+        const now = getPresence();
+        now.lastSeenText = new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        localStorage.setItem(PRESENCE_KEY, JSON.stringify(now));
+      }, 30000);
+    })();
+
+    function refreshCommanderReport() {
+      const p = loadUserProfile();
+      const a = getAnalytics();
+      const el = document.getElementById('cmdLiveSummary');
+      if (!el) return;
+      const quizRate = a.quizTotal > 0 ? Math.round((a.quizCorrect / a.quizTotal) * 100) : 0;
+      const oxRate = a.oxTotal > 0 ? Math.round((a.oxCorrect / a.oxTotal) * 100) : 0;
+      el.innerHTML =
+        '<b>[현재 장병 실시간 평가 기록]</b><br>' +
+        '• 대상자: ' + (p.name || '익명(' + (p.cohort || '2기-A조') + ')') + ' / ' + (p.rank || '상병') + (p.unit ? ' (' + p.unit + ')' : '') + '<br>' +
+        '• 누적 XP: ' + currentXp + ' XP | 퀴즈: ' + a.quizCorrect + '/' + a.quizTotal + ' (' + quizRate + '%) | O/X: ' + a.oxCorrect + '/' + a.oxTotal + ' (' + oxRate + '%) | 타임어택: ' + (a.taCleared ? '완주' : '진행전');
+
+      const presEl = document.getElementById('cmdPresenceBox');
+      if (presEl) {
+        const pr = getPresence();
+        presEl.innerHTML =
+          '<div class="presence-pill-row">' +
+            '<div class="pres-pill pres-on">🟢 접속 197명 (98.5%)</div>' +
+            '<div class="pres-pill pres-off">⚪ 미접속 3명 (2소대 2 · 3소대 1)</div>' +
+          '</div>' +
+          '<div style="font-size:12px; font-weight:700; color:#14532d;">• 현재 기기: ● 접속 중 (누적 ' + pr.visits + '회 · 최근 ' + pr.lastSeenText + ')</div>';
+      }
+    }
+
+    function exportCommanderCsv() {
+      const p = loadUserProfile();
+      const a = getAnalytics();
+      const header = '성명,계급,소속,기수,군번,누적XP,퀴즈정답,퀴즈시도,OX정답,OX시도,타임어택완주,기록시각\n';
+      const row = [
+        p.name || '익명',
+        p.rank || '상병',
+        p.unit || '미입력',
+        p.cohort || '2기-A조',
+        p.milId || '미입력',
+        currentXp,
+        a.quizCorrect,
+        a.quizTotal,
+        a.oxCorrect,
+        a.oxTotal,
+        a.taCleared ? 'Y' : 'N',
+        new Date().toISOString()
+      ].map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',');
+      const blob = new Blob(['\uFEFF' + header + row], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = '정신전력_부대평가_리포트.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      const msg = document.getElementById('cmdExportMsg');
+      msg.style.background = '#dcf3e2';
+      msg.style.color = '#195629';
+      msg.textContent = '✅ CSV 파일 다운로드 완료! (엑셀에서 바로 열 수 있습니다)';
+      msg.classList.add('show');
+    }
+
+    const _origAnswerQuiz = answerQuiz;
+    answerQuiz = function(idx) {
+      const q = QUIZ_POOL[quizIdx];
+      const a = getAnalytics();
+      saveAnalytics({ quizTotal: a.quizTotal + 1, quizCorrect: a.quizCorrect + (idx === q.ans ? 1 : 0) });
+      _origAnswerQuiz(idx);
+    };
+    const _origAnswerOx = answerOx;
+    answerOx = function(pick) {
+      const cur = OX_POOL[oxIdx];
+      const a = getAnalytics();
+      saveAnalytics({ oxTotal: a.oxTotal + 1, oxCorrect: a.oxCorrect + (pick === cur.a ? 1 : 0) });
+      _origAnswerOx(pick);
+    };
+    const _origAnswerTA = answerTimeAttack;
+    answerTimeAttack = function(isCorrect) {
+      if (isCorrect && taStep === TA_STEPS.length - 1) saveAnalytics({ taCleared: true });
+      _origAnswerTA(isCorrect);
+    };
+
+    refreshCommanderReport();
+
+    // 주간 교육 주제 저장/적용 (금요일 국방일보 연동)
+    const WEEKLY_TOPIC_KEY = 'mil_weekly_topic_v1';
+    function loadWeeklyTopic() {
+      const saved = localStorage.getItem(WEEKLY_TOPIC_KEY);
+      if (saved) {
+        document.getElementById('weeklyTopicText').textContent = '“' + saved + '”';
+        const inp = document.getElementById('adminTopicInput');
+        if (inp) inp.value = saved;
+      }
+    }
+    function applyWeeklyTopic() {
+      const inp = document.getElementById('adminTopicInput');
+      const val = inp ? inp.value.trim() : '';
+      if (!val) return;
+      localStorage.setItem(WEEKLY_TOPIC_KEY, val);
+      document.getElementById('weeklyTopicText').textContent = '“' + val + '”';
+      const msg = document.getElementById('cmdExportMsg');
+      msg.style.background = '#dcf3e2';
+      msg.style.color = '#195629';
+      msg.textContent = '✅ 이번 주 교육 주제가 메인 대시보드에 즉시 반영되었습니다!';
+      msg.classList.add('show');
+    }
+    loadWeeklyTopic();
+  </script>
+</body>
+</html>
