@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
-<head><script src="auth_gate.js?v=2"></script>
+<head><script src="auth_gate.js?v=3"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>가족 대시보드</title>
@@ -8308,10 +8308,13 @@
         kidsNewsLastFetchMs = nowMs;
         try {
           fetch(SYNC_BASE + '/kidsNews.json')
-            .then(function (r) { return r.json(); })
+            .then(function (r) {
+              if (!r || r.ok === false) return null;
+              return r.json();
+            })
             .then(function (data) {
               kidsNewsFetching = false;
-              if (!data || !data.items || !data.items.length) return;
+              if (!data || data.error || !data.items || !data.items.length) return;
               var clean = [];
               for (var i = 0; i < data.items.length; i++) {
                 var it = data.items[i];
@@ -8889,7 +8892,8 @@
       });
 
       function applyRemoteSnapshot(obj) {
-        if (!obj || typeof obj !== 'object') return false;
+        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return false;
+        if (Object.prototype.hasOwnProperty.call(obj, 'error')) return false;
         let changed = false;
         isApplyingRemote = true;
         try {
@@ -9020,8 +9024,14 @@
 
       function syncPullAll() {
         fetch(SYNC_BASE + '.json')
-          .then(function (r) { return r.json(); })
+          .then(function (r) {
+            if (!r || r.ok === false || (typeof r.status === 'number' && (r.status < 200 || r.status >= 300))) {
+              throw new Error('sync http error');
+            }
+            return r.json();
+          })
           .then(function (data) {
+            if (data && typeof data === 'object' && Object.prototype.hasOwnProperty.call(data, 'error')) return;
             if (data === null) {
               const seed = {};
               let hasAny = false;

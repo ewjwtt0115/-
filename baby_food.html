@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
-<head><script src="auth_gate.js?v=2"></script>
+<head><script src="auth_gate.js?v=3"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="format-detection" content="telephone=no">
@@ -1253,7 +1253,8 @@
   }
 
   function applySnapshot(obj){
-    if (!obj || typeof obj !== 'object') return false;
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return false;
+    if (Object.prototype.hasOwnProperty.call(obj, 'error')) return false;
     var changed = false, incoming = {}, keys = Object.keys(obj), i, k, sv;
     for (i = 0; i < keys.length; i++){
       k = fbOrigKey(keys[i]);
@@ -1313,8 +1314,12 @@
     if (!canNet()){ setSync('off'); return; }
     try{
       fetch(SYNC_BASE + '.json')
-        .then(function(r){ return r.json(); })
+        .then(function(r){
+          if (!r || r.ok === false || (typeof r.status === 'number' && (r.status < 200 || r.status >= 300))) throw new Error('sync http error');
+          return r.json();
+        })
         .then(function(data){
+          if (data && typeof data === 'object' && Object.prototype.hasOwnProperty.call(data, 'error')){ setSync('off'); return; }
           if (data === null || data === undefined){
             pushAllLocal();
             if (rolloverMeals()) refreshSoon();
@@ -1403,8 +1408,12 @@
     setSync('wait');
     try{
       fetch(SYNC_BASE + '.json')
-        .then(function(r){ return r.json(); })
+        .then(function(r){
+          if (!r || r.ok === false || (typeof r.status === 'number' && (r.status < 200 || r.status >= 300))) throw new Error('sync http error');
+          return r.json();
+        })
         .then(function(data){
+          if (data && typeof data === 'object' && Object.prototype.hasOwnProperty.call(data, 'error')) throw new Error('sync error');
           if (remoteHasData(data)) applySnapshot(data);
           if (readIds() === null){
             syncQuiet = true;

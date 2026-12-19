@@ -182,13 +182,18 @@
     return false;
   }
 
-  /* 페이지가 쓰는 모든 요청(fetch, XMLHttpRequest)에 토큰을 자동으로 붙인다. */
+  /* 페이지가 쓰는 모든 요청(fetch, XMLHttpRequest, EventSource)에 토큰을 자동으로 붙인다. */
   try {
     var origFetch = window.fetch;
     if (typeof origFetch === 'function') {
       window.fetch = function (input, init) {
         if (typeof input === 'string') {
           input = authUrl(input);
+        } else if (input && typeof input === 'object' && typeof input.url === 'string') {
+          var nextUrl = authUrl(input.url);
+          if (nextUrl !== input.url && typeof window.Request === 'function') {
+            try { input = new window.Request(nextUrl, input); } catch (e2) {}
+          }
         }
         return origFetch.call(window, input, init);
       };
@@ -203,6 +208,28 @@
       args[1] = authUrl(url);
       return origOpen.apply(this, args);
     };
+  } catch (e) {}
+
+  /* 실시간 수신(EventSource)은 주소를 직접 넘기므로 따로 토큰을 붙인다. (ES5) */
+  try {
+    var OrigEventSource = window.EventSource;
+    if (typeof OrigEventSource === 'function') {
+      var AuthEventSource = function (url, config) {
+        var u = url;
+        if (typeof u === 'string') {
+          u = authUrl(u);
+        } else if (u && typeof u === 'object' && typeof u.href === 'string') {
+          u = authUrl(u.href);
+        }
+        if (arguments.length > 1) return new OrigEventSource(u, config);
+        return new OrigEventSource(u);
+      };
+      AuthEventSource.prototype = OrigEventSource.prototype;
+      AuthEventSource.CONNECTING = OrigEventSource.CONNECTING;
+      AuthEventSource.OPEN = OrigEventSource.OPEN;
+      AuthEventSource.CLOSED = OrigEventSource.CLOSED;
+      window.EventSource = AuthEventSource;
+    }
   } catch (e) {}
 
   function setMsg(text, color) {
