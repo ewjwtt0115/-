@@ -176,6 +176,36 @@
 
   .caption{ margin:12px 2px 0; font-size:12px; font-weight:700; color:var(--ink2); display:none; letter-spacing:-.2px; }
 
+  /* ── 재료 검색 ── */
+  .searchbar{
+    display:flex; align-items:center; gap:6px; height:50px;
+    margin-top:12px; padding:0 2px 0 13px;
+    border:1.5px solid var(--line2); border-radius:16px;
+    background:var(--card); min-width:0;
+    box-shadow:var(--shadow-sm);
+  }
+  .searchbar:focus-within{ border-color:var(--mint); }
+  .searchbar .sico{ flex:0 0 auto; font-size:15px; line-height:1; opacity:.8; }
+  .searchbar .sinput{
+    flex:1 1 auto; min-width:0; width:auto; height:100%; padding:0;
+    border:0 !important; border-radius:0 !important; background:transparent !important;
+    box-shadow:none !important;
+    font-family:inherit; font-size:16px; font-weight:700; color:var(--ink);
+    -webkit-appearance:none; appearance:none; outline:none;
+  }
+  .searchbar .sinput::placeholder{ color:var(--ink2); opacity:.7; font-weight:600; font-size:14.5px; }
+  .searchbar .sclear{
+    flex:0 0 auto; width:44px; height:44px; padding:0; border:0; border-radius:14px;
+    background:transparent; color:var(--ink2); font-family:inherit;
+    font-size:15px; font-weight:800; line-height:1; cursor:pointer;
+  }
+  .searchbar .sclear:active{ background:var(--line); }
+  .searchbar .sclear.off{ display:none; }
+  .searchhint{
+    margin:7px 3px 0; font-size:11.5px; font-weight:800; color:var(--mint-d);
+    letter-spacing:-.2px; line-height:1.4;
+  }
+
   /* ── list ── */
   .list{ display:grid; grid-template-columns:1fr; gap:10px; margin-top:12px; }
   @media (min-width:600px){ .list{ grid-template-columns:1fr 1fr; } }
@@ -950,6 +980,13 @@
       <button type="button" class="tab" data-filter="fridge">🧊 냉장</button>
       <button type="button" class="tab" data-filter="low">🛒 장보기</button>
     </nav>
+
+    <div class="searchbar" role="search">
+      <span class="sico" aria-hidden="true">🔍</span>
+      <input type="text" id="ingSearch" class="sinput" placeholder="재료 이름 검색 (예: 새송이, 당근)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="30" aria-label="재료 이름 검색">
+      <button type="button" class="sclear off" id="ingClear" aria-label="검색어 지우기">✕</button>
+    </div>
+    <p class="searchhint" id="searchHint" style="display:none"></p>
 
     <p class="caption" id="caption"></p>
 
@@ -2248,7 +2285,7 @@
   var emptyEl = el('empty');
   var toastEl = el('toast');
   var toastTimer = null;
-  var state = { tab:'cal', filter:'all', editing:null, qty:1, unit:'개', cubeG:15, cubeGTouched:false, storage:'freezer', openMeal:null, openDate:'' };
+  var state = { tab:'cal', filter:'all', q:'', editing:null, qty:1, unit:'개', cubeG:15, cubeGTouched:false, storage:'freezer', openMeal:null, openDate:'' };
 
   function toast(msg){
     toastEl.textContent = msg;
@@ -2446,6 +2483,61 @@
     }
   }
 
+  /* ── 재료 검색 ── */
+  function normQuery(s){
+    return String(s || '').replace(/^\s+|\s+$/g, '').toLowerCase();
+  }
+  function matchQuery(it, q){
+    if (!q) return true;
+    var nm = String(it.name || '').toLowerCase();
+    var mm = String(it.memo || '').toLowerCase();
+    return nm.indexOf(q) >= 0 || mm.indexOf(q) >= 0;
+  }
+  function filterByQuery(arr, q){
+    if (!q) return arr;
+    var out = [], i;
+    for (i = 0; i < arr.length; i++){ if (matchQuery(arr[i], q)) out.push(arr[i]); }
+    return out;
+  }
+  function dateMD(ds){
+    var p = String(ds || '').split('-'), y, m, d, dt;
+    if (p.length !== 3) return '';
+    y = parseInt(p[0], 10); m = parseInt(p[1], 10); d = parseInt(p[2], 10);
+    if (!y || !m || !d) return '';
+    dt = new Date(y, m - 1, d);
+    return m + '/' + d + '(' + WD[dt.getDay()] + ')';
+  }
+  /* 검색어에 맞는 재료를 앞으로 식단에서 쓰는 날 (최대 6일) */
+  function searchHintText(plan, items, q){
+    if (!q || !plan || !plan.all) return '';
+    var idHit = {}, i, j, rec, ds, seen = {}, days = [], out = [], extra = 0, lab;
+    for (i = 0; i < items.length; i++){ if (matchQuery(items[i], q)) idHit[items[i].id] = 1; }
+    for (i = 0; i < plan.all.length; i++){
+      rec = plan.all[i];
+      if (!rec || rec.miss || !rec.it || !rec.dates) continue;
+      if (!idHit[rec.it.id]) continue;
+      for (j = 0; j < rec.dates.length; j++){
+        ds = String(rec.dates[j] || '');
+        if (!ds || seen[ds]) continue;
+        seen[ds] = 1;
+        days.push(ds);
+      }
+    }
+    if (!days.length) return '';
+    days.sort();
+    for (i = 0; i < days.length; i++){
+      if (out.length >= 6){ extra++; continue; }
+      lab = dateMD(days[i]);
+      if (lab) out.push(lab);
+    }
+    if (!out.length) return '';
+    return '📅 식단에서 쓰는 날: ' + out.join(' · ') + (extra ? ' 외 ' + extra + '일' : '');
+  }
+  function paintSearchClear(){
+    var c = el('ingClear'), s = el('ingSearch');
+    if (c) c.className = 'sclear' + (s && s.value ? '' : ' off');
+  }
+
   function render(){
     var items = loadItems(), fz = [], ch = [], low = [], i, it;
     for (i = 0; i < items.length; i++){
@@ -2484,28 +2576,54 @@
 
     markActive();
 
-    var html = '', shown = 0;
-    if (state.filter === 'freezer'){ html = sectionHTML('freezer', '❄️ 냉동 큐브', fz); shown = fz.length; }
-    else if (state.filter === 'fridge'){ html = sectionHTML('fridge', '🧊 냉장', ch); shown = ch.length; }
+    var q = normQuery(state.q);
+    var vfz = filterByQuery(fz, q), vch = filterByQuery(ch, q), vlow = filterByQuery(low, q);
+
+    var html = '', shownItems = 0, shown = 0;
+    if (state.filter === 'freezer'){ html = sectionHTML('freezer', '❄️ 냉동 큐브', vfz); shownItems = vfz.length; }
+    else if (state.filter === 'fridge'){ html = sectionHTML('fridge', '🧊 냉장', vch); shownItems = vch.length; }
     else if (state.filter === 'low'){
-      var block = planBlockHTML(plan);
-      html = block + sectionHTML('buy', '🛒 잔여 2개 이하', low);
-      shown = low.length + (block ? 1 : 0);
+      if (q){
+        html = sectionHTML('buy', '🛒 잔여 2개 이하', vlow);
+        shownItems = vlow.length;
+      }else{
+        var block = planBlockHTML(plan);
+        html = block + sectionHTML('buy', '🛒 잔여 2개 이하', low);
+        shownItems = low.length + (block ? 1 : 0);
+      }
     }else{
-      html = sectionHTML('freezer', '❄️ 냉동 큐브', fz) + sectionHTML('fridge', '🧊 냉장', ch);
-      shown = items.length;
+      html = sectionHTML('freezer', '❄️ 냉동 큐브', vfz) + sectionHTML('fridge', '🧊 냉장', vch);
+      shownItems = vfz.length + vch.length;
     }
+    shown = shownItems;
 
     listEl.innerHTML = html;
 
-    var cap = (state.filter === 'low' && low.length) ? '위에서부터 1주 · 2주 순서예요 · 장 볼 때 이 화면만 보세요' : '';
+    var cap = '';
+    if (q){
+      cap = '🔍 “' + String(state.q).replace(/^\s+|\s+$/g, '') + '” 검색 결과 ' + shownItems + '가지';
+    }else if (state.filter === 'low' && low.length){
+      cap = '위에서부터 1주 · 2주 순서예요 · 장 볼 때 이 화면만 보세요';
+    }
     el('caption').textContent = cap;
     el('caption').style.display = cap ? 'block' : 'none';
 
+    var hintEl = el('searchHint'), htxt = q ? searchHintText(plan, items, q) : '';
+    if (hintEl){
+      hintEl.textContent = htxt;
+      hintEl.style.display = htxt ? 'block' : 'none';
+    }
+    paintSearchClear();
+
     if (shown === 0){
       emptyEl.style.display = 'block';
-      el('emptyFace').textContent = state.filter === 'low' ? '🧺' : '🐳';
-      el('emptyMsg').textContent = emptyText();
+      if (q){
+        el('emptyFace').textContent = '🔍';
+        el('emptyMsg').textContent = '검색 결과가 없어요';
+      }else{
+        el('emptyFace').textContent = state.filter === 'low' ? '🧺' : '🐳';
+        el('emptyMsg').textContent = emptyText();
+      }
     }else{
       emptyEl.style.display = 'none';
     }
@@ -3166,6 +3284,25 @@
     var t = e.target;
     while (t && t !== el('stats') && t.nodeType === 1 && !t.getAttribute('data-filter')) t = t.parentNode;
     if (t && t !== el('stats') && t.getAttribute('data-filter')) setFilter(t.getAttribute('data-filter'));
+  });
+
+  /* ── 이벤트 : 재료 검색 ── */
+  el('ingSearch').addEventListener('input', function(){
+    state.q = el('ingSearch').value;
+    render();
+  });
+  el('ingSearch').addEventListener('search', function(){
+    state.q = el('ingSearch').value;
+    render();
+  });
+  el('ingSearch').addEventListener('keydown', function(e){
+    if (e.key === 'Enter' || e.keyCode === 13){ try{ el('ingSearch').blur(); }catch(err){} }
+  });
+  el('ingClear').addEventListener('click', function(){
+    el('ingSearch').value = '';
+    state.q = '';
+    render();
+    try{ el('ingSearch').focus(); }catch(err){}
   });
 
   el('mainTabs').addEventListener('click', function(e){
