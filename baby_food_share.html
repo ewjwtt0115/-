@@ -906,6 +906,65 @@
   .ingpick{ scroll-margin-top:10px; scroll-margin-bottom:112px; }
   .daycard.pickopen{ padding-bottom:118px; }
 
+  /* ── 투입 재료 · 장보기 체크박스 ── */
+  .pchk{
+    flex:0 0 auto; width:44px; height:44px; padding:0; margin:-8px -7px -8px -8px;
+    border:0; background:transparent; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; font-family:inherit;
+  }
+  .pchk .pbox{
+    width:26px; height:26px; border-radius:9px; border:2px solid var(--line2);
+    background:var(--card); display:flex; align-items:center; justify-content:center;
+    font-style:normal; font-size:16px; font-weight:900; line-height:1; color:transparent;
+    transition:background .12s ease, border-color .12s ease, color .12s ease;
+  }
+  .pchk:active{ transform:scale(.94); }
+  .pchk.on .pbox{ background:var(--mint); border-color:var(--mint); color:var(--on-mint); }
+  .calcrow.checked{ background:var(--mint-soft); }
+  .calcrow.checked .cmain b{ text-decoration:line-through; color:var(--ink2); }
+  .calcrow.checked .ce, .calcrow.checked .camt, .calcrow.checked .cflag,
+  .calcrow.checked .crowstock, .calcrow.checked .crowbot, .calcrow.checked .caltsug{ opacity:.55; }
+  .calcrow.checked .pchk{ opacity:1; }
+  .needrow .pchk{ margin:-8px -6px -8px -9px; }
+  .needrow.checked{ background:var(--mint-soft); border-color:var(--mint-edge); }
+  .needrow.checked .nbody b{ text-decoration:line-through; color:var(--ink2); }
+  .needrow.checked .nemoji, .needrow.checked .nbody, .needrow.checked .nmore{ opacity:.55; }
+  .needrow.checked .pchk{ opacity:1; }
+  .card .cardpchk{ margin:-5px -7px -5px -8px; }
+  .card.chkdone{ background:var(--mint-soft); border-color:var(--mint-edge); }
+  .card.chkdone .thumb, .card.chkdone .namewrap, .card.chkdone .badge,
+  .card.chkdone .step, .card.chkdone .pips, .card.chkdone .memo{ opacity:.5; }
+  .card.chkdone .name .ntxt{ text-decoration:line-through; }
+  .prepbar{ display:flex; align-items:center; gap:6px; margin-top:7px; }
+  .prepbar .pbstat{ flex:1 1 auto; min-width:0; font-size:11px; font-weight:800; color:#8A5A1E; letter-spacing:-.2px; }
+  .prepbar .pbstat b{ font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:13px; color:#8A5A1E; }
+  .prepbar .pbstat.done, .prepbar .pbstat.done b{ color:var(--mint-d); }
+  @media (prefers-color-scheme: dark){
+    .prepbar .pbstat, .prepbar .pbstat b{ color:#E7C084; }
+    .prepbar .pbstat.done, .prepbar .pbstat.done b{ color:var(--mint-d); }
+  }
+  .prepbar .pbclr{
+    flex:0 0 auto; height:32px; padding:0 10px; border-radius:10px; cursor:pointer;
+    border:1.5px solid var(--line2); background:var(--card); color:var(--ink2);
+    font-family:inherit; font-size:11px; font-weight:800; letter-spacing:-.2px;
+  }
+  .prepbar .pbclr:active{ transform:scale(.95); }
+  .shopbar{
+    grid-column:1 / -1; display:flex; align-items:center; gap:8px;
+    padding:9px 11px; border-radius:16px;
+    background:var(--mint-soft); border:1.5px solid var(--mint-edge);
+  }
+  .shopbar .sbstat{ flex:1 1 auto; min-width:0; font-size:12.5px; font-weight:800; color:var(--mint-d); letter-spacing:-.2px; }
+  .shopbar .sbstat b{ font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:14px; color:var(--mint-d); }
+  .shopbar .sbclr{
+    flex:0 0 auto; min-height:36px; padding:0 12px; border-radius:11px; cursor:pointer;
+    border:1.5px solid var(--mint-edge); background:var(--card); color:var(--mint-d);
+    font-family:inherit; font-size:11.5px; font-weight:800; letter-spacing:-.2px;
+  }
+  .shopbar .sbclr:active{ transform:scale(.95); }
+  .shopbar.zero{ background:var(--card); border-color:var(--line2); }
+  .shopbar.zero .sbstat, .shopbar.zero .sbstat b{ color:var(--ink2); }
+
   /* ── add bar ── */
   .addbar{
     position:fixed; left:0; right:0; bottom:0; z-index:20;
@@ -2470,9 +2529,109 @@
     toastTimer = setTimeout(function(){ toastEl.className = 'toast'; }, 2200);
   }
 
+  /* ── 투입 재료 · 장보기 체크 저장 (기존 bf_meal_* · bf_item_* 와 별도 키) ── */
+  var PREP_PFX = MEAL_PFX.substring(0, MEAL_PFX.length - 5) + 'prep_';
+  var SHOP_CHK_KEY = MEAL_PFX.substring(0, MEAL_PFX.length - 5) + 'shop_chk';
+
+  function pushKeySync(k, s){
+    if (typeof remotePut !== 'function') return;
+    try{
+      if (s === null) remoteDel(k);
+      else remotePut(k, s);
+    }catch(e){}
+  }
+  function readKeySet(k){
+    var raw = null, arr = [], set = {}, i;
+    try{ raw = LS.getItem(k); }catch(e){ raw = null; }
+    if (!raw) return set;
+    try{ arr = JSON.parse(raw); }catch(e){ arr = []; }
+    if (!arr || typeof arr.length !== 'number') return set;
+    for (i = 0; i < arr.length; i++){ if (arr[i]) set[String(arr[i])] = 1; }
+    return set;
+  }
+  function writeKeySet(k, set){
+    var arr = [], key;
+    for (key in set){ if (Object.prototype.hasOwnProperty.call(set, key) && set[key]) arr.push(key); }
+    var s = arr.length ? JSON.stringify(arr) : null;
+    try{
+      if (s === null) LS.removeItem(k); else LS.setItem(k, s);
+    }catch(e){}
+    pushKeySync(k, s);
+  }
+  function prepKeyFor(ds, slot){ return PREP_PFX + ds + '_' + slotIdx(slot); }
+  function readPrepSet(ds, slot){ return readKeySet(prepKeyFor(ds, slot)); }
+  function writePrepSet(ds, slot, set){ writeKeySet(prepKeyFor(ds, slot), set); }
+  function mealByIdOn(id){
+    var meals = readDay(cal.sel), i;
+    for (i = 0; i < meals.length; i++){ if (meals[i].id === id) return meals[i]; }
+    return null;
+  }
+  function togglePrep(id, key){
+    if (!key) return;
+    var m = mealByIdOn(id);
+    if (!m) return;
+    var set = readPrepSet(cal.sel, m.slot);
+    if (set[key]) delete set[key]; else set[key] = 1;
+    writePrepSet(cal.sel, m.slot, set);
+    renderDay();
+  }
+  function clearPrep(id){
+    var m = mealByIdOn(id);
+    if (!m) return;
+    writePrepSet(cal.sel, m.slot, {});
+    renderDay();
+    toast('넣은 재료 체크를 모두 풀었어요');
+  }
+  function dropPrepKey(id, key){
+    var m = mealByIdOn(id);
+    if (!m || !key) return;
+    var set = readPrepSet(cal.sel, m.slot);
+    if (!set[key]) return;
+    delete set[key];
+    writePrepSet(cal.sel, m.slot, set);
+  }
+  function shopLabelOf(name){
+    var kws = coreKeywords(name);
+    return kws.length ? kws[0] : norm(name);
+  }
+  function shopKeyOf(name){ return 'n:' + shopLabelOf(name); }
+  function readShopSet(){ return readKeySet(SHOP_CHK_KEY); }
+  function writeShopSet(set){ writeKeySet(SHOP_CHK_KEY, set); }
+  function toggleShop(key){
+    if (!key) return;
+    var set = readShopSet();
+    if (set[key]) delete set[key]; else set[key] = 1;
+    writeShopSet(set);
+    render();
+  }
+  function clearShop(){
+    writeShopSet({});
+    render();
+    toast('장보기 체크를 모두 풀었어요');
+  }
+  function shopSummary(plan, low){
+    var seen = {}, keys = [], i, k, set = readShopSet(), changed = false, done = 0;
+    function addKey(kk){ if (kk && !seen[kk]){ seen[kk] = 1; keys.push(kk); } }
+    if (plan){
+      for (i = 0; i < plan.w1.length; i++) addKey(shopKeyOf(plan.w1[i].label));
+      for (i = 0; i < plan.w2.length; i++) addKey(shopKeyOf(plan.w2[i].label));
+      for (i = 0; i < plan.w3.length; i++) addKey(shopKeyOf(plan.w3[i].label));
+    }
+    if (low){ for (i = 0; i < low.length; i++) addKey(shopKeyOf(low[i].name)); }
+    for (k in set){
+      if (!Object.prototype.hasOwnProperty.call(set, k)) continue;
+      if (!seen[k]){ delete set[k]; changed = true; }
+    }
+    if (changed) writeShopSet(set);
+    for (i = 0; i < keys.length; i++){ if (set[keys[i]]) done++; }
+    return { total: keys.length, done: done, all: keys.length > 0 && done === keys.length };
+  }
+
   /* ── 예정 식단 부족 표시 ── */
-  function needRowHTML(rec, kind){
+  function needRowHTML(rec, kind, sset){
     var u = esc(rec.it.unit), have, sub, tag, cls = 'needrow' + (rec.miss ? ' miss' : '');
+    var sk = shopKeyOf(rec.label), chk = !!(sset || readShopSet())[sk];
+    if (chk) cls += ' checked';
     have = rec.miss ? '냉장고에 없음' : '남음 ' + rec.it.qty + u;
     if (kind === 'w2'){
       cls += ' w2';
@@ -2487,6 +2646,7 @@
       tag = rec.short1 + u + (rec.miss ? ' 사야 함' : ' 부족');
     }
     return '<div class="' + cls + '">' +
+      '<button type="button" class="pchk' + (chk ? ' on' : '') + '" data-act="shoptog" data-k="' + esc(sk) + '" aria-label="' + esc(rec.label) + (chk ? ' 담음 체크 해제' : ' 담음 체크') + '" aria-pressed="' + (chk ? 'true' : 'false') + '"><i class="pbox" aria-hidden="true">✓</i></button>' +
       '<span class="nemoji" aria-hidden="true">' + esc(rec.it.emoji) + '</span>' +
       '<span class="nbody"><b>' + esc(rec.label) + '</b><i>' + sub + '</i></span>' +
       '<span class="nmore">' + tag + '</span>' +
@@ -2544,6 +2704,7 @@
   function planBlockHTML(plan){
     if (!plan.future) return '';
     var n1 = plan.w1.length, n2 = plan.w2.length, n3 = plan.w3.length, i;
+    var sset = readShopSet();
     if (!n1 && !n2 && !n3){
       return '<div class="planblock"><div class="plan slim ok">' +
         '<span class="pf" aria-hidden="true">🍽</span>' +
@@ -2556,7 +2717,7 @@
       (n1 ? '<b>' + n1 + '</b>가지' : '<b>없음</b>') + '</span><span class="when">오늘~7일 뒤</span></div>';
     if (n1){
       h += '<div class="planrows">';
-      for (i = 0; i < n1; i++) h += needRowHTML(plan.w1[i], 'w1');
+      for (i = 0; i < n1; i++) h += needRowHTML(plan.w1[i], 'w1', sset);
       h += '</div>';
     }else{
       h += '<div class="planempty">이번 주는 지금 재료로 다 만들 수 있어요</div>';
@@ -2567,7 +2728,7 @@
       (n2 ? '<b>' + n2 + '</b>가지' : '<b>없음</b>') + '</span><span class="when">8~14일</span></div>';
     if (n2){
       h += '<div class="planrows">';
-      for (i = 0; i < n2; i++) h += needRowHTML(plan.w2[i], 'w2');
+      for (i = 0; i < n2; i++) h += needRowHTML(plan.w2[i], 'w2', sset);
       h += '</div>';
     }else{
       h += '<div class="planempty">다음 주에 더 살 재료는 없어요</div>';
@@ -2576,7 +2737,7 @@
 
     if (n3){
       h += '<details class="plan week w3"><summary><span class="wtag">🟡 그 이후 <b>' + n3 + '</b>가지</span><span class="chev"></span></summary><div class="planrows">';
-      for (i = 0; i < n3; i++) h += needRowHTML(plan.w3[i], 'w3');
+      for (i = 0; i < n3; i++) h += needRowHTML(plan.w3[i], 'w3', sset);
       h += '</div></details>';
     }
 
@@ -2592,7 +2753,7 @@
     return '<div class="pips' + (it.storage === 'fridge' ? ' chill' : '') + '">' + s + '</div>';
   }
 
-  function cardHTML(it){
+  function cardHTML(it, withChk){
     var cls = 'card ' + (it.storage === 'fridge' ? 'fridge' : 'freezer');
     if (it.qty === 0) cls += ' out';
     else if (it.qty <= 2) cls += ' low';
@@ -2613,9 +2774,17 @@
     var memo = it.memo ? '<div class="memo"><span class="memotag">메모</span>' + esc(it.memo) + '</div>' : '';
     var idAttr = esc(it.id);
     var nm = esc(it.name);
+    var chkBtn = '', chkSk = '', chkOn = false;
+    if (withChk){
+      chkSk = shopKeyOf(it.name);
+      chkOn = !!readShopSet()[chkSk];
+      if (chkOn) cls += ' chkdone';
+      chkBtn = '<button type="button" class="pchk cardpchk' + (chkOn ? ' on' : '') + '" data-act="shoptog" data-k="' + esc(chkSk) + '" aria-label="' + nm + (chkOn ? ' 담음 체크 해제' : ' 담음 체크') + '" aria-pressed="' + (chkOn ? 'true' : 'false') + '"><i class="pbox" aria-hidden="true">✓</i></button>';
+    }
 
     return '<div class="' + cls + '" data-id="' + idAttr + '">' +
       '<div class="cardhead">' +
+        chkBtn +
         '<div class="thumb" aria-hidden="true">' + esc(it.emoji) + '</div>' +
         '<div class="namewrap"><div class="name"><span class="ntxt">' + nm + '</span><em class="gchip">' + esc(cubeLabel(it)) + '</em></div><div class="meta">' + meta + '</div></div>' +
         badge +
@@ -2634,7 +2803,7 @@
     if (!arr.length) return '';
     var h = '<div class="sechead ' + kind + '">' + title + ' <b>' + arr.length + '</b></div>';
     var s = '', i;
-    for (i = 0; i < arr.length; i++) s += cardHTML(arr[i]);
+    for (i = 0; i < arr.length; i++) s += cardHTML(arr[i], kind === 'buy');
     return h + s;
   }
 
@@ -2772,6 +2941,17 @@
       shownItems = vfz.length + vch.length;
     }
     shown = shownItems;
+
+    /* 🛒 장보기 체크 요약 (1주·2주·그 이후 + 잔여 2개 이하) */
+    if (state.filter === 'low' && !q && shownItems > 0){
+      var ssum = shopSummary(plan, low);
+      if (ssum.total > 0){
+        html = '<div class="shopbar' + (ssum.all ? ' done' : '') + '">' +
+          '<span class="sbstat">🛒 <b>' + ssum.done + '/' + ssum.total + '</b> 담음' + (ssum.all ? ' · 다 담았어요!' : '') + '</span>' +
+          (ssum.done > 0 ? '<button type="button" class="sbclr" data-act="shopclear" aria-label="장보기 체크 모두 해제">체크 해제</button>' : '') +
+        '</div>' + html;
+      }
+    }
 
     listEl.innerHTML = html;
 
@@ -3613,6 +3793,7 @@
     dropAmountsFor(m, terms);
     if (state.ingEdit && state.ingEdit.id === id) state.ingEdit = null;
     writeDay(cal.sel, fd.meals);
+    dropPrepKey(id, key);
     lastRemove = snap;
     renderDay(); render();
     renderPlanBox();
@@ -3660,6 +3841,7 @@
     dropAmountsFor(m, terms);
     state.ingEdit = null;
     writeDay(cal.sel, fd.meals);
+    dropPrepKey(id, key);
     renderDay(); renderPlanBox();
     toast(ctx.label + ' → ' + newName);
   }
@@ -3715,8 +3897,19 @@
     var kind = baseKindOfMeal(m, needs);
     var baseG = (kind === 'oat') ? '100g(조리 후)' : '100g';
     var pick = (state.ingEdit && state.ingEdit.id === m.id) ? state.ingEdit : null;
+    var prepSet = readPrepSet(cal.sel, m.slot);
+    var prepTotal = needs.length + extra.length, prepDone = 0, pi;
+    for (pi = 0; pi < needs.length; pi++){ if (prepSet['it:' + needs[pi].entry.it.id]) prepDone++; }
+    for (pi = 0; pi < extra.length; pi++){ if (prepSet['x:' + extra[pi].label]) prepDone++; }
     var h = '<div class="calc">' +
       '<div class="calchead"><span>🥣 투입 재료 계산</span><span class="cserv">' + days + '일치 기준</span></div>';
+    if (prepTotal){
+      var prepAll = (prepDone === prepTotal);
+      h += '<div class="prepbar">' +
+        '<span class="pbstat' + (prepAll ? ' done' : '') + '">' + (prepAll ? '🎉 <b>다 넣었어요!</b>' : '🥄 <b>' + prepDone + '/' + prepTotal + '</b> 넣음') + '</span>' +
+        (prepDone > 0 ? '<button type="button" class="pbclr" data-act="prepclear" data-id="' + esc(m.id) + '" aria-label="넣은 재료 체크 모두 해제">체크 해제</button>' : '') +
+      '</div>';
+    }
     if (!needs.length && !extra.length){
       h += '<div class="calcempty">이 메뉴에서 재료를 찾지 못했어요<br>아래 <b>＋ 재료 추가</b>로 재료를 넣거나 ✎ 에서 재료를 적어 보세요</div>' +
         ingAddBtnHTML(m) + (pick ? ingPickHTML(m, pick, idx) : '') + '</div>';
@@ -3735,7 +3928,7 @@
     }
     h += '</div><div class="calcrows">';
 
-    var i, nd, it, flag, cls, shortN = 0, top1 = 0, topN = 0, g, u, take, frac = false, ck, askHere, cu, altHint, pickShown = false;
+    var i, nd, it, flag, cls, shortN = 0, top1 = 0, topN = 0, g, u, take, frac = false, ck, askHere, cu, altHint, pickShown = false, chkOn = false;
     for (i = 0; i < needs.length; i++){
       nd = needs[i]; it = nd.entry.it; g = nd.g; u = it.unit; cu = countUnit(u);
       if (Math.abs(nd.total - Math.round(nd.total)) > 0.001) frac = true;
@@ -3746,8 +3939,10 @@
       ck = 'it:' + it.id;
       askHere = !!(state.delAsk && state.delAsk.id === m.id && state.delAsk.k === ck);
       altHint = (it.qty <= 0) ? subHintText(nd.entry.label) : '';
-      h += '<div class="calcrow' + (nd.base ? ' base' : '') + (askHere ? ' asking' : '') + '">' +
+      chkOn = !!prepSet[ck];
+      h += '<div class="calcrow' + (nd.base ? ' base' : '') + (askHere ? ' asking' : '') + (chkOn ? ' checked' : '') + '">' +
         '<div class="crowtop">' +
+          '<button type="button" class="pchk' + (chkOn ? ' on' : '') + '" data-act="preptog" data-id="' + esc(m.id) + '" data-k="' + esc(ck) + '" aria-label="' + esc(nd.entry.label) + (chkOn ? ' 넣음 체크 해제' : ' 넣음 체크') + '" aria-pressed="' + (chkOn ? 'true' : 'false') + '"><i class="pbox" aria-hidden="true">✓</i></button>' +
           '<span class="ce" aria-hidden="true">' + esc(it.emoji) + '</span>' +
           '<span class="cmain"><b>' + esc(nd.entry.label) + (nd.base ? '<em class="btag">베이스</em>' : '') + '</b></span>' +
           '<button type="button" class="camt" data-act="amt" data-id="' + esc(m.id) + '" data-k="' + esc(nd.entry.label) + '" aria-label="' + esc(nd.entry.label) + ' 1회량 바꾸기">' + amountText(nd.total, u) + ' (' + fmtG(nd.grams) + 'g)</button>' +
@@ -3787,8 +3982,10 @@
       ck = 'x:' + extra[i].label;
       askHere = !!(state.delAsk && state.delAsk.id === m.id && state.delAsk.k === ck);
       altHint = subHintText(extra[i].label);
-      h += '<div class="calcrow miss' + (askHere ? ' asking' : '') + '">' +
+      chkOn = !!prepSet[ck];
+      h += '<div class="calcrow miss' + (askHere ? ' asking' : '') + (chkOn ? ' checked' : '') + '">' +
         '<div class="crowtop">' +
+          '<button type="button" class="pchk' + (chkOn ? ' on' : '') + '" data-act="preptog" data-id="' + esc(m.id) + '" data-k="' + esc(ck) + '" aria-label="' + esc(extra[i].label) + (chkOn ? ' 넣음 체크 해제' : ' 넣음 체크') + '" aria-pressed="' + (chkOn ? 'true' : 'false') + '"><i class="pbox" aria-hidden="true">✓</i></button>' +
           '<span class="ce" aria-hidden="true">➕</span>' +
           '<span class="cmain"><b>' + esc(extra[i].label) + '</b></span>' +
           '<span class="camt static">' + amountText(extra[i].total, '개') + ' (' + fmtG(extra[i].grams) + 'g)</span>' +
@@ -4166,6 +4363,8 @@
     if (act === 'dec') step(id, -1);
     else if (act === 'inc') step(id, 1);
     else if (act === 'edit') openSheet(id);
+    else if (act === 'shoptog') toggleShop(node.getAttribute('data-k'));
+    else if (act === 'shopclear') clearShop();
   });
 
   el('tabs').addEventListener('click', function(e){
@@ -4313,6 +4512,8 @@
       else if (act === 'qinc') stepCalcQty(id, 1);
       else if (act === 'undorm') undoRemove();
       else if (act === 'ingpick') pickMealIng(id, hitAct.getAttribute('data-v'));
+      else if (act === 'preptog') togglePrep(id, hitAct.getAttribute('data-k'));
+      else if (act === 'prepclear') clearPrep(id);
       else if (act === 'ingpickclose'){ state.ingEdit = null; renderDay(); }
       return;
     }
