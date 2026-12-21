@@ -671,12 +671,12 @@
     padding:0 10px; font-size:10.5px; border-style:dashed;
     color:var(--coral-d); background:transparent; border-color:var(--coral-edge);
   }
-  .cact.yes{ color:#fff; background:var(--coral); border-color:var(--coral); border-style:solid; }
+  .cact.yes{ color:#fff; background:var(--coral-d); border-color:var(--coral-d); border-style:solid; }
   .cact.no{ color:var(--ink2); background:var(--card); border-style:solid; }
   @media (prefers-color-scheme: dark){
     .cact.swap{ color:var(--sky-d); background:var(--sky-soft); }
     .cact.del{ color:var(--coral-d); background:transparent; }
-    .cact.yes{ color:#2A120C; background:var(--coral); border-color:var(--coral); }
+    .cact.yes{ color:#2A120C; background:var(--coral-d); border-color:var(--coral-d); }
   }
   .cacts.wide{ flex:1 1 auto; min-width:0; gap:8px; justify-content:space-between; }
   /* ── 투입 재료 줄의 재고 수량 − / + ── */
@@ -712,7 +712,7 @@
   }
   .cdelq{ flex:1 1 auto; min-width:0; font-size:11px; font-weight:800; color:var(--ink); letter-spacing:-.2px; line-height:1.35; }
   .cdelbtns{ flex:0 0 auto; display:flex; gap:5px; }
-  .cdelbtns .cact{ height:40px; padding:0 11px; }
+  .cdelbtns .cact{ flex:0 0 auto; min-width:48px; padding:0 12px; }
   .calcrow .ce{ flex:0 0 auto; font-size:15px; line-height:1; }
   .calcrow .cmain{ flex:1 1 auto; min-width:0; }
   .calcrow .cmain b{
