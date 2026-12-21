@@ -850,6 +850,61 @@
   }
   .ipopt.custom b{ flex:none; color:var(--mint-d); }
   .ipempty{ margin:8px 2px 2px; font-size:11.5px; font-weight:700; color:var(--ink2); text-align:center; }
+  /* ── 추천 대체 재료 (바꾸기 피커 맨 위) ── */
+  .iprecbox{
+    margin-top:6px; padding:6px 6px 7px; border-radius:13px;
+    background:var(--sky-soft); border:1.5px solid var(--line2);
+  }
+  .iprechead{ display:flex; align-items:baseline; gap:6px; margin:1px 1px 5px; }
+  .iprechead b{
+    flex:0 0 auto; font-family:'Jua','Pretendard',sans-serif; font-weight:400;
+    font-size:13px; color:var(--sky-d); letter-spacing:-.2px;
+  }
+  .iprechead span{
+    flex:1 1 auto; min-width:0; text-align:right; font-size:9.5px; font-weight:800;
+    color:var(--ink2); letter-spacing:-.2px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .iprecgrid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; }
+  .iprecopt{
+    display:flex; flex-direction:column; align-items:stretch; gap:2px;
+    width:100%; min-width:0; min-height:50px; padding:5px 6px 6px;
+    border:1.5px solid var(--line2); border-radius:12px; background:var(--card);
+    color:var(--ink); font-family:inherit; cursor:pointer; text-align:left;
+  }
+  @media (prefers-color-scheme: dark){ .iprecopt{ background:#2C241F; } }
+  .iprecopt:active{ transform:scale(.97); }
+  .iprecopt.zero{ border-style:dashed; }
+  .iprectop{ display:flex; align-items:center; gap:4px; min-width:0; }
+  .iprectop b{
+    flex:0 1 auto; min-width:0; font-size:12px; font-weight:800; letter-spacing:-.2px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .iprecst{
+    flex:0 0 auto; margin-left:auto; padding:1px 4px; border-radius:999px;
+    background:var(--mint-soft); color:var(--mint-d); font-size:9px; font-weight:800; letter-spacing:-.2px;
+    white-space:nowrap;
+  }
+  .iprecst.zero{ background:var(--coral-soft); color:var(--coral-d); }
+  .iprecst.none{ background:var(--line); color:var(--ink2); }
+  .iprecbot{ display:flex; align-items:center; gap:4px; min-width:0; }
+  .iprecbot .ipreason{
+    flex:1 1 auto; min-width:0; font-style:normal; font-size:9.5px; font-weight:700;
+    color:var(--ink2); letter-spacing:-.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .ipreceat{
+    flex:0 0 auto; font-style:normal; font-size:8.5px; font-weight:800; letter-spacing:-.2px;
+    color:#8A5A1E; background:var(--butter-soft); border-radius:999px; padding:1px 4px; white-space:nowrap;
+  }
+  /* ── 부족·미등록 재료 줄의 추천 대체 한 줄 힌트 ── */
+  .caltsug{
+    margin:6px 1px 0; font-size:10.5px; font-weight:800; color:var(--sky-d);
+    letter-spacing:-.2px; line-height:1.35;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  /* 인라인으로 열린 피커가 아래 고정 버튼(＋ 식단 추가)에 가리지 않게 여백 */
+  .ingpick{ scroll-margin-top:10px; scroll-margin-bottom:112px; }
+  .daycard.pickopen{ padding-bottom:118px; }
 
   /* ── add bar ── */
   .addbar{
@@ -3154,7 +3209,9 @@
         else if (newName === null) hOut = '';
         else {
           var suf = baseSuffixOf(head);
-          hOut = (suf && norm(suf) === norm(newName)) ? newName : (newName + suf);
+          if (suf && norm(suf) === norm(newName)) hOut = newName;
+          else if (suf && (newName.indexOf('죽') >= 0 || newName.indexOf('오트밀') >= 0 || newName.indexOf('무른밥') >= 0 || newName.indexOf('진밥') >= 0)) hOut = newName;
+          else hOut = newName + suf;
         }
       }else{
         res = menuTokenEdit(head, terms, newName, lex);
@@ -3207,6 +3264,202 @@
     var out = [];
     for (i = 0; i < arr.length; i++) out.push(arr[i].w);
     return out;
+  }
+  /* ══════════════════════════════════════════════════════════════
+     추천 대체 재료 — 후기 이유식 기준 안전·실용 조합
+     [이름, 한 줄 이유]. 바꾸기 피커 맨 위와 부족 줄 힌트에 쓴다.
+     ══════════════════════════════════════════════════════════════ */
+  var SUB_MAP = {
+    '애호박': [['배추','수분·단맛 비슷'], ['무','수분 많고 부드러움'], ['단호박','단맛·노란색 대체'], ['브로콜리','녹색 채소 대체'], ['청경채','연한 잎·줄기 대체'], ['오이','수분·아삭함 비슷'], ['감자','부드러운 전분 대체']],
+    '양송이': [['새송이','식감·향 비슷'], ['표고버섯','버섯 향 대체'], ['느타리버섯','부드러운 버섯 대체'], ['팽이버섯','잘게 썬 버섯 대체']],
+    '새송이': [['양송이','식감·향 비슷'], ['표고버섯','버섯 향 대체'], ['느타리버섯','부드러운 버섯 대체'], ['팽이버섯','잘게 썬 버섯 대체']],
+    '팽이버섯': [['새송이','식감 대체 1:1'], ['양송이','버섯 향 대체'], ['느타리버섯','부드러운 버섯 대체']],
+    '느타리버섯': [['새송이','식감 대체 1:1'], ['양송이','버섯 향 대체'], ['팽이버섯','잘게 썬 버섯 대체']],
+    '표고버섯': [['새송이','식감 대체 1:1'], ['양송이','버섯 향 대체'], ['느타리버섯','부드러운 버섯 대체'], ['팽이버섯','잘게 썬 버섯 대체']],
+    '검은콩': [['완두콩','식감·크기 비슷'], ['두부','콩 단백질 대체'], ['병아리콩','콩알 대체'], ['렌틸콩','부드러운 콩 대체'], ['소고기','철분·단백질 대체'], ['닭고기','고기 단백질 대체']],
+    '두부': [['대구살','부드러운 단백질'], ['흰살생선','부드러운 단백질'], ['달걀','부드러운 단백질'], ['소고기','고기 단백질 대체'], ['닭고기','고기 단백질 대체'], ['완두콩','식물성 단백질']],
+    '현미': [['차조','작은 알갱이 곡물'], ['보리','무른밥 베이스 대체'], ['오트밀','부드러운 곡물 대체'], ['수수죽','붉은 곡물 죽 대체'], ['무른밥','기본 무른밥 대체'], ['쌀','기본 무른밥 대체']],
+    '차조': [['현미','작은 알갱이 곡물'], ['보리','무른밥 베이스 대체'], ['오트밀','부드러운 곡물 대체'], ['수수죽','붉은 곡물 죽 대체'], ['무른밥','기본 무른밥 대체']],
+    '시금치': [['청경채','연한 잎채소 대체'], ['비타민','녹색 잎채소 대체'], ['아욱','잎채소 대체'], ['브로콜리','녹색 채소 대체'], ['근대','잎채소 대체']],
+    '청경채': [['시금치','녹색 잎채소 대체'], ['비타민','녹색 잎채소 대체'], ['배추','연한 잎·줄기 대체'], ['근대','잎채소 대체'], ['아욱','잎채소 대체']],
+    '비타민': [['청경채','녹색 잎채소 대체'], ['시금치','녹색 잎채소 대체'], ['근대','잎채소 대체'], ['아욱','잎채소 대체'], ['배추','연한 잎·줄기 대체']],
+    '근대': [['시금치','녹색 잎채소 대체'], ['청경채','녹색 잎채소 대체'], ['비타민','녹색 잎채소 대체'], ['아욱','잎채소 대체']],
+    '배추': [['무','수분·부드러움 비슷'], ['애호박','부드러운 채소 1:1'], ['청경채','연한 잎·줄기 대체'], ['양배추','잎채소 1:1 대체'], ['브로콜리','녹색 채소 대체']],
+    '양배추': [['배추','잎채소 1:1 대체'], ['무','수분·부드러움 비슷'], ['브로콜리','녹색 채소 대체'], ['애호박','부드러운 채소 1:1']],
+    '무': [['배추','수분·부드러움 비슷'], ['애호박','수분·단맛 비슷'], ['감자','부드러운 뿌리채소'], ['당근','뿌리채소 대체'], ['양파','단맛을 내는 채소']],
+    '당근': [['단호박','단맛·주황색 대체'], ['고구마','단맛·주황색 대체'], ['애호박','부드러운 채소 1:1'], ['무','뿌리채소 대체'], ['파프리카','단맛·색 대체']],
+    '단호박': [['고구마','단맛·식감 비슷'], ['감자','부드러운 전분 대체'], ['당근','단맛·주황색 대체'], ['애호박','수분·단맛 비슷']],
+    '고구마': [['단호박','단맛·식감 비슷'], ['감자','부드러운 전분 대체'], ['당근','단맛·주황색 대체']],
+    '브로콜리': [['애호박','부드러운 채소 1:1'], ['시금치','녹색 채소 대체'], ['청경채','녹색 채소 대체'], ['양배추','십자화과 채소 대체'], ['콜리플라워','같은 꽃솟 채소']],
+    '소고기': [['한우스틱','같은 소고기 부위'], ['닭고기','고기 단백질 대체'], ['대구살','부드러운 단백질'], ['두부','부드러운 단백질'], ['달걀','단백질 대체']],
+    '한우스틱': [['소고기','같은 소고기 부위'], ['닭고기','고기 단백질 대체'], ['대구살','부드러운 단백질'], ['두부','부드러운 단백질']],
+    '닭고기': [['소고기','고기 단백질 대체'], ['대구살','부드러운 단백질'], ['흰살생선','부드러운 단백질'], ['두부','부드러운 단백질'], ['달걀','단백질 대체']],
+    '대구살': [['대구살','같은 흰살생선'], ['흰살생선','같은 흰살생선'], ['닭고기','고기 단백질 대체'], ['두부','부드러운 단백질'], ['소고기','고기 단백질 대체']],
+    '흰살생선': [['대구살','같은 흰살생선'], ['흰살생선','같은 흰살생선'], ['닭고기','고기 단백질 대체'], ['두부','부드러운 단백질'], ['소고기','고기 단백질 대체']],
+    '양파': [['애호박','수분·단맛 비슷'], ['무','수분·부드러움 비슷'], ['배추','연한 잎·줄기 대체'], ['당근','뿌리채소 대체']],
+    '토마토': [['파프리카','단맛·색 대체'], ['단호박','단맛·주황색 대체'], ['당근','단맛·주황색 대체'], ['애호박','수분·단맛 비슷']],
+    '파프리카': [['토마토','단맛·색 대체'], ['당근','단맛·주황색 대체'], ['브로콜리','녹색 채소 대체'], ['애호박','부드러운 채소 1:1']],
+    '연근': [['감자','부드러운 뿌리채소'], ['무','부드러운 뿌리채소'], ['애호박','부드러운 채소 1:1'], ['우엉','뿌리채소 대체']],
+    '감자': [['고구마','부드러운 전분 대체'], ['단호박','부드러운 전분 대체'], ['무','부드러운 뿌리채소'], ['연근','뿌리채소 대체']],
+    '아욱': [['시금치','녹색 잎채소 대체'], ['근대','잎채소 대체'], ['청경채','녹색 잎채소 대체'], ['비타민','녹색 잎채소 대체']],
+    '완두콩': [['검은콩','식감·크기 비슷'], ['두부','콩 단백질 대체'], ['브로콜리','녹색 채소 대체'], ['애호박','부드러운 채소 1:1']],
+    '사과': [['배','과일 대체'], ['단호박','단맛·식감 비슷'], ['고구마','단맛·식감 비슷']]
+  };
+  /* 같은 재료를 부르는 다른 이름 (냉장고 이름과 이어 줄 때) */
+  var SUB_ALIAS = {
+    '양송이': ['양송이', '양송이버섯'],
+    '새송이': ['새송이', '새송이버섯'],
+    '표고버섯': ['표고버섯', '표고'],
+    '느타리버섯': ['느타리버섯', '느타리'],
+    '팽이버섯': ['팽이버섯', '팽이'],
+    '대구살': ['대구살', '대구'],
+    '흰살생선': ['흰살생선', '생선'],
+    '한우스틱': ['한우스틱', '한우'],
+    '소고기': ['소고기', '쇠고기'],
+    '닭고기': ['닭고기', '닭가슴살', '닭안심', '닭'],
+    '달걀': ['달걀', '계란', '노른자']
+  };
+
+  /* 재료 이름 → SUB_MAP 열쇠 (버섯 이름·동의어도 받아 준다) */
+  function subKeyOf(name){
+    var n = norm(name), i, j, grp, w;
+    if (!n) return '';
+    if (SUB_MAP[n]) return n;
+    if (n.length > 2 && n.substring(n.length - 2) === '버섯' && SUB_MAP[n.substring(0, n.length - 2)]) return n.substring(0, n.length - 2);
+    if (SUB_MAP[n + '버섯']) return n + '버섯';
+    for (i = 0; i < ALIAS.length; i++){
+      grp = ALIAS[i].words;
+      for (j = 0; j < grp.length; j++){
+        if (norm(grp[j]) === n){
+          for (j = 0; j < grp.length; j++){
+            w = norm(grp[j]);
+            if (SUB_MAP[w]) return w;
+          }
+        }
+      }
+    }
+    return '';
+  }
+  function subListOf(label){
+    var k = subKeyOf(label);
+    return k ? SUB_MAP[k] : null;
+  }
+  /* 대체 재료 이름이 냉장고 어느 재료인지 찾는다 (이름·라벨 같으면 먼저) */
+  function subInvFor(idx, cand){
+    var nc = norm(cand), names = SUB_ALIAS[nc] || [nc], i, j, k, e, wn;
+    for (i = 0; i < idx.length; i++){
+      e = idx[i];
+      if (norm(e.it.name) === nc || norm(e.label) === nc) return e;
+    }
+    for (i = 0; i < idx.length; i++){
+      e = idx[i];
+      for (j = 0; j < names.length; j++){
+        wn = norm(names[j]);
+        if (norm(e.it.name) === wn || norm(e.label) === wn) return e;
+        for (k = 0; k < e.kws.length; k++){ if (e.kws[k] === wn) return e; }
+      }
+    }
+    return null;
+  }
+  /* 지난 날(오늘 이전)에 먹었어요(done) 표시된 식단에 쓰인 재료 */
+  function eatenSetOf(idx){
+    var set = {}, dates = mealDates(), today = todayYmd(), i, j, k, h, meals, words, hits;
+    for (i = 0; i < dates.length; i++){
+      if (dates[i] >= today) continue;
+      meals = readDay(dates[i]);
+      for (j = 0; j < meals.length; j++){
+        if (!meals[j].done) continue;
+        words = mealIngredients(meals[j], idx);
+        for (k = 0; k < words.length; k++){
+          set[norm(words[k])] = 1;
+          hits = itemForWord(idx, words[k]);
+          for (h = 0; h < hits.length; h++){
+            set[norm(hits[h].label)] = 1;
+            set[norm(hits[h].it.name)] = 1;
+          }
+        }
+      }
+    }
+    return set;
+  }
+  /* 이 줄(바꾸기 대상)의 추천 대체 후보 — 보유(qty>0) → 0알·미등록 순, 매핑 순서 유지 */
+  function subCandidates(m, ctx, idx){
+    var list = subListOf(ctx.label), out = [], eaten, needs, extra, seenOut = {};
+    var i, j, cand, reason, inv, nm, qty, dup, e;
+    if (!list) return out;
+    eaten = eatenSetOf(idx);
+    needs = mealNeeds(m, idx);
+    extra = unregisteredNeeds(m, idx);
+    for (i = 0; i < list.length; i++){
+      cand = list[i][0]; reason = list[i][1];
+      if (norm(cand) === norm(ctx.label)) continue;
+      if (ctx.kind === 'need' && ctx.entry && norm(cand) === norm(ctx.entry.it.name)) continue;
+      inv = subInvFor(idx, cand);
+      if (inv && ctx.kind === 'need' && ctx.entry && inv.it.id === ctx.entry.it.id) continue;
+      nm = inv ? inv.label : cand;
+      if (norm(nm) === norm(ctx.label)) continue;
+      if (seenOut[norm(nm)]) continue;
+      dup = false;
+      for (j = 0; j < needs.length; j++){
+        if (ctx.kind === 'need' && ctx.entry && needs[j].entry.it.id === ctx.entry.it.id) continue;
+        if (inv && needs[j].entry.it.id === inv.it.id){ dup = true; break; }
+        if (norm(needs[j].entry.label) === norm(nm) || norm(needs[j].entry.it.name) === norm(nm)){ dup = true; break; }
+      }
+      if (!dup){
+        for (j = 0; j < extra.length; j++){
+          if (ctx.kind === 'extra' && norm(extra[j].label) === norm(ctx.label)) continue;
+          if (norm(extra[j].label) === norm(nm)){ dup = true; break; }
+        }
+      }
+      if (dup) continue;
+      seenOut[norm(nm)] = 1;
+      qty = inv ? inv.it.qty : -1;
+      e = { name: nm, label: nm, reason: reason, inv: inv, qty: qty,
+        unit: inv ? countUnit(inv.it.unit) : '', eaten: false, ord: i };
+      e.eaten = !!(eaten[norm(cand)] || eaten[norm(nm)] || (inv && eaten[norm(inv.it.name)]));
+      out.push(e);
+    }
+    out.sort(function(a, b){
+      var ga = a.qty > 0 ? 0 : 1, gb = b.qty > 0 ? 0 : 1;
+      if (ga !== gb) return ga - gb;
+      return a.ord - b.ord;
+    });
+    return out;
+  }
+  /* 바꾸기 피커 맨 위의 추천 대체 재료 2열 칩 */
+  function subRecHTML(m, pick, idx){
+    var fd = dayMeal(pick.id);
+    if (!fd) return '';
+    var ctx = rowContext(fd.m, pick.k);
+    if (!ctx) return '';
+    var list = subCandidates(fd.m, ctx, idx), i, c, h, st, aria;
+    if (!list.length) return '';
+    h = '<div class="iprecbox" id="ingPickRec">' +
+      '<div class="iprechead"><b>🔁 추천 대체 재료</b><span>보유 재고 먼저 · 먹어본 재료 표시</span></div>' +
+      '<div class="iprecgrid">';
+    for (i = 0; i < list.length; i++){
+      c = list[i];
+      if (c.qty > 0) st = '<span class="iprecst">보유 ' + c.qty + c.unit + '</span>';
+      else if (c.qty === 0) st = '<span class="iprecst zero">0' + c.unit + '</span>';
+      else st = '<span class="iprecst none">미등록</span>';
+      aria = ctx.label + ' 대신 ' + c.label + ' 고르기' + (c.qty > 0 ? ' (보유 ' + c.qty + c.unit + ')' : '') + (c.eaten ? ' 먹어봄' : '');
+      h += '<button type="button" class="iprecopt' + (c.qty === 0 ? ' zero' : '') + '" data-act="ingpick" data-id="' + esc(pick.id) + '" data-v="' + esc(c.label) + '" aria-label="' + esc(aria) + '">' +
+        '<span class="iprectop"><b>' + esc(c.name) + '</b>' + st + '</span>' +
+        '<span class="iprecbot"><i class="ipreason">' + esc(c.reason) + '</i>' + (c.eaten ? '<em class="ipreceat">먹어봄</em>' : '') + '</span>' +
+      '</button>';
+    }
+    h += '</div></div>';
+    return h;
+  }
+  /* 부족·미등록 줄에 보여 줄 한 줄 힌트 (매핑 없으면 빈 문자열) */
+  function subHintText(label){
+    var list = subListOf(label), out = [], i;
+    if (!list) return '';
+    for (i = 0; i < list.length && out.length < 3; i++){
+      if (norm(list[i][0]) === norm(label)) continue;
+      out.push(list[i][0]);
+    }
+    return out.length ? '추천 대체: ' + out.join('·') : '';
   }
   function ingAddBtnHTML(m){
     var on = (state.ingEdit && state.ingEdit.id === m.id && state.ingEdit.mode === 'add');
@@ -3278,9 +3531,11 @@
     idx = idx || buildIndex();
     var title = pick.mode === 'swap' ? ('🔁 ‘' + esc(pick.label) + '’ 바꾸기') : '➕ 재료 추가';
     var ph = pick.mode === 'swap' ? '바꿀 재료 검색 (예: 새송이)' : '재료 이름 검색 (예: 새송이, 당근)';
+    var rec = pick.mode === 'swap' ? subRecHTML(m, pick, idx) : '';
     return '<div class="ingpick" id="ingPick">' +
       '<div class="iphead"><b>' + title + '</b>' +
         '<button type="button" class="ipx" data-act="ingpickclose" data-id="' + esc(m.id) + '" aria-label="닫기">✕</button></div>' +
+      rec +
       '<div class="ipsearch">' +
         '<span class="sico" aria-hidden="true">🔍</span>' +
         '<input type="text" id="ingPickQ" class="ipinput" placeholder="' + ph + '" value="' + esc(pick.q || '') + '" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="24" aria-label="재료 검색">' +
@@ -3291,7 +3546,9 @@
   function scrollToPick(){
     try{
       var p = document.getElementById('ingPick');
-      if (p && p.scrollIntoView) p.scrollIntoView({ block: 'nearest' });
+      if (!p || !p.scrollIntoView) return;
+      try{ p.scrollIntoView({ block: 'center' }); }
+      catch(e2){ p.scrollIntoView(true); }
     }catch(e){}
   }
   function openIngPick(id, mode, key){
@@ -3480,7 +3737,7 @@
     }
     h += '</div><div class="calcrows">';
 
-    var i, nd, it, flag, cls, shortN = 0, top1 = 0, topN = 0, g, u, take, frac = false, ck, askHere, cu;
+    var i, nd, it, flag, cls, shortN = 0, top1 = 0, topN = 0, g, u, take, frac = false, ck, askHere, cu, altHint, pickShown = false;
     for (i = 0; i < needs.length; i++){
       nd = needs[i]; it = nd.entry.it; g = nd.g; u = it.unit; cu = countUnit(u);
       if (Math.abs(nd.total - Math.round(nd.total)) > 0.001) frac = true;
@@ -3490,6 +3747,7 @@
       else { shortN++; flag = fmtG(Math.ceil(nd.total - it.qty - 0.001)) + cu + ' 부족'; cls = 'no'; }
       ck = 'it:' + it.id;
       askHere = !!(state.delAsk && state.delAsk.id === m.id && state.delAsk.k === ck);
+      altHint = (it.qty <= 0) ? subHintText(nd.entry.label) : '';
       h += '<div class="calcrow' + (nd.base ? ' base' : '') + (askHere ? ' asking' : '') + '">' +
         '<div class="crowtop">' +
           '<span class="ce" aria-hidden="true">' + esc(it.emoji) + '</span>' +
@@ -3506,6 +3764,7 @@
           '</span>' +
           '<i class="cmeta">알당 ' + g + 'g</i>' +
         '</div>' +
+        (altHint ? '<div class="caltsug">🔁 ' + esc(altHint) + '</div>' : '') +
         (askHere ?
           '<div class="cdelask">' +
             '<span class="cdelq">‘<b>' + esc(nd.entry.label) + '</b>’ 메뉴에서 뺄까요?</span>' +
@@ -3523,11 +3782,13 @@
           '</div>'
         ) +
       '</div>';
+      if (pick && pick.mode === 'swap' && pick.k === ck){ h += ingPickHTML(m, pick, idx); pickShown = true; }
     }
     /* 냉장고에 없는 재료도 빠짐없이 보여 준다 */
     for (i = 0; i < extra.length; i++){
       ck = 'x:' + extra[i].label;
       askHere = !!(state.delAsk && state.delAsk.id === m.id && state.delAsk.k === ck);
+      altHint = subHintText(extra[i].label);
       h += '<div class="calcrow miss' + (askHere ? ' asking' : '') + '">' +
         '<div class="crowtop">' +
           '<span class="ce" aria-hidden="true">➕</span>' +
@@ -3535,6 +3796,7 @@
           '<span class="camt static">' + amountText(extra[i].total, '개') + ' (' + fmtG(extra[i].grams) + 'g)</span>' +
           '<span class="cflag miss">미등록</span>' +
         '</div>' +
+        (altHint ? '<div class="caltsug">🔁 ' + esc(altHint) + '</div>' : '') +
         (askHere ?
           '<div class="cdelask">' +
             '<span class="cdelq">‘<b>' + esc(extra[i].label) + '</b>’ 메뉴에서 뺄까요?</span>' +
@@ -3553,10 +3815,11 @@
           '</div>'
         ) +
       '</div>';
+      if (pick && pick.mode === 'swap' && pick.k === ck){ h += ingPickHTML(m, pick, idx); pickShown = true; }
     }
     h += '</div>';
     h += ingAddBtnHTML(m);
-    if (pick) h += ingPickHTML(m, pick, idx);
+    if (pick && !pickShown) h += ingPickHTML(m, pick, idx);
 
     /* 1끼 / N일치 토핑 g 요약 */
     h += '<div class="gsum">' +
@@ -3621,6 +3884,7 @@
         '<p>이 날 식단을 적어 두면<br>재료가 얼마나 더 필요한지 알려 드려요</p></div>';
     }
     body += '<button type="button" class="addmeal" data-act="madd">＋ 식단 추가</button>';
+    el('dayCard').className = 'daycard' + (state.ingEdit ? ' pickopen' : '');
     el('dayCard').innerHTML = head + body;
   }
 
@@ -4063,6 +4327,8 @@
     var t = e.target;
     if (!t || t.id !== 'ingPickQ' || !state.ingEdit) return;
     state.ingEdit.q = t.value;
+    var rc = el('ingPickRec');
+    if (rc) rc.style.display = t.value ? 'none' : '';
     var box = el('ingPickList');
     if (box) box.innerHTML = ingPickListHTML(state.ingEdit, buildIndex());
   });
